@@ -12,9 +12,10 @@ Guides pas à pas : [Live depuis un PC avec OBS](fr/tiktok-obs.md), [Live depuis
 | Port `TikTokAdapter` | `server/tiktok/adapter.ts` | Interface étroite (`connect`, `disconnect`, `onChat`, `onDisconnect`). |
 | Faux adaptateur | `server/tiktok/fakeAdapter.ts` | Tests et développement sans live. |
 | Connecteur | `server/tiktok/connector.ts` | Reconnexion avec backoff 1 s → 30 s, aucun identifiant dans les logs. |
-| Adaptateur réel | `server/tiktok/liveAdapter.ts` | Enveloppe de `tiktok-live-connector` (voir ci-dessous). |
+| Adaptateur hébergé recommandé | `server/tiktok/tikrelay-adapter.ts`, `tikrelay-client.ts` | API key serveur, ticket hébergé, WebSocket validé, reconnexion et rejet des flux `sample`. |
+| Adaptateur historique optionnel | `server/tiktok/liveAdapter.ts` | Enveloppe de `tiktok-live-connector`, non officiel et AGPL-3.0-only (opt-in explicite). |
 | Service | `server/tiktok/service.ts` | Une room TikTok à la fois, viewers, capacité 100, déduplication, état du connecteur. |
-| Câblage | `server/tiktok/setup.ts` | Choisit l'adaptateur selon la config : aucun, réel (`live`) ou chat simulé (`fake`). |
+| Câblage | `server/tiktok/setup.ts` | Choisit aucun adaptateur, TikRelay (`tikrelay`, défaut), historique (`live`) ou chat simulé (`fake`). |
 | Route admin | `POST /api/tiktok/rooms` | Crée la room pour **n'importe quel live** (`liveUsername`) et renvoie `overlayToken` / `controlToken`. |
 | État streamer | `GET /api/admin/tiktok` | TikTok activé ?, chat simulé ?, connecté ?, live suivi, room ouverte. |
 | Chat simulé | `POST /api/admin/tiktok/chat` | Injecte un commentaire (uniquement avec `TIKTOK_ADAPTER=fake`). |
@@ -30,6 +31,27 @@ Comportement :
 - Une déconnexion du connecteur met `tiktokConnected=false` et pause la room ; la reprise est manuelle (`HOST_RESUME`), l'opérateur peut continuer avec la réponse manuelle.
 - `GET /api/health` passe en `degraded` si TikTok est activé mais déconnecté.
 - Les tokens overlay/control sont révoqués à la fermeture de la room.
+
+## Adaptateur hébergé recommandé : TikRelay
+
+Le choix par défaut (`TIKTOK_ADAPTER=tikrelay`) utilise l'API hébergée TikRelay depuis le serveur :
+
+- La seule information d'accès à configurer est `TIKRELAY_API_KEY`, stockée comme secret **sur le serveur**. Elle n'est jamais envoyée au navigateur.
+- Aucun mot de passe TikTok ni cookie `sessionid` n'est demandé au créateur. Il saisit seulement le `@username` du LIVE dans la console.
+- Le serveur demande un ticket de connexion hébergé, valide strictement l'hôte WebSocket `ws.tikrelay.com`, puis normalise les messages du chat.
+- Les clés de test TikRelay renvoient un flux enregistré/simulé. Encycla identifie ce statut `sample`, rejette tous ses messages et traite la room comme hors ligne : **une clé de test ne peut pas faire voter de vrais spectateurs**. Il faut une clé active autorisant le vrai live pour une recette réelle.
+- TikRelay est un fournisseur tiers indépendant, non affilié à TikTok. Vérifier ses conditions, ses quotas et son offre avant un usage public. La disponibilité du fournisseur et de TikTok reste externe à Encycla.
+
+Configuration minimale du serveur (ne jamais mettre cette clé dans le navigateur ni dans le code client) :
+
+```dotenv
+TIKTOK_ENABLED=true
+TIKTOK_ADAPTER=tikrelay
+TIKRELAY_API_KEY=<clé serveur>
+TIKTOK_USERNAME=<live par défaut, facultatif>
+```
+
+Le connecteur historique `TIKTOK_ADAPTER=live` reste disponible uniquement pour compatibilité. Il utilise un cookie de session TikTok et le paquet optionnel `tiktok-live-connector` sous AGPL-3.0-only ; il n'est pas le chemin recommandé et n'est pas distribué dans l'image Docker standard.
 
 ## N'importe quel live
 
@@ -81,7 +103,7 @@ ADMIN_TOKEN=<openssl rand -hex 32>
 
 Aucun cookie, aucun paquet optionnel : le connecteur se « connecte » à un chat simulé. La console streamer affiche « Chat simulé (démo) » et un simulateur (pseudo + boutons A/B/C/D) ; `POST /api/admin/tiktok/chat` injecte un commentaire. Le serveur l'annonce au démarrage. C'est ce que vérifie `tests/e2e/tiktok.spec.ts` (console streamer → overlay 1920×1080 + console → 4 spectateurs A/B/C/D → révélation → 20 questions → classement final → fermeture). À ne pas utiliser pour un vrai live.
 
-## Activer le connecteur réel
+## Activer le connecteur historique (optionnel, AGPL)
 
 Le connecteur réel est une dépendance **optionnelle et isolée** (`optionalDependencies`, chargée uniquement par `server/tiktok/liveAdapter.ts` via `import()` dynamique, derrière l'interface `TikTokAdapter`) :
 
@@ -99,23 +121,23 @@ WITH_TIKTOK=true docker compose up -d --build           # ou via compose
 
 ```dotenv
 TIKTOK_ENABLED=true
-TIKTOK_ADAPTER=live                # défaut
+TIKTOK_ADAPTER=live                # opt-in legacy uniquement
 TIKTOK_USERNAME=<live par défaut>  # facultatif : chaque room peut nommer son live
 TIKTOK_SESSION_COOKIE=sessionid=<valeur>; tt-target-idc=<valeur>
 # optionnel : clé Euler Stream (quotas du service de signature)
 TIKTOK_SIGN_API_KEY=
 ```
 
-Au démarrage, le serveur refuse `TIKTOK_ENABLED=true` (adaptateur `live`) sans `TIKTOK_SESSION_COOKIE`, un `TIKTOK_USERNAME` qui n'est pas un pseudo TikTok et un `TIKTOK_ADAPTER` autre que `live`/`fake`. En production il refuse aussi de démarrer si le paquet optionnel n'est pas installé (image construite sans `WITH_TIKTOK=true`) ; en développement il avertit et reste en mode manuel. Si le live se coupe, le connecteur reste déconnecté, réessaie avec backoff, `POST /api/tiktok/rooms` répond `TIKTOK_NOT_CONNECTED` et la santé est `degraded`.
+Au démarrage, le serveur refuse `TIKTOK_ENABLED=true` avec l'adaptateur par défaut `tikrelay` si `TIKRELAY_API_KEY` manque, ou avec l'adaptateur historique `live` si `TIKTOK_SESSION_COOKIE` manque. `TIKTOK_ADAPTER` accepte `tikrelay` (défaut), `live` (legacy) ou `fake`. En production il refuse aussi de démarrer si le paquet optionnel n'est pas installé (image construite sans `WITH_TIKTOK=true`) ; en développement il avertit et reste en mode manuel. Si le live se coupe, le connecteur reste déconnecté, réessaie avec backoff, `POST /api/tiktok/rooms` répond `TIKTOK_NOT_CONNECTED` et la santé est `degraded`.
 
-Tests : `tests/tiktok/connector.test.ts` vérifie que `tiktokSetup` câble bien `LiveTikTokAdapter` sur le live demandé par la room (module simulé) et, avec un module simulé, les options passées au paquet (cookie de session, `authenticateWs`, clé de signature), la conversion des messages `chat`, la gestion de `streamEnd`/`disconnected`, le silence sur `error`, et que le vrai paquet installé expose bien `TikTokLiveConnection`.
+Tests : `tests/tiktok/connector.test.ts` vérifie les modes et le backoff ; `tests/tiktok/tikrelay-client.test.ts` et `tikrelay-adapter.test.ts` vérifient le client hébergé et son adaptation. Le paquet legacy est testé séparément. `tiktokSetup` câble `LiveTikTokAdapter` sur le live demandé uniquement en mode historique et, avec un module simulé, les options passées au paquet (cookie de session, `authenticateWs`, clé de signature), la conversion des messages `chat`, la gestion de `streamEnd`/`disconnected`, le silence sur `error`, et que le vrai paquet installé expose bien `TikTokLiveConnection`.
 
-> `liveAdapter.ts` suit l'API publique de `tiktok-live-connector` 2.5 (événements `chat`, `disconnected`, `streamEnd`, option `session.cookie`). Il n'a **pas** pu être exécuté contre un vrai live dans cet environnement : la validation ci-dessous est obligatoire.
+> `liveAdapter.ts` suit l'API publique de `tiktok-live-connector` 2.5. Il n'a **pas** pu être exécuté contre un vrai live. TikRelay non plus n'a pas encore passé de recette avec une clé live réelle et un véritable LIVE : la validation ci-dessous reste obligatoire.
 
 ## Checklist manuelle avant un live
 
 - [ ] Compte secondaire dédié, jamais le compte principal.
-- [ ] `ADMIN_TOKEN` et `TIKTOK_SESSION_COOKIE` stockés comme secrets, jamais dans le dépôt.
+- [ ] `ADMIN_TOKEN` et, pour le mode hébergé, `TIKRELAY_API_KEY` stockés comme secrets serveur, jamais dans le dépôt ; le cookie n'est requis que pour l'adaptateur historique.
 - [ ] `GET /api/health` retourne `ok` (connecteur connecté).
 - [ ] Création de room depuis `/?mode=admin` (ou `curl -X POST /api/tiktok/rooms` avec le bearer admin et `{"mode":"CLASSIC","liveUsername":"@live"}`).
 - [ ] Overlay OBS : URL `/?mode=overlay&room=CODE&voice=1#token=OVERLAY_TOKEN`, affichage sans contrôle.
