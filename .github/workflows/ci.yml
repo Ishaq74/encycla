@@ -31,6 +31,14 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Print Prettier output for live runtime files
+        run: |
+          echo '--- server/app.ts ---'
+          pnpm exec prettier server/app.ts
+          echo '--- server/http/live.ts ---'
+          pnpm exec prettier server/http/live.ts
+          echo '--- server/live/room-manager.ts ---'
+          pnpm exec prettier server/live/room-manager.ts
       - run: pnpm run format:check
       - run: pnpm run lint
       - run: pnpm run typecheck
