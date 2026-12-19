@@ -27,7 +27,7 @@
 - **3 329 questions** dans **23 catégories** (dont Chiens et chats, Monuments arabes et islamiques, Plats du monde, Villes, Peintres), toutes générées depuis Wikipédia, Wikidata et Wikimedia Commons, avec auteur, licence et permalien de révision ; **aucun contenu inventé**.
 - **Trois langues** : français (par défaut), anglais et arabe (mise en page de droite à gauche).
 - **Sans TikTok** : solo, salon privé, matchmaking public, sur ordinateur et sur mobile.
-- **Avec TikTok Live** : les spectateurs de **n'importe quel live** répondent `A`, `B`, `C` ou `D` dans le chat — depuis un PC avec OBS, ou depuis un téléphone seulement.
+- **Avec TikTok Live** : les spectateurs de **n'importe quel live** répondent `A`, `B`, `C` ou `D` dans le chat — depuis un PC avec OBS, ou depuis un téléphone seulement. Le connecteur hébergé recommandé utilise une clé API TikRelay côté serveur, sans cookie de session TikTok.
 - **Le serveur fait foi** : score, temps, vies et bonne réponse sont calculés côté serveur. La bonne réponse n'est jamais envoyée avant la révélation.
 
 Le jeu fonctionne **avec et sans TikTok**. TikTok est désactivé par défaut (`TIKTOK_ENABLED=false`) et n'apparaît alors nulle part.
