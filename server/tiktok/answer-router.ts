@@ -37,6 +37,8 @@ export type TikTokAnswerDecision =
 function cleanDisplayName(displayName: string, userId: string): string {
   const cleaned = displayName
     .normalize('NFKC')
+    // Remove control and bidirectional characters from public display names.
+    // eslint-disable-next-line no-control-regex
     .replace(/[\u0000-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069]/g, '')
     .trim()
     .replace(/\s+/g, ' ');
