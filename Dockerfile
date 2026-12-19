@@ -29,5 +29,5 @@ RUN mkdir -p /app/data/db /app/data/image-cache \
 USER encycla
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD node -e "fetch('http://127.0.0.1:3000/readyz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+  CMD node -e "const port = Number(process.env.PORT || 3000); fetch('http://127.0.0.1:' + port + '/readyz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 CMD ["node", "dist/server/index.js"]
