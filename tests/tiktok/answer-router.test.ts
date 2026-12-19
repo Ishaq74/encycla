@@ -73,10 +73,10 @@ describe('TikTokAnswerRouter', () => {
     router.route(comment(), baseContext);
 
     expect(
-      router.route(
-        comment({ eventId: 'event-2', text: 'B' }),
-        { ...baseContext, knownViewer: true },
-      ),
+      router.route(comment({ eventId: 'event-2', text: 'B' }), {
+        ...baseContext,
+        knownViewer: true,
+      }),
     ).toEqual({ accepted: false, reason: 'ALREADY_ANSWERED' });
   });
 
@@ -123,7 +123,10 @@ describe('TikTokAnswerRouter', () => {
 
     router.forgetQuestion('question-1');
     expect(
-      router.route(comment({ eventId: 'event-2' }), { ...baseContext, knownViewer: true }),
+      router.route(comment({ eventId: 'event-2' }), {
+        ...baseContext,
+        knownViewer: true,
+      }),
     ).toMatchObject({ accepted: true });
 
     router.clear();
