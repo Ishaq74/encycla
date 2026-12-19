@@ -1,0 +1,93 @@
+name: Integrate polbotweb mainline safely
+
+on:
+  push:
+    branches:
+      - integration/polbotweb-mainline
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: encycla-polbotweb-integration
+  cancel-in-progress: false
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout canonical repository branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Merge the public mature mainline
+        env:
+          UPSTREAM_URL: https://github.com/polbotweb/encycla.git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream "$UPSTREAM_URL"
+          git fetch --no-tags upstream main
+          git merge --no-edit --no-ff upstream/main -m "Integrate mature Encycla mainline from polbotweb"
+          git log -1 --oneline
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.0
+          run_install: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Formatting and documentation links
+        run: |
+          pnpm run format:check
+          pnpm run docs:links
+
+      - name: Lint, types, and question data
+        run: |
+          pnpm run lint
+          pnpm run typecheck
+          pnpm run data:validate
+
+      - name: Unit and integration coverage
+        run: pnpm run test:coverage
+
+      - name: Production dependency audit
+        run: pnpm audit --prod
+
+      - name: Production build
+        run: pnpm run build
+
+      - name: Verify the default build has no TikTok connector
+        run: pnpm run check:no-tiktok
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Desktop end-to-end tests
+        run: pnpm run test:e2e:desktop
+
+      - name: Mobile end-to-end tests
+        run: pnpm run test:e2e:mobile
+
+      - name: Build hardened Docker image
+        run: docker build -t encycla:integration .
+
+      - name: Scan secrets
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push only after every validation passed
+        run: git push origin HEAD:refs/heads/integration/polbotweb-mainline
