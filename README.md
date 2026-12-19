@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/polbotweb/encycla/actions/workflows/ci.yml"><img src="https://github.com/polbotweb/encycla/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/Ishaq74/encycla/actions/workflows/ci.yml"><img src="https://github.com/Ishaq74/encycla/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <img src="https://img.shields.io/badge/licence-MIT-blue" alt="Licence MIT">
   <img src="https://img.shields.io/badge/node-22-339933" alt="Node 22">
   <img src="https://img.shields.io/badge/TypeScript-strict-3178c6" alt="TypeScript strict">
@@ -94,7 +94,7 @@ Guide : [docs/fr/tiktok-telephone.md](docs/fr/tiktok-telephone.md).
 ### Héberger
 
 ```bash
-git clone https://github.com/polbotweb/encycla.git && cd encycla
+git clone https://github.com/Ishaq74/encycla.git && cd encycla
 cp .env.example .env
 # NODE_ENV=production, PUBLIC_ORIGIN=https://<domaine>, ADMIN_TOKEN, DOMAIN, TRUST_PROXY=true
 docker compose --profile proxy up -d --build
