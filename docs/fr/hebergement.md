@@ -10,7 +10,7 @@ Guide de mise en production : Docker, Compose, Caddy, sauvegardes, sondes et mis
 - Un **nom de domaine** pointant vers le serveur, ports **80** et **443** ouverts si vous utilisez le profil Caddy.
 - Un **`ADMIN_TOKEN`** : `openssl rand -hex 32` (au moins 32 caractères aléatoires en production).
 - Une destination de **sauvegarde** hors serveur pour la base SQLite.
-- Pour TikTok seulement : la décision d’utiliser un client non officiel sous AGPL ([LICENSES.md](../LICENSES.md) §3), un compte dédié et son cookie.
+- Pour TikTok : une clé API serveur TikRelay (adaptateur hébergé recommandé, sans cookie TikTok). Le connecteur historique sous AGPL est un opt-in séparé ([LICENSES.md](../LICENSES.md) §3).
 
 ## Mise en ligne (Docker + Caddy)
 
@@ -95,13 +95,15 @@ Les migrations et la synchronisation des questions s’appliquent au démarrage.
 
 ## Activer TikTok
 
-Dans `.env` : `TIKTOK_ENABLED=true`, `TIKTOK_SESSION_COOKIE`, éventuellement `TIKTOK_USERNAME`, puis reconstruire l’image **avec** le paquet optionnel :
+Pour l'adaptateur hébergé recommandé, ajouter les secrets côté serveur (pas dans le navigateur) :
 
-```bash
-WITH_TIKTOK=true docker compose --profile proxy up -d --build
+```dotenv
+TIKTOK_ENABLED=true
+TIKTOK_ADAPTER=tikrelay
+TIKRELAY_API_KEY=<clé serveur>
 ```
 
-L’image par défaut **n’inclut pas** `tiktok-live-connector` (AGPL-3.0-only). Voir [TIKTOK.md](../TIKTOK.md) et [LICENSES.md](../LICENSES.md).
+Aucun cookie ou mot de passe TikTok n'est requis. Les clés de test TikRelay produisent seulement des événements d'exemple qu'Encycla rejette ; une clé active est nécessaire pour un vrai live. L'adaptateur historique `TIKTOK_ADAPTER=live` nécessite un cookie et une image construite avec `WITH_TIKTOK=true` ; il reste optionnel et sous AGPL-3.0-only. Voir [TIKTOK.md](../TIKTOK.md) et [LICENSES.md](../LICENSES.md).
 
 ## Fermer une room bloquée
 
