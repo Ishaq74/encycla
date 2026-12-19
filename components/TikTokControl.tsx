@@ -17,6 +17,7 @@ const TOKEN_PREFIX = 'encycla.tiktok.control.';
 export const TikTokControl: React.FC<TikTokControlProps> = ({ roomCode: initialRoomCode }) => {
   const [roomCode, setRoomCode] = useState(initialRoomCode ?? '');
   const [creatorPassword, setCreatorPassword] = useState('');
+  const [tiktokUsername, setTiktokUsername] = useState('');
   const [controlToken, setControlToken] = useState('');
   const [tokenInput, setTokenInput] = useState('');
   const [snapshot, setSnapshot] = useState<PublicRoomState | null>(null);
@@ -84,7 +85,7 @@ export const TikTokControl: React.FC<TikTokControlProps> = ({ roomCode: initialR
           authorization: `Bearer ${creatorPassword}`,
           'content-type': 'application/json',
         },
-        body: JSON.stringify({ mode: 'CLASSIC', timerMs }),
+        body: JSON.stringify({ mode: 'CLASSIC', timerMs, tiktokUsername }),
       });
       const payload = (await response.json()) as
         CreatedRoomResponse | { error?: { message?: string } };
@@ -175,6 +176,19 @@ export const TikTokControl: React.FC<TikTokControlProps> = ({ roomCode: initialR
               />
             </label>
             <label className="block text-sm font-semibold">
+              Nom TikTok du compte LIVE
+              <input
+                type="text"
+                value={tiktokUsername}
+                onChange={(event) => setTiktokUsername(event.target.value)}
+                autoComplete="username"
+                required
+                maxLength={25}
+                className="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-3 text-base outline-none focus:border-sky-400"
+                placeholder="@toncompte"
+              />
+            </label>
+            <label className="block text-sm font-semibold">
               Durée de réponse
               <select
                 value={timerMs}
@@ -190,7 +204,7 @@ export const TikTokControl: React.FC<TikTokControlProps> = ({ roomCode: initialR
             </label>
             <button
               type="submit"
-              disabled={busy || !creatorPassword.trim()}
+              disabled={busy || !creatorPassword.trim() || !tiktokUsername.trim()}
               className="w-full rounded-xl bg-sky-400 px-4 py-3 font-bold text-slate-950 disabled:opacity-40"
             >
               {busy ? 'Création…' : 'Créer une room CLASSIC'}
