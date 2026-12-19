@@ -31,6 +31,12 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Print Prettier output for TikTok adapter files
+        run: |
+          echo '--- fake-adapter.ts ---'
+          pnpm exec prettier server/tiktok/fake-adapter.ts
+          echo '--- vote-gate.ts ---'
+          pnpm exec prettier server/tiktok/vote-gate.ts
       - run: pnpm run format:check
       - run: pnpm run lint
       - run: pnpm run typecheck
