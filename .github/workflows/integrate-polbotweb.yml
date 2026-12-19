@@ -101,5 +101,14 @@ jobs:
             git commit -m "fix(deps): patch semver ReDoS advisory"
           fi
 
+      - name: Reconcile any commit added while validation was running
+        run: |
+          git fetch origin refs/heads/integration/polbotweb-mainline
+          git merge --no-edit FETCH_HEAD
+          pnpm run format:check
+          pnpm run docs:links
+          pnpm run typecheck
+          pnpm run build
+
       - name: Push only after every validation passed
         run: git push origin HEAD:refs/heads/integration/polbotweb-mainline
