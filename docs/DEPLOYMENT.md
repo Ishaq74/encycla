@@ -283,7 +283,7 @@ docker compose logs -f encycla
 ### 7.3 Première mise en production
 
 1. Serveur Linux avec Docker et Docker Compose, DNS `A`/`AAAA` du domaine vers lui, ports 80 et 443 ouverts.
-2. `git clone https://github.com/polbotweb/encycla && cd encycla && cp .env.example .env`.
+2. `git clone https://github.com/Ishaq74/encycla && cd encycla && cp .env.example .env`.
 3. Dans `.env` : `NODE_ENV=production`, `DOMAIN`, `PUBLIC_ORIGIN=https://<domaine>`, `ADMIN_TOKEN=$(openssl rand -hex 32)`, `TRUST_PROXY=true`. `chmod 600 .env`.
 4. `docker compose --profile proxy up -d --build` ; en cas d'erreur de configuration, `docker compose logs encycla` liste les variables à corriger.
 5. Vérifier `curl https://<domaine>/api/health` (`ok`) et une partie solo dans un navigateur.
