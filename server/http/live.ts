@@ -10,7 +10,7 @@ import { sendError } from './errors';
 
 function getRoomCode(request: Request): string {
   const value = request.params.roomCode;
-  return Array.isArray(value) ? value[0] ?? '' : value ?? '';
+  return Array.isArray(value) ? (value[0] ?? '') : (value ?? '');
 }
 
 function sendLiveError(response: Response, error: unknown): void {
