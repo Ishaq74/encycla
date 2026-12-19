@@ -71,7 +71,9 @@ export function createTikTokRoomsRouter(
           ? {}
           : { difficulty: body.difficulty as 'Novice' | 'Adventurer' | 'Wizard' | null }),
         ...(body.timerMs === undefined ? {} : { timerMs: body.timerMs as number }),
-        ...(body.tiktokUsername === undefined ? {} : { tiktokUsername: body.tiktokUsername as string }),
+        ...(body.tiktokUsername === undefined
+          ? {}
+          : { tiktokUsername: body.tiktokUsername as string }),
       });
       const origin = publicOrigin ?? '';
       response.status(201).json({

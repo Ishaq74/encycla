@@ -13,10 +13,7 @@ class FakeTikTokAdapter implements TikTokChatAdapter {
   username: string | null = null;
   disconnected = false;
 
-  async connect(
-    uniqueId: string,
-    handlers: TikTokChatHandlers,
-  ): Promise<TikTokChatConnection> {
+  async connect(uniqueId: string, handlers: TikTokChatHandlers): Promise<TikTokChatConnection> {
     this.username = uniqueId;
     this.handlers = handlers;
     handlers.onStatus('connected');
@@ -58,9 +55,7 @@ describe('TikTokRoomManager provider lifecycle', () => {
     const provider = new FakeTikTokAdapter();
     const manager = new TikTokRoomManager(persistence, provider);
 
-    expect(() => manager.createRoom({ mode: 'CLASSIC' })).toThrow(
-      'tiktokUsername is required',
-    );
+    expect(() => manager.createRoom({ mode: 'CLASSIC' })).toThrow('tiktokUsername is required');
     expect(() =>
       manager.createRoom({
         mode: 'CLASSIC',

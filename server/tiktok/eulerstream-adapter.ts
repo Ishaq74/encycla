@@ -59,11 +59,7 @@ export function parseEulerStreamChatBundle(
   receivedAt = Date.now(),
 ): TikTokChatComment[] {
   const envelope = asRecord(payload);
-  const items = Array.isArray(envelope?.messages)
-    ? envelope.messages
-    : envelope
-      ? [envelope]
-      : [];
+  const items = Array.isArray(envelope?.messages) ? envelope.messages : envelope ? [envelope] : [];
 
   const comments: TikTokChatComment[] = [];
 
@@ -146,10 +142,7 @@ export class EulerStreamTikTokChatAdapter implements TikTokChatAdapter {
     }
   }
 
-  async connect(
-    uniqueId: string,
-    handlers: TikTokChatHandlers,
-  ): Promise<TikTokChatConnection> {
+  async connect(uniqueId: string, handlers: TikTokChatHandlers): Promise<TikTokChatConnection> {
     const username = normalizeUsername(uniqueId);
     let disposed = false;
     let retryTimer: NodeJS.Timeout | null = null;
@@ -163,7 +156,10 @@ export class EulerStreamTikTokChatAdapter implements TikTokChatAdapter {
     const scheduleReconnect = (code: number) => {
       if (disposed || isTerminalCloseCode(code)) {
         if (!disposed) {
-          setStatus('error', `Euler Stream rejected the connection (code ${code}). Check the API key and account permissions.`);
+          setStatus(
+            'error',
+            `Euler Stream rejected the connection (code ${code}). Check the API key and account permissions.`,
+          );
         }
         return;
       }
@@ -173,7 +169,10 @@ export class EulerStreamTikTokChatAdapter implements TikTokChatAdapter {
         code === 4404
           ? NOT_LIVE_RETRY_MS
           : Math.min(RECONNECT_MAX_MS, RECONNECT_MIN_MS * 2 ** Math.min(attempt - 1, 5));
-      setStatus(code === 4404 ? 'disconnected' : 'reconnecting', 'Waiting to reconnect to TikTok LIVE.');
+      setStatus(
+        code === 4404 ? 'disconnected' : 'reconnecting',
+        'Waiting to reconnect to TikTok LIVE.',
+      );
 
       retryTimer = setTimeout(openSocket, delay);
       retryTimer.unref();
@@ -267,7 +266,10 @@ export class EulerStreamTikTokChatAdapter implements TikTokChatAdapter {
         if (socket) {
           const activeSocket = socket;
           socket = null;
-          if (activeSocket.readyState === WebSocket.CONNECTING || activeSocket.readyState === WebSocket.OPEN) {
+          if (
+            activeSocket.readyState === WebSocket.CONNECTING ||
+            activeSocket.readyState === WebSocket.OPEN
+          ) {
             activeSocket.close(1000, 'Encycla room closed');
           }
         }
