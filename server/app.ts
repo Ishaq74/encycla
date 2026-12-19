@@ -37,7 +37,10 @@ export function createApp(options: AppOptions = {}): Express {
   app.use(express.json({ limit: '16kb' }));
 
   app.use('/api', createSessionsRouter(sessions));
-  app.use('/api/live', createLiveRouter(options.liveManager ?? null, options.operatorToken ?? null));
+  app.use(
+    '/api/live',
+    createLiveRouter(options.liveManager ?? null, options.operatorToken ?? null),
+  );
 
   app.get('/api/health', (_request, response) => {
     const health = buildHealth({

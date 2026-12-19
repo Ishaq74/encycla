@@ -71,7 +71,7 @@ function CreatorPage(): React.ReactElement {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${operatorToken.trim()}`,
+          Authorization: `***
         },
         body: JSON.stringify({
           tiktokUsername: username.trim().replace(/^@/, ''),
@@ -98,7 +98,9 @@ function CreatorPage(): React.ReactElement {
   return (
     <main className="min-h-[100dvh] bg-slate-950 text-slate-100 px-5 py-8 flex items-center justify-center">
       <section className="w-full max-w-lg rounded-3xl border border-slate-700 bg-slate-900 p-6 shadow-2xl">
-        <p className="text-xs font-bold uppercase tracking-[0.3em] text-cyan-300">Encycla MindMaze</p>
+        <p className="text-xs font-bold uppercase tracking-[0.3em] text-cyan-300">
+          Encycla MindMaze
+        </p>
         <h1 className="mt-3 font-serif-encycla text-3xl font-bold">Préparer un TikTok LIVE</h1>
         <p className="mt-3 text-sm leading-6 text-slate-300">
           Crée une room, vérifie la connexion du chat, puis diffuse cette page en partage d’écran
@@ -141,13 +143,18 @@ function CreatorPage(): React.ReactElement {
               className="w-full rounded-xl border border-slate-600 bg-slate-800 px-4 py-3 text-base outline-none focus:border-cyan-400"
             >
               {[10000, 15000, 20000, 25000, 30000].map((value) => (
-                <option key={value} value={value}>{value / 1000} secondes</option>
+                <option key={value} value={value}>
+                  {value / 1000} secondes
+                </option>
               ))}
             </select>
           </label>
 
           {error && (
-            <p role="alert" className="rounded-xl border border-rose-500/40 bg-rose-950/60 p-3 text-sm text-rose-200">
+            <p
+              role="alert"
+              className="rounded-xl border border-rose-500/40 bg-rose-950/60 p-3 text-sm text-rose-200"
+            >
               {error}
             </p>
           )}
@@ -162,7 +169,10 @@ function CreatorPage(): React.ReactElement {
         </form>
 
         <div className="mt-6 border-t border-slate-700 pt-5 text-xs leading-5 text-slate-400">
-          <p>Le serveur doit être déployé en HTTPS avec TIKRELAY_API_KEY et ENCYCLA_OPERATOR_TOKEN configurés.</p>
+          <p>
+            Le serveur doit être déployé en HTTPS avec TIKRELAY_API_KEY et ENCYCLA_OPERATOR_TOKEN
+            configurés.
+          </p>
           <p className="mt-2">Ne colle jamais un cookie TikTok ou un mot de passe TikTok ici.</p>
         </div>
       </section>
@@ -194,13 +204,14 @@ function useLiveRoom(roomCode: string, controlToken: string | null) {
         setClockOffset(payload.state.serverNow - Date.now());
         setError(null);
       } catch (caught) {
-        if (active) setError(caught instanceof Error ? caught.message : 'Connexion au serveur perdue.');
+        if (active)
+          setError(caught instanceof Error ? caught.message : 'Connexion au serveur perdue.');
       }
 
       if (controlToken) {
         try {
           const response = await fetch(`/api/live/rooms/${encodeURIComponent(roomCode)}/control`, {
-            headers: { Authorization: `Bearer ${controlToken}` },
+            headers: { Authorization: `*** },
             cache: 'no-store',
           });
           const payload = await readJson<ControlSnapshot>(response);
@@ -235,7 +246,7 @@ function useLiveRoom(roomCode: string, controlToken: string | null) {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${controlToken}`,
+          Authorization: `***
         },
         body: JSON.stringify({ action }),
       });
@@ -253,9 +264,10 @@ function useLiveRoom(roomCode: string, controlToken: string | null) {
     }
   };
 
-  const remainingSeconds = state?.phaseEndsAt === null || state?.phaseEndsAt === undefined
-    ? null
-    : Math.ceil(Math.max(0, state.phaseEndsAt - (clockNow + clockOffset)) / 1000);
+  const remainingSeconds =
+    state?.phaseEndsAt === null || state?.phaseEndsAt === undefined
+      ? null
+      : Math.ceil(Math.max(0, state.phaseEndsAt - (clockNow + clockOffset)) / 1000);
 
   return { state, chatState, sampleData, error, busyAction, remainingSeconds, runAction };
 }
@@ -276,11 +288,11 @@ function RoomStage({ roomCode }: { roomCode: string }): React.ReactElement {
 
   const currentQuestion = state?.question;
   const reveal = state?.reveal;
-  const isQuestion = state?.phase === 'QUESTION' ||
-    (state?.phase === 'PAUSED' && state.pausedFrom === 'QUESTION');
+  const isQuestion =
+    state?.phase === 'QUESTION' || (state?.phase === 'PAUSED' && state.pausedFrom === 'QUESTION');
   const isReveal = state?.phase === 'REVEAL';
   const isArticle = state?.phase === 'ARTICLE';
-  const activeReveal = (isReveal || isArticle || state?.phase === 'PAUSED') ? reveal : null;
+  const activeReveal = isReveal || isArticle || state?.phase === 'PAUSED' ? reveal : null;
   const stageQuestion = isQuestion ? currentQuestion : activeReveal;
   const isPaused = state?.phase === 'PAUSED';
 
@@ -301,7 +313,9 @@ function RoomStage({ roomCode }: { roomCode: string }): React.ReactElement {
           <p className="text-cyan-300 text-xs font-bold uppercase tracking-[0.3em]">Encycla LIVE</p>
           <h1 className="mt-4 text-2xl font-bold">Connexion à la partie…</h1>
           {error && <p className="mt-4 text-sm text-rose-300">{error}</p>}
-          <a href="/live" className="mt-6 inline-block text-sm text-slate-300 underline">Retour à la préparation</a>
+          <a href="/live" className="mt-6 inline-block text-sm text-slate-300 underline">
+            Retour à la préparation
+          </a>
         </div>
       </main>
     );
@@ -312,10 +326,16 @@ function RoomStage({ roomCode }: { roomCode: string }): React.ReactElement {
       <div className="mx-auto flex min-h-[calc(100dvh-24px)] w-full max-w-[520px] flex-col overflow-hidden rounded-[26px] border border-slate-700/80 bg-slate-900 shadow-2xl">
         <header className="flex items-center justify-between gap-2 border-b border-slate-700 px-4 py-3">
           <div className="min-w-0">
-            <p className="text-[10px] font-black uppercase tracking-[0.28em] text-cyan-300">Encycla MindMaze</p>
-            <p className="mt-1 text-xs text-slate-400">ROOM {state.roomCode} · {state.mode}</p>
+            <p className="text-[10px] font-black uppercase tracking-[0.28em] text-cyan-300">
+              Encycla MindMaze
+            </p>
+            <p className="mt-1 text-xs text-slate-400">
+              ROOM {state.roomCode} · {state.mode}
+            </p>
           </div>
-          <div className={`shrink-0 rounded-full px-3 py-1 text-[10px] font-extrabold uppercase tracking-wide ${state.tiktokConnected ? 'bg-emerald-400/15 text-emerald-300' : 'bg-rose-400/15 text-rose-300'}`}>
+          <div
+            className={`shrink-0 rounded-full px-3 py-1 text-[10px] font-extrabold uppercase tracking-wide ${state.tiktokConnected ? 'bg-emerald-400/15 text-emerald-300' : 'bg-rose-400/15 text-rose-300'}`}
+          >
             {state.tiktokConnected ? 'Chat connecté' : 'Chat hors ligne'}
           </div>
         </header>
@@ -323,10 +343,15 @@ function RoomStage({ roomCode }: { roomCode: string }): React.ReactElement {
         <div className="flex items-center justify-between gap-3 bg-slate-950/60 px-4 py-3">
           <div>
             <p className="text-[10px] uppercase tracking-widest text-slate-400">Progression</p>
-            <p className="text-sm font-bold">Niveau {state.level}/{state.totalLevels} · Question {Math.min(state.questionIndex + 1, state.questionsPerLevel)}/{state.questionsPerLevel}</p>
+            <p className="text-sm font-bold">
+              Niveau {state.level}/{state.totalLevels} · Question{' '}
+              {Math.min(state.questionIndex + 1, state.questionsPerLevel)}/{state.questionsPerLevel}
+            </p>
           </div>
           <div className="text-right">
-            <p className="text-[10px] uppercase tracking-widest text-slate-400">{PHASE_LABELS[state.phase] ?? state.phase}</p>
+            <p className="text-[10px] uppercase tracking-widest text-slate-400">
+              {PHASE_LABELS[state.phase] ?? state.phase}
+            </p>
             <p className="font-mono text-2xl font-black tabular-nums text-cyan-300">
               {remainingSeconds === null ? '—:—' : formatTime(remainingSeconds)}
             </p>
@@ -335,7 +360,10 @@ function RoomStage({ roomCode }: { roomCode: string }): React.ReactElement {
 
         <section className="flex flex-1 flex-col gap-3 p-4">
           {error && (
-            <div className="rounded-xl border border-rose-500/40 bg-rose-950/50 p-2 text-xs text-rose-200" role="status">
+            <div
+              className="rounded-xl border border-rose-500/40 bg-rose-950/50 p-2 text-xs text-rose-200"
+              role="status"
+            >
               {error} · Nouvelle tentative automatique.
             </div>
           )}
@@ -344,13 +372,17 @@ function RoomStage({ roomCode }: { roomCode: string }): React.ReactElement {
             <div className="my-auto rounded-2xl border border-slate-700 bg-slate-800/70 p-6 text-center">
               <p className="text-4xl">🧠</p>
               <h1 className="mt-4 font-serif-encycla text-2xl font-bold">Le quiz va commencer</h1>
-              <p className="mt-3 text-sm text-slate-300">Préviens tes viewers : commente A, B, C ou D pour jouer.</p>
+              <p className="mt-3 text-sm text-slate-300">
+                Préviens tes viewers : commente A, B, C ou D pour jouer.
+              </p>
             </div>
           )}
 
           {state.phase === 'COUNTDOWN' && (
             <div className="my-auto text-center">
-              <p className="text-xs font-bold uppercase tracking-[0.3em] text-cyan-300">Prépare-toi</p>
+              <p className="text-xs font-bold uppercase tracking-[0.3em] text-cyan-300">
+                Prépare-toi
+              </p>
               <p className="mt-4 font-mono text-8xl font-black">{remainingSeconds ?? 3}</p>
             </div>
           )}
@@ -371,8 +403,12 @@ function RoomStage({ roomCode }: { roomCode: string }): React.ReactElement {
                 </div>
               )}
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-cyan-300">{stageQuestion.subject}</p>
-                <h1 className="mt-2 font-serif-encycla text-xl font-bold leading-snug">{stageQuestion.questionText}</h1>
+                <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-cyan-300">
+                  {stageQuestion.subject}
+                </p>
+                <h1 className="mt-2 font-serif-encycla text-xl font-bold leading-snug">
+                  {stageQuestion.questionText}
+                </h1>
               </div>
 
               <div className="grid grid-cols-2 gap-2">
@@ -383,7 +419,9 @@ function RoomStage({ roomCode }: { roomCode: string }): React.ReactElement {
                       key={`${index}-${option}`}
                       className={`min-h-16 rounded-xl border px-3 py-3 text-sm font-bold leading-snug ${correct ? 'border-emerald-300 bg-emerald-400 text-slate-950' : 'border-slate-600 bg-slate-800'}`}
                     >
-                      <span className="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-md bg-slate-950/40 text-xs">{String.fromCharCode(65 + index)}</span>
+                      <span className="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-md bg-slate-950/40 text-xs">
+                        {String.fromCharCode(65 + index)}
+                      </span>
                       {option}
                     </div>
                   );
@@ -392,15 +430,23 @@ function RoomStage({ roomCode }: { roomCode: string }): React.ReactElement {
 
               {isQuestion && !isPaused && (
                 <div className="rounded-xl bg-cyan-400/10 px-4 py-3 text-center">
-                  <p className="text-sm font-extrabold tracking-wide text-cyan-200">COMMENTE A · B · C · D</p>
-                  <p className="mt-1 text-xs text-slate-300">Une réponse par personne et par question</p>
+                  <p className="text-sm font-extrabold tracking-wide text-cyan-200">
+                    COMMENTE A · B · C · D
+                  </p>
+                  <p className="mt-1 text-xs text-slate-300">
+                    Une réponse par personne et par question
+                  </p>
                 </div>
               )}
 
               {isReveal && reveal && (
                 <div className="rounded-xl border border-emerald-400/30 bg-emerald-950/60 p-3">
-                  <p className="text-xs font-black uppercase tracking-widest text-emerald-300">Bonne réponse</p>
-                  <p className="mt-1 text-lg font-extrabold">{reveal.options[reveal.correctIndex]}</p>
+                  <p className="text-xs font-black uppercase tracking-widest text-emerald-300">
+                    Bonne réponse
+                  </p>
+                  <p className="mt-1 text-lg font-extrabold">
+                    {reveal.options[reveal.correctIndex]}
+                  </p>
                   <p className="mt-2 text-sm leading-5 text-slate-200">{reveal.explanation}</p>
                 </div>
               )}
@@ -408,7 +454,9 @@ function RoomStage({ roomCode }: { roomCode: string }): React.ReactElement {
               {isArticle && reveal && (
                 <div className="max-h-40 overflow-y-auto rounded-xl border border-slate-700 bg-slate-800/80 p-3">
                   <h2 className="font-serif-encycla text-lg font-bold">{reveal.articleTitle}</h2>
-                  <p className="mt-2 whitespace-pre-line text-xs leading-5 text-slate-200">{reveal.articleBody}</p>
+                  <p className="mt-2 whitespace-pre-line text-xs leading-5 text-slate-200">
+                    {reveal.articleBody}
+                  </p>
                 </div>
               )}
 
@@ -443,17 +491,28 @@ function RoomStage({ roomCode }: { roomCode: string }): React.ReactElement {
 
           <footer className="mt-auto rounded-2xl border border-slate-700 bg-slate-950/70 p-3">
             <div className="flex items-center justify-between">
-              <p className="text-[10px] font-black uppercase tracking-[0.24em] text-slate-400">Top joueurs</p>
-              <p className="text-[10px] text-slate-500">{state.players.length}/{state.settings.maxPlayers} joueurs</p>
+              <p className="text-[10px] font-black uppercase tracking-[0.24em] text-slate-400">
+                Top joueurs
+              </p>
+              <p className="text-[10px] text-slate-500">
+                {state.players.length}/{state.settings.maxPlayers} joueurs
+              </p>
             </div>
             {players.length === 0 ? (
-              <p className="mt-3 text-xs text-slate-400">Les viewers rejoignent en commentant leur première réponse.</p>
+              <p className="mt-3 text-xs text-slate-400">
+                Les viewers rejoignent en commentant leur première réponse.
+              </p>
             ) : (
               <ol className="mt-2 space-y-1">
                 {players.map((player, index) => (
                   <li key={player.id} className="flex items-center justify-between text-xs">
-                    <span className="min-w-0 truncate"><span className="mr-2 text-slate-500">{index + 1}.</span>{player.displayName}</span>
-                    <span className="ml-3 shrink-0 font-mono font-bold text-cyan-300">{player.score.toLocaleString('fr-FR')}</span>
+                    <span className="min-w-0 truncate">
+                      <span className="mr-2 text-slate-500">{index + 1}.</span>
+                      {player.displayName}
+                    </span>
+                    <span className="ml-3 shrink-0 font-mono font-bold text-cyan-300">
+                      {player.score.toLocaleString('fr-FR')}
+                    </span>
                   </li>
                 ))}
               </ol>
@@ -463,7 +522,11 @@ function RoomStage({ roomCode }: { roomCode: string }): React.ReactElement {
 
         <div className="flex items-center justify-between gap-3 border-t border-slate-700 bg-slate-950/90 px-4 py-3">
           <div className="min-w-0 text-[10px] text-slate-400">
-            {sampleData ? 'Flux de démonstration — votes désactivés' : controlToken ? `Connecteur : ${chatState}` : 'Les spectateurs jouent dans le chat TikTok'}
+            {sampleData
+              ? 'Flux de démonstration — votes désactivés'
+              : controlToken
+                ? `Connecteur : ${chatState}`
+                : 'Les spectateurs jouent dans le chat TikTok'}
           </div>
           {controlToken && (
             <button
@@ -501,15 +564,17 @@ function RoomStage({ roomCode }: { roomCode: string }): React.ReactElement {
                 >
                   Reprendre
                 </button>
-              ) : !['LOBBY', 'MATCH_OVER', 'CLOSED'].includes(state.phase) && (
-                <button
-                  type="button"
-                  disabled={busyAction !== null}
-                  onClick={() => void runAction('pause')}
-                  className="rounded-xl border border-amber-400 px-3 py-3 text-sm font-bold text-amber-200 disabled:opacity-40"
-                >
-                  Pause
-                </button>
+              ) : (
+                !['LOBBY', 'MATCH_OVER', 'CLOSED'].includes(state.phase) && (
+                  <button
+                    type="button"
+                    disabled={busyAction !== null}
+                    onClick={() => void runAction('pause')}
+                    className="rounded-xl border border-amber-400 px-3 py-3 text-sm font-bold text-amber-200 disabled:opacity-40"
+                  >
+                    Pause
+                  </button>
+                )
               )}
               {['QUESTION', 'ARTICLE', 'LEVEL_COMPLETE'].includes(state.phase) && (
                 <button
@@ -537,7 +602,11 @@ function RoomStage({ roomCode }: { roomCode: string }): React.ReactElement {
               )}
             </div>
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-              <button type="button" onClick={() => void copyStageLink()} className="text-xs text-cyan-300 underline">
+              <button
+                type="button"
+                onClick={() => void copyStageLink()}
+                className="text-xs text-cyan-300 underline"
+              >
                 Copier le lien du Stage
               </button>
               <span className="text-xs text-slate-400">{copyMessage}</span>

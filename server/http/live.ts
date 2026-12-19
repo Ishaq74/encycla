@@ -16,9 +16,17 @@ function sendLiveError(response: Response, error: unknown): void {
   sendError(response, 500, 'INTERNAL_ERROR', 'An unexpected LIVE error occurred.');
 }
 
-function requireOperator(request: Request, response: Response, operatorToken: string | null): boolean {
+function requireOperator(
+  request: Request,
+  response: Response,
+  operatorToken: string | null,
+): boolean {
   const supplied = extractBearerToken(request.get('authorization'));
-  if (!operatorToken || !supplied || !tokenHashesEqual(hashToken(operatorToken), hashToken(supplied))) {
+  if (
+    !operatorToken ||
+    !supplied ||
+    !tokenHashesEqual(hashToken(operatorToken), hashToken(supplied))
+  ) {
     sendError(response, 401, 'AUTH_INVALID', 'The operator token is invalid.');
     return false;
   }
@@ -72,9 +80,7 @@ export function createLiveRouter(
       return;
     }
     try {
-      response.status(200).json(
-        manager.getControlState(request.params.roomCode ?? '', token),
-      );
+      response.status(200).json(manager.getControlState(request.params.roomCode ?? '', token));
     } catch (error) {
       sendLiveError(response, error);
     }

@@ -31,14 +31,6 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Print Prettier output for Stage and API files
-        run: |
-          echo '--- live-app ---'
-          pnpm exec prettier components/live/LiveApp.tsx
-          echo '--- app ---'
-          pnpm exec prettier server/app.ts
-          echo '--- live-api ---'
-          pnpm exec prettier server/http/live.ts
       - run: pnpm run format:check
       - run: pnpm run lint
       - run: pnpm run typecheck
