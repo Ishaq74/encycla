@@ -1,8 +1,5 @@
 export type TikTokVoteDecision =
-  | 'accepted'
-  | 'stale-question'
-  | 'duplicate-event'
-  | 'already-answered';
+  'accepted' | 'stale-question' | 'duplicate-event' | 'already-answered';
 
 /**
  * In-memory idempotency guard for the current question in one room.

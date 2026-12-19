@@ -1,8 +1,4 @@
-import type {
-  TikTokChatAdapter,
-  TikTokChatMessage,
-  TikTokChatStatus,
-} from './types';
+import type { TikTokChatAdapter, TikTokChatMessage, TikTokChatStatus } from './types';
 
 function normalizeUsername(value: string): string {
   const username = value.trim().replace(/^@/, '');
