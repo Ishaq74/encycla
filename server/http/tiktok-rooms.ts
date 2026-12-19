@@ -30,12 +30,12 @@ function handleRoomError(response: Response, error: unknown): void {
   sendError(response, 500, 'INTERNAL_ERROR', 'An unexpected error occurred.');
 }
 
-function requireAdmin(request: Request, adminToken: string | null): boolean {
-  if (!adminToken) {
+function requireCreator(request: Request, creatorPassword: string | null): boolean {
+  if (!creatorPassword) {
     return false;
   }
   const supplied = extractBearerToken(request.header('authorization'));
-  return supplied !== null && tokenHashesEqual(hashToken(supplied), hashToken(adminToken));
+  return supplied !== null && tokenHashesEqual(hashToken(supplied), hashToken(creatorPassword));
 }
 
 function controlToken(request: Request): string | null {
@@ -44,13 +44,13 @@ function controlToken(request: Request): string | null {
 
 export function createTikTokRoomsRouter(
   rooms: TikTokRoomManager,
-  adminToken: string | null,
+  creatorPassword: string | null,
   publicOrigin: string | null,
 ): Router {
   const router = Router();
 
   router.post('/rooms', (request, response) => {
-    if (!requireAdmin(request, adminToken)) {
+    if (!requireCreator(request, creatorPassword)) {
       sendError(
         response,
         adminToken ? 401 : 503,
