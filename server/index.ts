@@ -56,6 +56,7 @@ async function main(): Promise<void> {
     persistence: initialized.persistence,
     tiktokRooms,
     adminToken: config.adminToken,
+    tiktokControlPassword: config.tiktokControlPassword,
     publicOrigin: config.publicOrigin,
     questions: bank.success ? 'ok' : 'degraded',
     questionsUsable: questions.length > 0 && initialized.questionsError === null,
