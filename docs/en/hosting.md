@@ -15,7 +15,7 @@ Production guide: Docker, Compose, Caddy, backups, probes and updates. The full 
 ## Go live (Docker + Caddy)
 
 ```bash
-git clone https://github.com/polbotweb/encycla.git && cd encycla
+git clone https://github.com/Ishaq74/encycla.git && cd encycla
 cp .env.example .env
 # Edit: NODE_ENV=production, PUBLIC_ORIGIN=https://<domain>,
 # ADMIN_TOKEN, DOMAIN, TRUST_PROXY=true
