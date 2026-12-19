@@ -225,6 +225,9 @@ Détail dans [docs/SECURITY.md](docs/SECURITY.md).
 
 ## Déploiement
 
+Le déploiement recommandé est Render via le [Blueprint `render.yaml`](render.yaml). Il héberge le serveur et le client sur une seule origine HTTPS avec un disque persistant pour SQLite. Voir [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#8-déploiement-render-parcours-recommandé).
+
+
 - Une seule instance Node et SQLite local en v1.
 - Docker multi-stage, runtime non-root.
 - Reverse proxy TLS (Caddy ou Nginx).

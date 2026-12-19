@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import express, { type ErrorRequestHandler, type Express } from 'express';
 import helmet from 'helmet';
 import { VERSION } from './config';
@@ -18,6 +20,7 @@ export interface AppOptions {
   startedAt?: number;
   liveManager?: LiveRoomManager | null;
   operatorToken?: string | null;
+  clientDistDir?: string;
 }
 
 export function createApp(options: AppOptions = {}): Express {
@@ -52,6 +55,31 @@ export function createApp(options: AppOptions = {}): Express {
     });
     response.status(health.statusCode).json(health.body);
   });
+
+  // Vite writes the production client to ./dist. Serving it from the same
+  // origin keeps the Stage, API and operator controls on a single URL.
+  const clientDistDir = resolve(options.clientDistDir ?? join(process.cwd(), 'dist'));
+  const clientIndex = join(clientDistDir, 'index.html');
+  if (existsSync(clientIndex)) {
+    const assetsDir = join(clientDistDir, 'assets');
+    app.use(
+      '/assets',
+      express.static(assetsDir, {
+        immutable: true,
+        maxAge: '1y',
+      }),
+    );
+    app.use(
+      express.static(clientDistDir, {
+        index: false,
+        maxAge: 0,
+      }),
+    );
+    app.get(/^\/(?!api(?:\/|$)).*/, (_request, response) => {
+      response.setHeader('Cache-Control', 'no-cache');
+      response.sendFile(clientIndex);
+    });
+  }
 
   const errorHandler: ErrorRequestHandler = (error, _request, response, _next) => {
     if (error instanceof SyntaxError) {

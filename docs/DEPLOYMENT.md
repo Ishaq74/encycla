@@ -597,3 +597,52 @@ Réponse :
 - [ ] Logs sans token.
 - [ ] Plan de rollback connu.
 - [ ] Monitoring et alertes actifs.
+
+## 8. Déploiement Render (parcours recommandé)
+
+Le dépôt contient un Blueprint `render.yaml` pour créer un service Node unique en région `frankfurt`. Il construit le client Vite puis lance Express, qui sert le client React et les routes API sur la même origine.
+
+### 8.1 Ressources et coût indicatif
+
+- Web service `0.5c-512mb` : 7 USD/mois.
+- Disque persistant SQLite 1 GB : 0,25 USD/mois.
+- Total de base estimé : 7,25 USD/mois, hors bande passante, dépassements éventuels et fournisseur TikRelay. Les prix Render peuvent changer.
+- Le plan Free n'est pas utilisable pour cette configuration : il n'autorise pas de disque persistant, perd les fichiers locaux à l'arrêt et s'endort après 15 minutes sans trafic.
+
+### 8.2 Création
+
+1. Fusionner la PR qui contient `render.yaml` dans la branche principale.
+2. Créer un compte Render et connecter le compte GitHub qui a accès à `Ishaq74/encycla`.
+3. Dans Render, choisir **New → Blueprint**, sélectionner le dépôt et la branche principale, puis laisser Render lire `render.yaml`.
+4. Vérifier le service `encycla`, la région Frankfurt, l'instance payante 0,5 CPU / 512 MB et le disque `/var/data` de 1 GB avant de déployer.
+5. Lors de la première synchronisation, renseigner `TIKRELAY_API_KEY` dans le formulaire Render. `ENCYCLA_OPERATOR_TOKEN` est généré automatiquement par le Blueprint.
+6. Attendre la réussite du health check `GET /api/health` puis ouvrir l'URL `https://encycla.onrender.com` affichée dans le service.
+
+### 8.3 Secrets à configurer
+
+| Variable | Où la renseigner | Utilité |
+| --- | --- | --- |
+| `TIKRELAY_API_KEY` | Render → service → Environment | Clé serveur du compte TikRelay. |
+| `ENCYCLA_OPERATOR_TOKEN` | Générée par le Blueprint, visible dans Environment | Jeton à saisir dans le formulaire `/live` pour créer une room. |
+
+Ne jamais mettre ces valeurs dans Git, le code React, un `VITE_*`, un screenshot ou un message public. Pour créer le jeton opérateur manuellement, utiliser un secret aléatoire d'au moins 32 octets.
+
+### 8.4 Stockage et limites d'exploitation
+
+- `DATABASE_PATH=/var/data/encycla.db` écrit la base et ses fichiers WAL sur le disque persistant. Le dossier est créé automatiquement au démarrage.
+- Le disque Render est attaché à une seule instance : garder `numInstances: 1`. Ne pas activer le scaling horizontal avec SQLite local.
+- Les rooms LIVE restent en mémoire et sont perdues lors d'un redémarrage ou d'un déploiement ; les résultats terminés restent en SQLite.
+- Un disque attaché provoque une courte interruption pendant le redéploiement et empêche le zéro-downtime deploy.
+- Render fournit HTTPS/TLS sur l'URL `onrender.com`; l'application n'a pas besoin de terminer TLS elle-même.
+- La clé TikRelay n'est pas incluse dans le dépôt. Sans cette clé, le site s'ouvre mais les routes de création LIVE restent désactivées.
+
+### 8.5 Validation après déploiement
+
+1. Ouvrir `https://<service>.onrender.com/api/health` : attendre `status: ok` et `db: ok`.
+2. Ouvrir `/` et vérifier que l'accueil React se charge.
+3. Ouvrir `/live` et vérifier le formulaire de création.
+4. Renseigner le compte TikTok public et le jeton opérateur, puis créer une room de test.
+5. Vérifier `/live/<ROOM_CODE>` sur l'iPhone avant de démarrer un vrai LIVE.
+6. Garder la première session en mode privé/test tant que la clé TikRelay et la réception des commentaires n'ont pas été vérifiées sur un LIVE autorisé.
+
+Liens officiels : [Render Blueprints](https://render.com/docs/blueprint-spec), [disques persistants](https://render.com/docs/disks), [health checks](https://render.com/docs/health-checks), [variables et secrets](https://render.com/docs/configure-environment-variables), [tarifs](https://render.com/pricing).
