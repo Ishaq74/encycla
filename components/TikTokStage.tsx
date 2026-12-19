@@ -22,13 +22,14 @@ export const TikTokStage: React.FC<TikTokStageProps> = ({ roomCode }) => {
 
     const refresh = async () => {
       try {
-        const response = await fetch(
-          `/api/tiktok/rooms/${encodeURIComponent(roomCode)}/stage`,
-          { cache: 'no-store' },
-        );
+        const response = await fetch(`/api/tiktok/rooms/${encodeURIComponent(roomCode)}/stage`, {
+          cache: 'no-store',
+        });
         if (!response.ok) {
           throw new Error(
-            response.status === 404 ? 'Cette room est introuvable ou terminée.' : 'Connexion au jeu impossible.',
+            response.status === 404
+              ? 'Cette room est introuvable ou terminée.'
+              : 'Connexion au jeu impossible.',
           );
         }
         const data = (await response.json()) as PublicRoomState;
@@ -101,7 +102,9 @@ export const TikTokStage: React.FC<TikTokStageProps> = ({ roomCode }) => {
           <section className="flex-1 rounded-2xl border border-slate-700 bg-slate-900 p-6 flex flex-col items-center justify-center text-center">
             <p className="text-xs uppercase tracking-[0.25em] text-sky-300">Bienvenue</p>
             <h2 className="mt-3 text-3xl font-bold">Jouez avec le LIVE</h2>
-            <p className="mt-4 text-slate-300">Répondez A, B, C ou D dans les commentaires TikTok.</p>
+            <p className="mt-4 text-slate-300">
+              Répondez A, B, C ou D dans les commentaires TikTok.
+            </p>
             <p className="mt-8 text-sm text-slate-500">
               {snapshot.tiktokConnected ? 'Chat connecté' : 'Chat TikTok non connecté'}
             </p>
@@ -120,7 +123,8 @@ export const TikTokStage: React.FC<TikTokStageProps> = ({ roomCode }) => {
             <div className="flex items-center justify-between rounded-xl bg-slate-900 px-4 py-3">
               <div>
                 <p className="text-xs uppercase tracking-wide text-slate-400">
-                  Niveau {snapshot?.level}/{snapshot?.totalLevels} • Question {snapshot?.questionIndex + 1}/{snapshot?.questionsPerLevel}
+                  Niveau {snapshot?.level}/{snapshot?.totalLevels} • Question{' '}
+                  {snapshot?.questionIndex + 1}/{snapshot?.questionsPerLevel}
                 </p>
                 <p className="text-sm font-semibold">Répondez dans le chat TikTok</p>
               </div>
@@ -165,7 +169,8 @@ export const TikTokStage: React.FC<TikTokStageProps> = ({ roomCode }) => {
             <div className="rounded-2xl border border-emerald-500/40 bg-emerald-950/50 p-4">
               <p className="text-xs uppercase tracking-[0.2em] text-emerald-300">Bonne réponse</p>
               <h2 className="mt-2 text-2xl font-black">
-                {String.fromCharCode(65 + reveal.correctIndex)} — {reveal.options[reveal.correctIndex]}
+                {String.fromCharCode(65 + reveal.correctIndex)} —{' '}
+                {reveal.options[reveal.correctIndex]}
               </h2>
               <p className="mt-2 text-sm text-emerald-50">{reveal.explanation}</p>
             </div>
@@ -191,9 +196,16 @@ export const TikTokStage: React.FC<TikTokStageProps> = ({ roomCode }) => {
             <p className="text-xs uppercase tracking-[0.2em] text-sky-300">Fin de partie</p>
             <h2 className="mt-2 text-3xl font-black">Classement final</h2>
             {players.map((player, index) => (
-              <div key={player.id} className="mt-3 flex items-center justify-between rounded-lg bg-slate-800 px-3 py-2">
-                <span className="font-semibold">{index + 1}. {player.displayName}</span>
-                <span className="font-bold tabular-nums">{player.score.toLocaleString('fr-FR')}</span>
+              <div
+                key={player.id}
+                className="mt-3 flex items-center justify-between rounded-lg bg-slate-800 px-3 py-2"
+              >
+                <span className="font-semibold">
+                  {index + 1}. {player.displayName}
+                </span>
+                <span className="font-bold tabular-nums">
+                  {player.score.toLocaleString('fr-FR')}
+                </span>
               </div>
             ))}
           </section>
@@ -208,7 +220,9 @@ export const TikTokStage: React.FC<TikTokStageProps> = ({ roomCode }) => {
             <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1">
               {players.slice(0, 5).map((player, index) => (
                 <div key={player.id} className="flex justify-between gap-2 text-xs">
-                  <span className="truncate text-slate-300">{index + 1}. {player.displayName}</span>
+                  <span className="truncate text-slate-300">
+                    {index + 1}. {player.displayName}
+                  </span>
                   <span className="font-semibold tabular-nums">{player.score}</span>
                 </div>
               ))}

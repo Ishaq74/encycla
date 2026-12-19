@@ -40,17 +40,17 @@ export const TikTokControl: React.FC<TikTokControlProps> = ({ roomCode: initialR
     let cancelled = false;
     const refresh = async () => {
       try {
-        const response = await fetch(
-          `/api/tiktok/rooms/${encodeURIComponent(roomCode)}/control`,
-          {
-            headers: { authorization: `Bearer ${controlToken}` },
-            cache: 'no-store',
-          },
-        );
-        const payload = (await response.json()) as PublicRoomState | { error?: { message?: string } };
+        const response = await fetch(`/api/tiktok/rooms/${encodeURIComponent(roomCode)}/control`, {
+          headers: { authorization: `Bearer ${controlToken}` },
+          cache: 'no-store',
+        });
+        const payload = (await response.json()) as
+          PublicRoomState | { error?: { message?: string } };
         if (!response.ok) {
           throw new Error(
-            'error' in payload ? payload.error?.message ?? 'Jeton de contrôle invalide.' : 'Contrôle inaccessible.',
+            'error' in payload
+              ? (payload.error?.message ?? 'Jeton de contrôle invalide.')
+              : 'Contrôle inaccessible.',
           );
         }
         if (!cancelled) {
@@ -86,11 +86,12 @@ export const TikTokControl: React.FC<TikTokControlProps> = ({ roomCode: initialR
         },
         body: JSON.stringify({ mode: 'CLASSIC', timerMs }),
       });
-      const payload = (await response.json()) as CreatedRoomResponse | { error?: { message?: string } };
+      const payload = (await response.json()) as
+        CreatedRoomResponse | { error?: { message?: string } };
       if (!response.ok) {
         throw new Error(
           'error' in payload
-            ? payload.error?.message ?? 'Impossible de créer la room.'
+            ? (payload.error?.message ?? 'Impossible de créer la room.')
             : 'Impossible de créer la room.',
         );
       }
@@ -122,21 +123,18 @@ export const TikTokControl: React.FC<TikTokControlProps> = ({ roomCode: initialR
     setError(null);
     setNotice(null);
     try {
-      const response = await fetch(
-        `/api/tiktok/rooms/${encodeURIComponent(roomCode)}/control`,
-        {
-          method: 'POST',
-          headers: {
-            authorization: `Bearer ${controlToken}`,
-            'content-type': 'application/json',
-          },
-          body: JSON.stringify({ action }),
+      const response = await fetch(`/api/tiktok/rooms/${encodeURIComponent(roomCode)}/control`, {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${controlToken}`,
+          'content-type': 'application/json',
         },
-      );
+        body: JSON.stringify({ action }),
+      });
       const payload = (await response.json()) as PublicRoomState | { error?: { message?: string } };
       if (!response.ok) {
         throw new Error(
-          'error' in payload ? payload.error?.message ?? 'Action refusée.' : 'Action refusée.',
+          'error' in payload ? (payload.error?.message ?? 'Action refusée.') : 'Action refusée.',
         );
       }
       setSnapshot(payload as PublicRoomState);
@@ -147,9 +145,7 @@ export const TikTokControl: React.FC<TikTokControlProps> = ({ roomCode: initialR
     }
   };
 
-  const stageUrl = roomCode
-    ? `/?mode=stage&room=${encodeURIComponent(roomCode)}`
-    : null;
+  const stageUrl = roomCode ? `/?mode=stage&room=${encodeURIComponent(roomCode)}` : null;
 
   if (!initialRoomCode) {
     return (
@@ -159,9 +155,13 @@ export const TikTokControl: React.FC<TikTokControlProps> = ({ roomCode: initialR
           <h1 className="mt-2 text-3xl font-black">Préparer un TikTok LIVE</h1>
           <p className="mt-3 text-sm leading-relaxed text-slate-400">
             Crée une room, puis ouvre son Stage public. Le mot de passe demandé ici est le secret
-            dédié <code>TIKTOK_CONTROL_PASSWORD</code> configuré sur le serveur, pas le jeton admin général.
+            dédié <code>TIKTOK_CONTROL_PASSWORD</code> configuré sur le serveur, pas le jeton admin
+            général.
           </p>
-          <form onSubmit={createRoom} className="mt-6 space-y-4 rounded-2xl border border-slate-800 bg-slate-900 p-4">
+          <form
+            onSubmit={createRoom}
+            className="mt-6 space-y-4 rounded-2xl border border-slate-800 bg-slate-900 p-4"
+          >
             <label className="block text-sm font-semibold">
               Mot de passe de création
               <input
@@ -197,10 +197,12 @@ export const TikTokControl: React.FC<TikTokControlProps> = ({ roomCode: initialR
             </button>
           </form>
           <p className="mt-4 text-xs leading-relaxed text-slate-500">
-            Le Stage est public en lecture seule. Le jeton Control est conservé dans la session du navigateur
-            et n’est jamais ajouté à l’adresse web.
+            Le Stage est public en lecture seule. Le jeton Control est conservé dans la session du
+            navigateur et n’est jamais ajouté à l’adresse web.
           </p>
-          {error ? <p className="mt-4 rounded-xl bg-rose-950/60 p-3 text-sm text-rose-200">{error}</p> : null}
+          {error ? (
+            <p className="mt-4 rounded-xl bg-rose-950/60 p-3 text-sm text-rose-200">{error}</p>
+          ) : null}
         </div>
       </main>
     );
@@ -213,7 +215,10 @@ export const TikTokControl: React.FC<TikTokControlProps> = ({ roomCode: initialR
           <p className="text-xs uppercase tracking-[0.3em] text-sky-300">Encycla MindMaze</p>
           <h1 className="mt-2 text-3xl font-black">Contrôle de la room</h1>
           <p className="mt-2 text-sm text-slate-400">Room {roomCode}</p>
-          <form onSubmit={saveToken} className="mt-6 space-y-3 rounded-2xl border border-slate-800 bg-slate-900 p-4">
+          <form
+            onSubmit={saveToken}
+            className="mt-6 space-y-3 rounded-2xl border border-slate-800 bg-slate-900 p-4"
+          >
             <label className="block text-sm font-semibold">
               Jeton Control
               <input
@@ -230,7 +235,9 @@ export const TikTokControl: React.FC<TikTokControlProps> = ({ roomCode: initialR
               Déverrouiller le contrôle
             </button>
           </form>
-          {error ? <p className="mt-4 rounded-xl bg-rose-950/60 p-3 text-sm text-rose-200">{error}</p> : null}
+          {error ? (
+            <p className="mt-4 rounded-xl bg-rose-950/60 p-3 text-sm text-rose-200">{error}</p>
+          ) : null}
         </div>
       </main>
     );
@@ -291,7 +298,14 @@ export const TikTokControl: React.FC<TikTokControlProps> = ({ roomCode: initialR
           </button>
           <button
             type="button"
-            disabled={busy || !snapshot || snapshot.phase === 'LOBBY' || snapshot.phase === 'MATCH_OVER' || snapshot.phase === 'CLOSED' || snapshot.phase === 'PAUSED'}
+            disabled={
+              busy ||
+              !snapshot ||
+              snapshot.phase === 'LOBBY' ||
+              snapshot.phase === 'MATCH_OVER' ||
+              snapshot.phase === 'CLOSED' ||
+              snapshot.phase === 'PAUSED'
+            }
             onClick={() => void runAction('pause')}
             className="rounded-xl border border-slate-700 bg-slate-900 px-4 py-4 font-bold disabled:opacity-35"
           >
@@ -307,7 +321,11 @@ export const TikTokControl: React.FC<TikTokControlProps> = ({ roomCode: initialR
           </button>
           <button
             type="button"
-            disabled={busy || !snapshot || !['QUESTION', 'ARTICLE', 'LEVEL_COMPLETE'].includes(snapshot.phase)}
+            disabled={
+              busy ||
+              !snapshot ||
+              !['QUESTION', 'ARTICLE', 'LEVEL_COMPLETE'].includes(snapshot.phase)
+            }
             onClick={() => void runAction('skip')}
             className="rounded-xl border border-slate-700 bg-slate-900 px-4 py-4 font-bold disabled:opacity-35"
           >
@@ -326,8 +344,12 @@ export const TikTokControl: React.FC<TikTokControlProps> = ({ roomCode: initialR
           Fermer la room
         </button>
 
-        {notice ? <p className="rounded-xl bg-emerald-950/50 p-3 text-sm text-emerald-200">{notice}</p> : null}
-        {error ? <p className="rounded-xl bg-rose-950/60 p-3 text-sm text-rose-200">{error}</p> : null}
+        {notice ? (
+          <p className="rounded-xl bg-emerald-950/50 p-3 text-sm text-emerald-200">{notice}</p>
+        ) : null}
+        {error ? (
+          <p className="rounded-xl bg-rose-950/60 p-3 text-sm text-rose-200">{error}</p>
+        ) : null}
 
         {snapshot?.players.length ? (
           <section className="rounded-xl border border-slate-800 bg-slate-900 p-4">
@@ -338,8 +360,12 @@ export const TikTokControl: React.FC<TikTokControlProps> = ({ roomCode: initialR
               .slice(0, 10)
               .map((player, index) => (
                 <div key={player.id} className="mt-2 flex items-center justify-between text-sm">
-                  <span>{index + 1}. {player.displayName}</span>
-                  <span className="font-semibold tabular-nums">{player.score.toLocaleString('fr-FR')}</span>
+                  <span>
+                    {index + 1}. {player.displayName}
+                  </span>
+                  <span className="font-semibold tabular-nums">
+                    {player.score.toLocaleString('fr-FR')}
+                  </span>
                 </div>
               ))}
           </section>
