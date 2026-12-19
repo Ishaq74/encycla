@@ -81,6 +81,9 @@ export class TikRelayAdapter implements TikTokAdapter {
         this.connected = true;
         return;
       }
+      if (status.state === 'error') {
+        this.errorHandler(status.errorCode ?? 'TIKRELAY_CONNECTION_ERROR');
+      }
       if (this.connected && status.state !== 'disconnected') {
         this.connected = false;
         this.notifyDisconnect(status.errorCode ?? 'TikRelay connection lost.');
