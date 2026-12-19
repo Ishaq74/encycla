@@ -13,7 +13,8 @@ describe('loadConfig', () => {
       logLevel: 'info',
       adminToken: null,
       tiktokEnabled: false,
-      tiktokAdapter: 'live',
+      tiktokAdapter: 'tikrelay',
+      tikrelayApiKey: null,
       tiktokUsername: null,
       tiktokSessionCookie: null,
       tiktokSignApiKey: null,
@@ -58,6 +59,15 @@ describe('loadConfig', () => {
     expect(loadConfig({ ADMIN_TOKEN: 'short' }).adminToken).toBeNull();
     expect(loadConfig({ ADMIN_TOKEN: 'a-long-enough-admin-token' }).adminToken).toBe(
       'a-long-enough-admin-token',
+    );
+  });
+
+  it('uses Render's generated public URL when PUBLIC_ORIGIN is not explicitly set', () => {
+    expect(loadConfig({ RENDER_EXTERNAL_URL: 'https://encycla.onrender.com' }).publicOrigin).toBe(
+      'https://encycla.onrender.com',
+    );
+    expect(loadConfig({ PUBLIC_ORIGIN: 'https://custom.example', RENDER_EXTERNAL_URL: 'https://encycla.onrender.com' }).publicOrigin).toBe(
+      'https://custom.example',
     );
   });
 
@@ -116,9 +126,17 @@ describe('validateConfig', () => {
     expect(validateConfig(loadConfig({ RATE_LIMIT: 'off' }), {})).toEqual([]);
   });
 
-  it('requires a session cookie for the live adapter; the live may be named per room', () => {
-    expect(validateConfig(loadConfig({ TIKTOK_ENABLED: 'true' }), {})).toHaveLength(1);
-    const anyLive = { TIKTOK_ENABLED: 'true', TIKTOK_SESSION_COOKIE: 'sessionid=abc' };
+  it('validates hosted TikRelay by API key and keeps the legacy session connector opt-in', () => {
+    expect(validateConfig(loadConfig({ TIKTOK_ENABLED: 'true' }), {})).toEqual([
+      expect.stringContaining('TIKRELAY_API_KEY'),
+    ]);
+    const hosted = { TIKTOK_ENABLED: 'true', TIKRELAY_API_KEY: 'server-only-key' };
+    expect(validateConfig(loadConfig(hosted), hosted)).toEqual([]);
+    const anyLive = {
+      TIKTOK_ENABLED: 'true',
+      TIKTOK_ADAPTER: 'live',
+      TIKTOK_SESSION_COOKIE: 'sessionid=abc',
+    };
     expect(validateConfig(loadConfig(anyLive), {})).toEqual([]);
     expect(
       validateConfig(loadConfig({ ...anyLive, TIKTOK_USERNAME: 'not a handle!' }), {}),
@@ -130,6 +148,7 @@ describe('validateConfig', () => {
     const env = {
       TIKTOK_ENABLED: 'true',
       TIKTOK_USERNAME: 'game',
+      TIKTOK_ADAPTER: 'live',
       TIKTOK_SESSION_COOKIE: 'sessionid=abc',
     };
     expect(validateConfig(loadConfig(env), {})).toEqual([]);
