@@ -49,8 +49,8 @@ function cleanDisplayName(displayName: string, userId: string): string {
  * Turns normalized public-chat comments into game answers.
  *
  * This class deliberately does not connect to TikTok and does not mutate game
- * state. The room runtime must dispatch PLAYER_JOIN (when shouldJoinRoom is
- * true) before dispatching ANSWER.
+ * state. The room runtime must provision a local player when shouldCreatePlayer
+ * is true, then dispatch PLAYER_JOIN and ANSWER using the persisted local player id.
  */
 export class TikTokAnswerRouter {
   private readonly seenEventIds = new Set<string>();
