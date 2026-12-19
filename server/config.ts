@@ -10,8 +10,10 @@ export interface ServerConfig {
   logLevel: string;
   adminToken: string | null;
   tiktokEnabled: boolean;
-  /** `live` (tiktok-live-connector) or `fake` (simulated chat for demos and e2e tests). */
-  tiktokAdapter: 'live' | 'fake';
+  /** `tikrelay` (hosted, recommended), `live` (legacy AGPL client), or `fake` (tests). */
+  tiktokAdapter: 'tikrelay' | 'live' | 'fake';
+  /** Server-side TikRelay API key. Never log or expose it. */
+  tikrelayApiKey: string | null;
   tiktokUsername: string | null;
   /** Secret. Never log, never expose through the API. */
   tiktokSessionCookie: string | null;
@@ -130,12 +132,18 @@ function parseAdminToken(value: string | undefined): string | null {
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
   return {
     port: parsePort(env.PORT),
-    publicOrigin: env.PUBLIC_ORIGIN ?? null,
+    publicOrigin: env.PUBLIC_ORIGIN?.trim() || env.RENDER_EXTERNAL_URL?.trim() || null,
     databasePath: env.DATABASE_PATH ?? 'data/encycla.db',
     logLevel: env.LOG_LEVEL ?? 'info',
     adminToken: parseAdminToken(env.ADMIN_TOKEN),
     tiktokEnabled: env.TIKTOK_ENABLED === 'true',
-    tiktokAdapter: env.TIKTOK_ADAPTER?.trim().toLowerCase() === 'fake' ? 'fake' : 'live',
+    tiktokAdapter:
+      env.TIKTOK_ADAPTER?.trim().toLowerCase() === 'fake'
+        ? 'fake'
+        : env.TIKTOK_ADAPTER?.trim().toLowerCase() === 'live'
+          ? 'live'
+          : 'tikrelay',
+    tikrelayApiKey: env.TIKRELAY_API_KEY?.trim() || null,
     tiktokUsername: env.TIKTOK_USERNAME?.trim() || null,
     tiktokSessionCookie: env.TIKTOK_SESSION_COOKIE?.trim() || null,
     tiktokSignApiKey: env.TIKTOK_SIGN_API_KEY?.trim() || null,
@@ -200,13 +208,23 @@ export function validateConfig(
     problems.push('RATE_LIMIT=off is not allowed in production.');
   }
   const adapter = env.TIKTOK_ADAPTER?.trim().toLowerCase();
-  if (adapter !== undefined && adapter !== '' && adapter !== 'live' && adapter !== 'fake') {
-    problems.push('TIKTOK_ADAPTER must be `live` (default) or `fake`.');
+  if (
+    adapter !== undefined &&
+    adapter !== '' &&
+    adapter !== 'tikrelay' &&
+    adapter !== 'live' &&
+    adapter !== 'fake'
+  ) {
+    problems.push('TIKTOK_ADAPTER must be `tikrelay` (default), `live` (legacy), or `fake`.');
   }
   if (config.tiktokUsername !== null && normalizeHandle(config.tiktokUsername) === null) {
     problems.push('TIKTOK_USERNAME must be a TikTok handle (letters, digits, "." or "_").');
   }
-  // The live adapter needs a session; the live to follow may be named per room (any live).
+  // Hosted TikRelay uses only a server-side API key; no TikTok cookie is required.
+  if (config.tiktokEnabled && config.tiktokAdapter === 'tikrelay' && config.tikrelayApiKey === null) {
+    problems.push('TIKRELAY_API_KEY is required when TIKTOK_ENABLED=true and TIKTOK_ADAPTER=tikrelay.');
+  }
+  // The legacy adapter needs a session; the live to follow may be named per room (any live).
   if (
     config.tiktokEnabled &&
     config.tiktokAdapter === 'live' &&
