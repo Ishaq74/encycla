@@ -5,6 +5,7 @@ import { createApp } from './app';
 import { loadConfig } from './config';
 import { initializePersistence } from './persistence/db';
 import { TikTokRoomManager } from './rooms/TikTokRoomManager';
+import { EulerStreamTikTokChatAdapter } from './tiktok/eulerstream-adapter';
 
 const SESSION_PURGE_INTERVAL_MS = 24 * 60 * 60 * 1000;
 
@@ -51,7 +52,10 @@ async function main(): Promise<void> {
     console.info(`Abandoned ${initialized.abandonedMatches} in-progress match(es) at startup.`);
   }
 
-  const tiktokRooms = new TikTokRoomManager(initialized.persistence);
+  const chatAdapter = config.eulerStreamApiKey
+    ? new EulerStreamTikTokChatAdapter(config.eulerStreamApiKey)
+    : null;
+  const tiktokRooms = new TikTokRoomManager(initialized.persistence, chatAdapter);
   const app = createApp({
     persistence: initialized.persistence,
     tiktokRooms,
