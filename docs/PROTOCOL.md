@@ -494,6 +494,34 @@ Ces routes ne sont pas utilisées par le runtime de jeu en v1.
 
 ## 4. Socket.io
 
+### 3.14 API Encycla TikTok LIVE (backend actuel)
+
+Ces routes existent lorsque `TIKRELAY_API_KEY` et `ENCYCLA_OPERATOR_TOKEN` sont configurés sur le serveur. Ces deux secrets ne sont jamais intégrés au bundle client.
+
+#### `POST /api/live/rooms`
+
+Requiert `Authorization: Bearer ENCYCLA_OPERATOR_TOKEN`.
+
+Corps : `{ "tiktokUsername": "creator", "mode": "CLASSIC", "timerMs": 15000 }`.
+
+Réponse `201` : un `roomCode`, un `controlToken` de room, un `stagePath`, un snapshot public et l'état de connexion chat. `controlToken` n'est révélé qu'à la création et doit rester privé.
+
+Modes : `CLASSIC` ou `SUBJECT`. Le mode `SUBJECT` exige catégorie, difficulté et au moins 20 questions approuvées.
+
+#### `GET /api/live/rooms/:roomCode/state`
+
+Lecture publique du snapshot destiné au Stage. Aucun token n'est renvoyé.
+
+#### `GET /api/live/rooms/:roomCode/control`
+
+Requiert `Authorization: Bearer ctl_...`. Réponse : snapshot et état du connecteur (`state`, `sampleData`).
+
+#### `POST /api/live/rooms/:roomCode/actions`
+
+Requiert `Authorization: Bearer ctl_...`. Corps : `{ "action": "start|pause|resume|skip|close" }`. Les transitions sont validées par le moteur de jeu.
+
+**Limite actuelle :** ce socle HTTP de backend n'inclut pas encore les interfaces Stage/Control ni leur diffusion temps réel. Le parcours LIVE n'est pas encore prêt pour un vrai direct.
+
 ### 4.1 Connexion
 
 Namespace : `/game`.

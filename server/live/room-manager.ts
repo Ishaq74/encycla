@@ -1,5 +1,5 @@
 import { randomBytes, randomUUID } from 'node:crypto';
-import type { QuestionRecord } from '../../shared/schemas';
+import { CATEGORY_VALUES, type QuestionCategory, type QuestionRecord } from '../../shared/schemas';
 import type { GameMode, PublicRoomState } from '../../shared/types';
 import { createGameState, reduce, tick, toPublicState } from '../game/engine';
 import type { GameEvent } from '../game/events';
@@ -83,10 +83,6 @@ function normalizeDisplayName(value: string, fallback: string): string {
   return (clean || fallback).slice(0, 40);
 }
 
-function safeErrorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : 'Unknown room error.';
-}
-
 /**
  * Server-side runtime for TikTok rooms. The game engine remains authoritative;
  * the TikTok adapter only delivers normalized comments to this manager.
@@ -108,15 +104,37 @@ export class LiveRoomManager {
   }
 
   async createRoom(input: CreateLiveRoomInput): Promise<CreatedLiveRoom> {
+    if (!input || typeof input !== 'object' || typeof input.tiktokUsername !== 'string') {
+      throw new LiveRoomError('VALIDATION_ERROR', 'A TikTok username is required.');
+    }
+
     const username = input.tiktokUsername.trim().replace(/^@/, '');
     if (!/^[A-Za-z0-9._]{2,24}$/.test(username)) {
       throw new LiveRoomError('VALIDATION_ERROR', 'A valid TikTok username is required.');
     }
 
+    if (input.mode !== undefined && input.mode !== 'CLASSIC' && input.mode !== 'SUBJECT') {
+      throw new LiveRoomError('VALIDATION_ERROR', 'The TikTok room mode must be CLASSIC or SUBJECT.');
+    }
     const mode: GameMode = input.mode ?? 'CLASSIC';
     const category = input.category ?? null;
     const difficulty = input.difficulty ?? null;
     const timerMs = input.timerMs ?? 15_000;
+
+    if (
+      category !== null &&
+      (typeof category !== 'string' || !CATEGORY_VALUES.includes(category as QuestionCategory))
+    ) {
+      throw new LiveRoomError('VALIDATION_ERROR', 'The selected category is not supported.');
+    }
+    if (
+      difficulty !== null &&
+      difficulty !== 'Novice' &&
+      difficulty !== 'Adventurer' &&
+      difficulty !== 'Wizard'
+    ) {
+      throw new LiveRoomError('VALIDATION_ERROR', 'The selected difficulty is not supported.');
+    }
 
     if (!Number.isInteger(timerMs) || timerMs < 10_000 || timerMs > 30_000) {
       throw new LiveRoomError('VALIDATION_ERROR', 'The question timer must be between 10 and 30 seconds.');

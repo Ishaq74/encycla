@@ -8,6 +8,20 @@ describe('loadConfig', () => {
       publicOrigin: null,
       databasePath: 'data/encycla.db',
       logLevel: 'info',
+      tikrelayApiKey: null,
+      operatorToken: null,
+    });
+  });
+
+  it('trims optional LIVE secrets from the environment', () => {
+    expect(
+      loadConfig({
+        TIKRELAY_API_KEY: '  relay-key  ',
+        ENCYCLA_OPERATOR_TOKEN: '  operator-key  ',
+      }),
+    ).toMatchObject({
+      tikrelayApiKey: 'relay-key',
+      operatorToken: 'operator-key',
     });
   });
 

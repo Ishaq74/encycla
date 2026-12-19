@@ -75,10 +75,10 @@ async function main(): Promise<void> {
   }, SESSION_PURGE_INTERVAL_MS);
   purgeTimer.unref();
 
-  function shutdown(signal: string): void {
+  async function shutdown(signal: string): Promise<void> {
     console.info(`${signal} received, shutting down.`);
     clearInterval(purgeTimer);
-    void liveManager?.closeAll();
+    await liveManager?.closeAll();
     server.close((error) => {
       initialized.persistence.close();
       if (error) {
@@ -88,8 +88,8 @@ async function main(): Promise<void> {
     });
   }
 
-  process.once('SIGINT', () => shutdown('SIGINT'));
-  process.once('SIGTERM', () => shutdown('SIGTERM'));
+  process.once('SIGINT', () => void shutdown('SIGINT'));
+  process.once('SIGTERM', () => void shutdown('SIGTERM'));
 }
 
 main().catch((error: unknown) => {
