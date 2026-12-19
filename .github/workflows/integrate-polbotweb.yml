@@ -34,6 +34,19 @@ jobs:
           git merge --no-edit --no-ff upstream/main -m "Integrate mature Encycla mainline from polbotweb"
           git log -1 --oneline
 
+      - name: Simulate an active foreground phone tab in jsdom tests
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path('tests/client/mobile-live.test.tsx')
+          source = path.read_text()
+          needle = "  beforeEach(() => {\\n    calls = [];"
+          replacement = "  beforeEach(() => {\\n    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' });\\n    calls = [];"
+          if needle not in source:
+              raise SystemExit('Expected mobile-live test setup was not found')
+          path.write_text(source.replace(needle, replacement, 1))
+          PY
+
       - name: Set up pnpm
         uses: pnpm/action-setup@v4
         with:
@@ -96,9 +109,9 @@ jobs:
 
       - name: Commit reviewed dependency remediation
         run: |
-          git add package.json pnpm-lock.yaml
+          git add package.json pnpm-lock.yaml tests/client/mobile-live.test.tsx
           if ! git diff --cached --quiet; then
-            git commit -m "fix(deps): patch semver ReDoS advisory"
+            git commit -m "fix(ci): patch semver advisory and model visible mobile tab"
           fi
 
       - name: Reconcile any commit added while validation was running
