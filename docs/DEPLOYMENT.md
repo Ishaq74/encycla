@@ -45,18 +45,7 @@ pnpm run dev
 
 `.env.example` :
 
-```dotenv
-NODE_ENV=development
-PORT=3000
-PUBLIC_ORIGIN=http://localhost:5173
-DATABASE_PATH=data/encycla.db
-ADMIN_TOKEN=change-me
-TIKTOK_ENABLED=false
-TIKTOK_USERNAME=
-TIKTOK_SESSION_COOKIE=
-GEMINI_API_KEY=
-LOG_LEVEL=debug
-```
+Copier [`.env.example`](../.env.example) en `.env` : chaque variable y est commentée. En développement, `ADMIN_TOKEN` peut rester vide (routes admin désactivées) ; la valeur historique `change-me` est tolérée hors production, toute autre valeur faible est refusée au démarrage.
 
 Générer des secrets locaux :
 
@@ -66,37 +55,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 
 ## 3. Scripts attendus
 
-`package.json` doit exposer :
-
-```json
-{
-  "scripts": {
-    "dev": "concurrently -k -n client,server \"vite\" \"tsx watch server/index.ts\"",
-    "dev:server": "tsx watch server/index.ts",
-    "dev:client": "vite",
-    "build": "pnpm run build:client && pnpm run build:server",
-    "build:client": "vite build",
-    "build:server": "tsc -p tsconfig.server.json",
-    "start": "node dist/server/index.js",
-    "lint": "eslint .",
-    "format": "prettier --write .",
-    "typecheck": "tsc -b --pretty false",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage",
-    "test:integration": "vitest run --config vitest.integration.config.ts",
-    "test:e2e": "playwright test",
-    "test:load": "tsx scripts/load-test.ts",
-    "db:migrate": "tsx server/db/migrate.ts",
-    "data:validate": "tsx scripts/validate-questions.ts",
-    "data:import": "tsx scripts/import-questions.ts",
-    "data:extract": "tsx scripts/extract-legacy-questions.ts",
-    "content:generate": "tsx scripts/generate-questions.ts"
-  }
-}
-```
-
-`pnpm-lock.yaml` doit être commité. Toute modification ultérieure doit être intentionnelle et revue.
+Les scripts utiles (`dev`, `build`, `start`, `lint`, `typecheck`, `test`, `test:coverage`, `test:e2e`, `test:load`, `db:migrate`, `db:backup`, `db:restore`, `data:validate`, `data:import`, `data:wikipedia`, `docs:links`, `check:no-tiktok`) sont définis dans `package.json`. `pnpm-lock.yaml` doit être commité. Toute modification ultérieure doit être intentionnelle et revue.
 
 ## 4. Développement
 
@@ -116,7 +75,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 
 - Serveur : `tsx watch`, redémarrage à chaque changement.
 - Client : HMR Vite.
-- Un redémarrage serveur perd les rooms ; les clients doivent retourner au menu.
+- `tsx watch` tue le processus sans arrêt propre : les rooms reviennent depuis leur dernier instantané (D-117).
 - En développement, si SQLite est absent ou corrompu, le serveur bascule automatiquement en mode dégradé et le jeu reste jouable.
 
 ### 4.3 Base de développement
@@ -146,8 +105,8 @@ pnpm run build
 Sorties :
 
 - `dist/client/` : assets statiques Vite.
-- `dist/server/` : JavaScript compilé du serveur.
-- `dist/shared/` : types et schémas partagés.
+- `dist/server/` : bundle esbuild du serveur (`index.js`) et copie des migrations ; les sources utilisent des imports sans extension, donc `tsc` seul ne produit pas un JavaScript exécutable par Node ESM.
+- `dist/scripts/` : `import-questions.js` et `db-migrate.js`.
 
 Le serveur Express sert `dist/client` en production. Les assets hashés ont un cache `immutable` d'un an ; `index.html` est `no-cache`.
 
@@ -160,19 +119,40 @@ NODE_ENV=production
 PORT=3000
 PUBLIC_ORIGIN=https://encycla.example.com
 DATABASE_PATH=/var/lib/encycla/encycla.db
-ADMIN_TOKEN=<32 bytes base64url>
-TIKTOK_ENABLED=true
-TIKTOK_USERNAME=<compte>
-TIKTOK_SESSION_COOKIE=<cookie>
-GEMINI_API_KEY=
+IMAGE_CACHE_DIR=/var/cache/encycla/images
+IMAGE_CACHE_MAX_MB=512
+ADMIN_TOKEN=<openssl rand -hex 32>
+TRUST_PROXY=true
+TIKTOK_ENABLED=false
+TIKTOK_ADAPTER=live
+TIKTOK_USERNAME=
+TIKTOK_SESSION_COOKIE=
+TIKTOK_SIGN_API_KEY=
 LOG_LEVEL=info
+DOMAIN=encycla.example.com
 ```
 
+Validation **fail-fast** au démarrage (`server/config.ts`, avant d'ouvrir la base ou d'écouter) : le processus s'arrête avec un code non nul et la liste des problèmes, sans jamais afficher la valeur d'un secret.
+
+| Règle | Production | Développement |
+| --- | --- | --- |
+| `ADMIN_TOKEN` absent | refus | admin désactivé |
+| `ADMIN_TOKEN` = valeur d'exemple (`change-me`, `admin`, `password`…) | refus | `change-me` toléré (admin désactivé), autres refusées |
+| `ADMIN_TOKEN` < 32 caractères (prod) / < 16 (dev), espaces, < 8 caractères distincts | refus | refus |
+| `PUBLIC_ORIGIN` absent ou pas `https://hôte[:port]` | refus | libre |
+| `RATE_LIMIT=off` | refus | autorisé (tests de charge) |
+| `TIKTOK_ENABLED=true` (adaptateur `live`) sans `TIKTOK_SESSION_COOKIE` | refus | refus |
+| `TIKTOK_USERNAME` qui n'est pas un pseudo TikTok | refus | refus |
+| `TIKTOK_ADAPTER` autre que `live` / `fake` | refus | refus |
+| `TIKTOK_ADAPTER=fake` (chat simulé, démo) | avertissement au démarrage | avertissement au démarrage |
+| `TIKTOK_ENABLED=true` (adaptateur `live`) sans le paquet optionnel `tiktok-live-connector` | refus | avertissement, mode manuel |
+| `TRUST_PROXY` autre que `false`, `true` ou 1-10 | refus | refus |
+| `IMAGE_CACHE_MAX_MB` autre qu'un entier 1-100000 | refus | refus |
+
 - `PUBLIC_ORIGIN` doit correspondre exactement au domaine public, sans slash final.
-- `ADMIN_TOKEN` est obligatoire en production ; le serveur refuse de démarrer sinon.
+- `ADMIN_TOKEN` : `openssl rand -hex 32` (64 caractères).
 - Les IP ne sont jamais persistées ; seul le rate limiting en mémoire les utilise.
-- `GEMINI_API_KEY` n'est pas nécessaire au runtime ; ne pas la monter dans le conteneur de jeu.
-- `TIKTOK_SESSION_COOKIE` est obligatoire si `TIKTOK_ENABLED=true`.
+- `TIKTOK_SESSION_COOKIE` est obligatoire si `TIKTOK_ENABLED=true` avec l'adaptateur réel ; `TIKTOK_USERNAME` est facultatif (live par défaut, chaque room peut nommer le sien).
 
 ### 6.2 Démarrage
 
@@ -244,86 +224,77 @@ server {
 
 ### 6.4 `trust proxy`
 
-- Derrière un seul reverse proxy : `app.set('trust proxy', 1)`.
-- Ne jamais utiliser `true` sans contrôle : cela permettrait de falsifier l'IP et de contourner le rate limit.
+- `TRUST_PROXY=true` derrière **un** reverse proxy (Caddy du compose, Nginx) : Express reçoit `trust proxy = 1`. Un nombre `N` (1-10) pour une chaîne de proxies.
+- La valeur Express `true` (« faire confiance à tous les sauts ») n'est jamais utilisée : elle permettrait de falsifier l'IP et de contourner le rate limit.
+- Sans proxy, laisser `TRUST_PROXY=false`.
+
+### 6.5 Proxy d'images et bande passante
+
+Les images sont servies par le serveur de jeu sous `/img/<jeton>?w=330|500|960` (DECISIONS D-107, SECURITY §5.4) : le navigateur ne contacte jamais Wikimedia.
+
+- `IMAGE_CACHE_DIR` (défaut `data/image-cache`, vide = mémoire seule) : cache disque des images nettoyées, noms = SHA-256 de l'URL amont. Jetable : le supprimer ne coûte que de nouveaux téléchargements. Le processus doit pouvoir y écrire ; il ne fait pas partie des sauvegardes (§10).
+- `IMAGE_TOKEN_SECRET` (secret, ≥ 32 caractères) : clé des jetons `/img/…` (D-116). Vide : une clé aléatoire est générée au premier démarrage dans le dossier de la base (`data/image-token.secret`, mode 600) et réutilisée ensuite ; à sauvegarder avec la base. Volume en lecture seule : clé par processus (les liens ne survivent pas au redémarrage, avertissement au démarrage).
+- `IMAGE_CACHE_MAX_MB` (défaut 512) : plafond du cache disque, les fichiers les moins récemment utilisés partent en premier (au démarrage aussi). Cache mémoire en plus : 64 Mo.
+- Sortie vers Wikimedia : une requête par fichier et par largeur tant qu'il est en cache (requêtes simultanées fusionnées), `User-Agent` identifiable conformément à la politique Wikimedia. Le serveur doit pouvoir joindre `https://upload.wikimedia.org` (pare-feu sortant). Une erreur ou un 429 amont donne un 502 et le placeholder « image indisponible », jamais l'URL d'origine.
+- Ordre de grandeur mesuré sur un échantillon de la banque (novembre 2026, une dizaine de fichiers) : ≈ 260 Ko en moyenne à 960 px, ≈ 50 Ko à 330 px. Les 2 496 images à 960 px représentent donc ≈ 650 Mo ; avec les trois largeurs, compter ≈ 1 Go pour tout garder (512 Mo suffisent pour les images les plus jouées).
+- Bande passante sortante vers les joueurs : une image par question et par joueur, à la largeur choisie par le navigateur (`srcset`), soit ≈ 2,5 Mo par partie de 10 questions sur un écran large, bien moins sur mobile. Les réponses sont `Cache-Control: private` (le navigateur les garde jusqu'à l'expiration du jeton, aucun CDN ne les partage) : prévoir cette bande passante sur l'hôte lui-même.
+- Limite : 300 requêtes/min/IP sur `/img`. Derrière un NAT très peuplé, `TRUST_PROXY` doit être correct pour que la limite porte sur l'IP réelle.
 
 ## 7. Docker
 
 ### 7.1 Dockerfile
 
-```dockerfile
-FROM node:22-alpine AS deps
-WORKDIR /app
-RUN apk add --no-cache python3 make g++ && corepack enable
-COPY package.json pnpm-lock.yaml ./
-RUN pnpm install --frozen-lockfile
+Voir [`Dockerfile`](../Dockerfile) : trois étapes (`deps` compile `better-sqlite3`, `build` construit client et serveur, `runtime` non-root avec healthcheck). L'image contient `dist/`, les migrations, `data/questions.json`, `LICENSE` et `CREDITS.md` (attribution CC BY-SA du contenu).
 
-FROM deps AS build
-COPY . .
-RUN pnpm run build
-RUN pnpm prune --prod
+| Build arg | Défaut | Effet |
+| --- | --- | --- |
+| `WITH_TIKTOK` | `false` | `false` : `pnpm prune --prod --no-optional`, le connecteur AGPL **n'est pas** dans l'image. `true` : le connecteur est conservé (voir [LICENSES.md](LICENSES.md) §3). |
 
-FROM node:22-alpine AS runtime
-WORKDIR /app
-ENV NODE_ENV=production
-RUN addgroup -S encycla && adduser -S encycla -G encycla
-COPY --from=build /app/package.json ./
-COPY --from=build /app/node_modules ./node_modules
-COPY --from=build /app/dist ./dist
-COPY --from=build /app/data/questions.json ./data/questions.json
-COPY --from=build /app/server/db/migrations ./server/db/migrations
-RUN mkdir -p /app/data && chown -R encycla:encycla /app
-USER encycla
-EXPOSE 3000
-HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD node -e "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
-CMD ["node", "dist/server/index.js"]
+```bash
+docker build -t encycla .                                # sans TikTok
+docker build --build-arg WITH_TIKTOK=true -t encycla .   # avec le connecteur
 ```
 
 - Image de base épinglée par digest en production.
 - Pas de gestionnaire de paquets dans le runtime.
-- Pas de secrets dans l'image.
-- `better-sqlite3` doit être compilé dans `deps` et copié dans le runtime.
+- Pas de secrets dans l'image : tout passe par `.env` à l'exécution.
+- La CI construit les deux variantes, vérifie que l'image par défaut ne contient pas le connecteur et qu'elle refuse de démarrer en production avec `ADMIN_TOKEN=change-me`.
 
 ### 7.2 Compose
 
-```yaml
-services:
-  encycla:
-    build: .
-    restart: unless-stopped
-    env_file: .env
-    ports:
-      - "127.0.0.1:3000:3000"
-    volumes:
-      - encycla-data:/app/data
-    read_only: true
-    tmpfs:
-      - /tmp
-    security_opt:
-      - no-new-privileges:true
-    cap_drop:
-      - ALL
-    healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
+[`docker-compose.yml`](../docker-compose.yml) :
 
-volumes:
-  encycla-data:
+- service `encycla` : `NODE_ENV=production` imposé, base dans le volume `encycla-data` (`DATABASE_PATH=/app/data/db/encycla.db`), cache d'images dans le volume `encycla-image-cache` (`IMAGE_CACHE_DIR=/app/data/image-cache`, §6.5), système de fichiers en lecture seule, `cap_drop: ALL`, `no-new-privileges`, port publié uniquement sur `127.0.0.1:3000` ;
+- service `caddy` (profil `proxy`, optionnel) : HTTPS automatique (Let's Encrypt) pour `DOMAIN`, ports 80/443, configuration [`deploy/Caddyfile`](../deploy/Caddyfile) ; mettre alors `TRUST_PROXY=true` et `PUBLIC_ORIGIN=https://$DOMAIN`.
+
+```bash
+cp .env.example .env        # puis renseigner les valeurs de production (§6.1)
+docker compose --profile proxy up -d --build             # application + HTTPS
+docker compose up -d --build                             # application seule (proxy existant)
+WITH_TIKTOK=true docker compose --profile proxy up -d --build   # avec le connecteur TikTok
+docker compose logs -f encycla
 ```
 
-- Le volume `encycla-data` contient SQLite.
-- `read_only` est compatible avec le volume `data`.
-- Ne pas publier `3000` sur `0.0.0.0` si un reverse proxy local est utilisé.
+- `data/questions.json` reste dans l'image pour ne pas être masqué par un volume périmé.
+- `read_only` est compatible avec les volumes de données et de cache d'images ; `docker volume rm encycla_encycla-image-cache` vide le cache sans risque (service arrêté).
+- Sans le profil `proxy`, ne pas publier `3000` sur `0.0.0.0` : placer un reverse proxy TLS devant (§6.3).
 
-### 7.3 Migrations dans Docker
+### 7.3 Première mise en production
+
+1. Serveur Linux avec Docker et Docker Compose, DNS `A`/`AAAA` du domaine vers lui, ports 80 et 443 ouverts.
+2. `git clone https://github.com/polbotweb/encycla && cd encycla && cp .env.example .env`.
+3. Dans `.env` : `NODE_ENV=production`, `DOMAIN`, `PUBLIC_ORIGIN=https://<domaine>`, `ADMIN_TOKEN=$(openssl rand -hex 32)`, `TRUST_PROXY=true`. `chmod 600 .env`.
+4. `docker compose --profile proxy up -d --build` ; en cas d'erreur de configuration, `docker compose logs encycla` liste les variables à corriger.
+5. Vérifier `curl https://<domaine>/api/health` (`ok`) et une partie solo dans un navigateur.
+6. Vérifier les sauvegardes automatiques (§10.1) et programmer leur copie hors serveur.
+7. TikTok, seulement après décision (§12 et [TIKTOK.md](TIKTOK.md)) : renseigner `TIKTOK_*`, puis `WITH_TIKTOK=true docker compose --profile proxy up -d --build`.
+
+### 7.4 Migrations dans Docker
 
 Le serveur applique les migrations au démarrage. Pour un contrôle explicite :
 
 ```bash
-docker compose run --rm encycla node dist/server/db/migrate.js
+docker compose run --rm encycla node dist/scripts/db-migrate.js
 ```
 
 L'import manuel reste disponible, même si le serveur synchronise aussi `questions.json` au démarrage :
@@ -374,9 +345,9 @@ docker compose up -d
 ### 8.4 Continuité
 
 - Une instance unique ne permet pas de zéro downtime.
-- Un redémarrage perd les rooms en mémoire.
-- Les matchs en cours deviennent `abandoned`.
-- Les joueurs doivent revenir au menu.
+- Arrêt propre (`SIGTERM`, `docker compose restart`, redéploiement) : les rooms web en cours sont écrites dans SQLite (`active_rooms`, D-117) et **restaurées au démarrage suivant** si l'arrêt a duré moins de 10 minutes. La phase en cours reprend où elle en était, plus 5 s ; chaque joueur a la période de grâce habituelle (30 s) pour revenir, sa session étant en base ; le client affiche « Reconnexion… » puis retrouve la partie. Les matchs restaurés restent `in_progress`.
+- Crash (`SIGKILL`, panne) : même chose à partir du dernier instantané (écrit au plus une fois par seconde et par room).
+- Ne sont pas restaurés : les rooms TikTok (connexion au chat, liens overlay/console), les rooms terminées, la file de matchmaking, les instantanés de plus de 10 minutes. Leurs joueurs voient « Le serveur a redémarré » et reviennent au menu ; leurs matchs deviennent `abandoned`.
 - Prévenir avant un déploiement en heure de pointe.
 - Ne pas déployer pendant un live TikTok.
 
@@ -393,33 +364,40 @@ Les migrations sont forward-only. Un rollback de code sans rollback de base n'es
 
 ## 10. Sauvegardes
 
-### 10.1 Création
+### 10.1 Sauvegardes automatiques (D-119)
 
-```bash
-sqlite3 /var/lib/encycla/encycla.db "VACUUM INTO '/backups/encycla-$(date +%F-%H%M).db';"
-```
+Le serveur sauvegarde lui-même la base **à chaud** avec l'API de sauvegarde en ligne de SQLite (`better-sqlite3` `backup()`, compatible WAL : les parties continuent pendant la copie).
 
-Ou via un script Node avec `better-sqlite3` :
+| Variable | Défaut | Rôle |
+| --- | --- | --- |
+| `BACKUP_DIR` | `backups/` à côté de la base (`data/backups`, ou `/app/data/db/backups` dans Docker) | Dossier des sauvegardes. Vide : sauvegardes automatiques désactivées. |
+| `BACKUP_INTERVAL_HOURS` | `6` | Intervalle (décimales acceptées). `0` : désactivé. La première copie a lieu un intervalle après le démarrage. |
+| `BACKUP_KEEP` | `28` (7 jours à 6 h) | Nombre de sauvegardes gardées ; les plus anciennes sont supprimées. |
 
-```ts
-db.prepare("VACUUM INTO ?").run(path);
-```
-
-- Ne jamais copier le fichier `.db` à chaud sans checkpoint.
-- Fréquence : quotidienne.
-- Rétention : 7 jours minimum, 30 jours recommandé.
-- Stockage hors du serveur.
-- Chiffrement au repos si le stockage est partagé.
+- Fichiers `encycla-AAAAMMJJTHHMMSSmmmZ.db` (heure UTC, triables), autonomes (journal `DELETE`, pas de `-wal`/`-shm`).
+- Chaque copie est écrite sous un nom temporaire, vérifiée (`PRAGMA quick_check` + schéma Encycla) puis renommée : une sauvegarde listée est toujours complète.
+- Journal : `Database backup written: … (… bytes, N rotated out)` ou `Database backup failed: …` (à surveiller, §11.4).
+- Copie ponctuelle, serveur en marche : `pnpm db:backup` (ou `node dist/scripts/db-backup.js` dans l'image Docker : `docker compose exec encycla node dist/scripts/db-backup.js`).
+- Le dossier par défaut est sur le **même volume** que la base : il protège contre une erreur ou une corruption, pas contre la perte du disque. Copier `BACKUP_DIR` hors du serveur (rsync, restic, stockage objet) et le chiffrer si le stockage est partagé. Sauvegarder aussi `image-token.secret` (§6.5).
+- Ne jamais copier le fichier `.db` à chaud à la main : utiliser `pnpm db:backup`.
 
 ### 10.2 Restauration
 
-1. Arrêter le service.
-2. Copier la sauvegarde vers `DATABASE_PATH`.
-3. Supprimer `-wal` et `-shm` résiduels.
-4. Démarrer.
-5. `PRAGMA integrity_check`.
-6. Vérifier le leaderboard.
-7. Tester une room.
+```bash
+pnpm db:restore                 # liste les sauvegardes de BACKUP_DIR
+pnpm db:restore latest          # dit ce qui serait restauré, sans rien toucher
+pnpm db:restore latest --yes    # serveur arrêté : restaure la plus récente
+pnpm db:restore encycla-20261118T120000000Z.db --yes
+```
+
+Dans Docker : `docker compose stop encycla`, puis `docker compose run --rm encycla node dist/scripts/db-restore.js latest --yes`, puis `docker compose start encycla`.
+
+1. Arrêter le service (le script ne se coordonne pas avec un serveur en marche).
+2. Le script vérifie la sauvegarde (`quick_check`, schéma Encycla) et refuse un fichier invalide.
+3. La base actuelle est d'abord consolidée (checkpoint du WAL) et gardée à côté : `<base>.before-restore-<heure UTC>`.
+4. Les `-wal`/`-shm` résiduels sont supprimés, puis la sauvegarde remplace la base (copie puis renommage).
+5. Démarrer : les migrations manquantes s'appliquent, le WAL se réactive.
+6. Vérifier le leaderboard et tester une room.
 
 ### 10.3 Test de restauration
 
@@ -439,24 +417,49 @@ db.prepare("VACUUM INTO ?").run(path);
 - DB inaccessible/corrompue : `200` avec `status: "degraded"`, `db: "disabled"`, jeu jouable.
 - `degraded` (200) : DB désactivée, TikTok activé mais déconnecté, ou banque sous le seuil.
 
-### 11.2 Logs
+### 11.2 Sondes `/healthz` et `/readyz` (D-123)
 
-- JSON sur stdout.
-- Collecte par le superviseur (Docker, systemd, Loki).
-- Redaction des tokens.
-- Rotation si fichier.
-- Rétention 30 jours.
+| Route | Rôle | Réponse |
+| --- | --- | --- |
+| `GET /healthz` | Vivacité : le processus répond. À utiliser pour redémarrer un conteneur figé. | Toujours `200 {"status":"ok","uptimeMs":…,"version":…}`. |
+| `GET /readyz` | Disponibilité : questions chargées, base qui répond à `SELECT 1` (ou mode mémoire), arrêt non commencé. À utiliser pour envoyer du trafic (proxy, orchestrateur, healthcheck Docker). | `200 {"status":"ready","checks":{"questions":"ok","db":"ok","shutdown":false}}` ; `503 "not_ready"` sinon. |
 
-### 11.3 Métriques
+`/readyz` passe à `503` dès `SIGTERM` reçu, avant la fermeture des sockets. Les deux sondes ne sont ni limitées ni journalisées au niveau `info`. Le `HEALTHCHECK` de l'image et du `docker-compose.yml` interroge `/readyz`. `/api/health` reste disponible (même contenu qu'avant).
 
-- Rooms actives.
-- Sockets connectés.
-- Matchs terminés.
-- Latence HTTP.
-- Erreurs par code.
-- Reconnexions et abandons.
-- TikTok connecté/déconnecté.
-- Taille de la base.
+### 11.3 Logs structurés
+
+- Une ligne JSON par événement sur stdout (`warn`/`error` sur stderr) : `{"t":"…","level":"info","event":"http.request",…}`. Niveau : `LOG_LEVEL`.
+- Journal d'accès `http.request` : `rid` (identifiant de requête, renvoyé dans l'en-tête `X-Request-Id` ; celui du proxy est repris s'il est bien formé), `method`, `route` (**groupe** de route, jamais le chemin brut ni la query : pas de code de room ni de jeton), `status`, `ms`. Niveau `info` pour l'API, `debug` pour les sondes, images et fichiers statiques, `error` pour toute réponse 5xx.
+- Événements serveur : `server.listening`, `server.shutdown`, `db.backup_written`, `db.backup_failed`, `rooms.restored`, `queue.match_found`, `socket.handler_failed`, `tiktok.*`…
+- Clés contenant `token`, `cookie`, `authorization`, `secret` ou `password` remplacées par `[redacted]` ; aucune IP n'est écrite.
+- Collecte par le superviseur (Docker, systemd, Loki) ; rotation et rétention (30 jours) côté collecteur.
+
+### 11.4 Métriques `/metrics` (D-123)
+
+`GET /metrics` au format texte Prometheus, protégé par `Authorization: Bearer ADMIN_TOKEN` (`401` sans jeton, `403` mauvais jeton ou `ADMIN_TOKEN` absent), limité comme l'admin (30/min/IP).
+
+```yaml
+# prometheus.yml
+scrape_configs:
+  - job_name: encycla
+    scheme: https
+    metrics_path: /metrics
+    authorization: { type: Bearer, credentials_file: /etc/prometheus/encycla-admin-token }
+    static_configs: [{ targets: ['<domaine>'] }]
+```
+
+| Métrique | Type | Contenu |
+| --- | --- | --- |
+| `encycla_http_requests_total{method,route,status}` | counter | Requêtes par groupe de route et classe de statut (`2xx`…). |
+| `encycla_http_request_duration_seconds{route}` | histogram | Latence HTTP. |
+| `encycla_socket_events_total{event,outcome}` | counter | Événements Socket.io : `ok`, `rejected`, `rate_limited`, `error`. |
+| `encycla_rate_limited_total{scope}` | counter | Refus de débit : `http`, `socket`, `socket_connect`. |
+| `encycla_rooms`, `encycla_sockets_connected`, `encycla_queue_players` | gauge | Rooms en mémoire, joueurs connectés, file de matchmaking. |
+| `encycla_tiktok_connected` | gauge | 1/0, absente quand TikTok est coupé. |
+| `encycla_questions` | gauge | Questions approuvées chargées. |
+| `encycla_uptime_seconds`, `encycla_process_resident_memory_bytes`, `encycla_process_heap_used_bytes`, `encycla_event_loop_delay_p99_seconds`, `encycla_build_info{version,node}` | gauge | Processus. |
+
+Aucune métrique ne porte d'identifiant de joueur, de code de room ni de pseudo.
 
 ### 11.4 Alertes
 
@@ -545,6 +548,7 @@ Réponse :
 2. Fermer les rooms inactives.
 3. Redémarrer hors heures de pointe.
 4. Réduire la limite de rooms.
+5. Le cache d'images mémoire est plafonné à 64 Mo ; le cache disque se règle avec `IMAGE_CACHE_MAX_MB` (§6.5).
 
 ### 13.4 Questions manquantes
 
@@ -572,7 +576,7 @@ Réponse :
 
 - Une instance Node.
 - SQLite local.
-- Rooms en mémoire.
+- Rooms en mémoire, avec instantanés SQLite pour les redémarrages (D-117).
 - 200 rooms simultanées.
 - 5 000 sockets.
 - 100 viewers TikTok par room.

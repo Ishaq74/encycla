@@ -1,3 +1,5 @@
+import type { LabelForm } from '../../shared/types';
+import type { Language } from '../../shared/languages';
 import type { QuestionRecord } from '../../shared/schemas';
 import type {
   Difficulty,
@@ -53,6 +55,20 @@ export interface QuestionRuntime {
   options: string[];
   correctIndex: number;
   optionOrder: number[];
+  /** Wikipedia language of the article (another language when the room language has none). */
+  textLanguage?: string;
+  /** Form of each displayed option (same order as `options`), `null` for room-language names. */
+  optionForms?: (LabelForm | null)[];
+  /**
+   * Opaque id of this round, shown to clients instead of the bank id (which is a slug of the
+   * answer). Set when the question opens; the bank id is used until then.
+   */
+  roundId?: string;
+}
+
+/** Id of a question as clients see it: the opaque round id, never the bank slug. */
+export function publicQuestionId(runtime: QuestionRuntime): string {
+  return runtime.roundId ?? runtime.question.id;
 }
 
 export type MatchStatus = 'in_progress' | 'completed' | 'abandoned';
@@ -62,6 +78,7 @@ export interface GameState {
   mode: GameMode;
   difficulty: Difficulty | null;
   category: string | null;
+  language: Language;
   isPublic: boolean;
   isTikTok: boolean;
   isSolo: boolean;
@@ -129,6 +146,8 @@ export interface MatchRecord {
   source: 'web' | 'tiktok';
   category: string | null;
   difficulty: Difficulty | null;
+  /** Language of the questions (room language). */
+  language: Language;
   startedAt: number;
   playerCount: number;
   settings: RoomSettings;

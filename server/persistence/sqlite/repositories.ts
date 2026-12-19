@@ -1,5 +1,5 @@
 import type Database from 'better-sqlite3';
-import { syncQuestions } from '../../../scripts/import-questions';
+import { syncQuestions } from '../sync-questions';
 import type { QuestionRecord } from '../../../shared/schemas';
 import type { PlayerStatus } from '../../../shared/types';
 import type { FinalResult, MatchRecord, ScoreRecord } from '../../game/types';
@@ -53,6 +53,13 @@ interface QuestionRow {
   image_credit: string | null;
   image_license: string | null;
   image_source_url: string | null;
+  image_author: string | null;
+  source_url: string | null;
+  source_revision: number | null;
+  source_language: string | null;
+  source_license: string | null;
+  source_retrieved_at: string | null;
+  translations_json: string | null;
 }
 
 function mapPlayer(row: PlayerRow): PlayerRecord {
@@ -128,7 +135,27 @@ function mapQuestion(row: QuestionRow): QuestionRecord {
       credit: row.image_credit ?? '',
       license: row.image_license ?? '',
       sourceUrl: row.image_source_url ?? row.image_url,
+      ...(row.image_author !== null ? { author: row.image_author } : {}),
     };
+  }
+
+  if (
+    row.source_url !== null &&
+    row.source_revision !== null &&
+    row.source_language !== null &&
+    row.source_retrieved_at !== null
+  ) {
+    question.source = {
+      url: row.source_url,
+      revisionId: row.source_revision,
+      language: row.source_language,
+      license: row.source_license ?? 'CC BY-SA 4.0',
+      retrievedAt: row.source_retrieved_at,
+    };
+  }
+
+  if (row.translations_json !== null) {
+    question.translations = JSON.parse(row.translations_json) as QuestionRecord['translations'];
   }
 
   return question;
@@ -242,9 +269,9 @@ export class SqliteMatchRepository implements MatchRepository {
   create(match: MatchRecord, scores: readonly ScoreRecord[], now = match.startedAt): void {
     const insertMatch = this.db.prepare(
       `INSERT INTO matches (
-        id, room_code, mode, category, difficulty, source, player_count, total_questions,
+        id, room_code, mode, category, difficulty, source, language, player_count, total_questions,
         status, winning_player_id, settings_json, protocol_version, created_at, started_at, ended_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'in_progress', NULL, ?, 1, ?, NULL, NULL)`,
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'in_progress', NULL, ?, 1, ?, NULL, NULL)`,
     );
     const insertScore = this.db.prepare(
       `INSERT INTO scores (
@@ -262,6 +289,7 @@ export class SqliteMatchRepository implements MatchRepository {
         match.category,
         match.difficulty,
         match.source,
+        match.language,
         match.playerCount,
         totalQuestions(match.mode),
         JSON.stringify(match.settings),
@@ -407,13 +435,14 @@ export class SqliteMatchRepository implements MatchRepository {
     })();
   }
 
-  abandonInProgress(now: number): number {
+  abandonInProgress(now: number, keep: ReadonlySet<string> = new Set()): number {
     return this.db.transaction(() => {
       const result = this.db
         .prepare(
-          "UPDATE matches SET status = 'abandoned', ended_at = ? WHERE status = 'in_progress'",
+          `UPDATE matches SET status = 'abandoned', ended_at = ?
+           WHERE status = 'in_progress' AND id NOT IN (SELECT value FROM json_each(?))`,
         )
-        .run(now);
+        .run(now, JSON.stringify([...keep]));
       this.db
         .prepare(
           `UPDATE scores SET status = 'abandoned', finalized_at = ?, updated_at = ?
@@ -441,6 +470,10 @@ export class SqliteMatchRepository implements MatchRepository {
     if (filter.source != null) {
       conditions.push('m.source = ?');
       params.push(filter.source);
+    }
+    if (filter.language != null) {
+      conditions.push('m.language = ?');
+      params.push(filter.language);
     }
 
     const limit = clampLimit(filter.limit);

@@ -91,16 +91,16 @@ type PlayerStatus =
   | 'LEFT';
 
 interface ImageView {
-  url: string;
+  url: string; // same-origin "/img/<opaque token>" (D-107), never the Commons file URL
   alt: string;
-  credit?: string;
-  license?: string;
-  sourceUrl?: string;
+  widths?: number[]; // widths served through "?w=" (srcset); absent: one size
+  credit?: string; // REVEAL only
+  license?: string; // REVEAL only
+  sourceUrl?: string; // REVEAL only (Commons file page)
 }
 
 interface QuestionView {
-  id: string;
-  subject: string;
+  id: string; // opaque round id, not the bank id (D-107)
   questionText: string;
   options: string[];
   image: ImageView | null;
@@ -141,6 +141,7 @@ interface PublicPlayer {
   score: number;
   lives: number;
   streak: number;
+  bestStreak: number; // longest run of correct answers in the match
   correctCount: number;
   wrongCount: number;
   timeoutCount: number;
@@ -169,6 +170,8 @@ interface PublicRoomState {
   mode: GameMode;
   difficulty: Difficulty | null;
   category: string | null;
+  /** Langue des questions de la room : 'fr' | 'en' | 'ar'. */
+  language: Language;
   isPublic: boolean;
   isTikTok: boolean;
   isSolo: boolean;
@@ -206,6 +209,10 @@ Règles :
 - `phaseEndsAt` est nul pour les phases non minutées.
 - `remainingMs` est non nul en `PAUSED`.
 - `level` est 1-based ; `questionIndex` est 0-based et représente l'index dans le level courant. L'UI affiche `questionIndex + 1`.
+- `reveal.textLanguage` est la langue réelle de `articleTitle` et `articleBody` : la langue de la room, ou celle d'une autre Wikipédia quand l'article n'existe pas dans cette langue (D-108, DATA-MODEL §6.2 bis). Le client affiche alors l'article dans sa langue et sa direction, avec un avis et `reveal.articleUrl` (permalien de la révision). `explanation` est toujours dans la langue de la room.
+- `question.optionForms` et `reveal.optionForms` (facultatifs, dans l'ordre affiché) : `null` pour un nom de la langue de la room, `{ "lang": "la", "scientific": true }` pour un nom scientifique, `{ "lang": "<code>" }` pour un nom d'origine. `reveal.subjectForm` décrit la bonne réponse. Le client les isole dans `<bdi lang dir>` (latin : italique, `dir="ltr"`).
+- `question.image` ne contient que `url`, `alt` et `widths` ; crédit, licence et `sourceUrl` n'arrivent qu'avec `reveal.image`, sous la même `url` (D-107). Les images se chargent avec `GET /img/<jeton>?w=330|500|960` (jeton par manche, 2 h).
+- `language` est la langue de la room (D-88) : `question`, `reveal` et leurs images (alt, crédit) sont servis dans cette langue ; l'ordre des options et `correctIndex` sont identiques dans les trois langues.
 - `difficulty` est `null` pour CLASSIC et CONTEST ; il porte la difficulté choisie en SUBJECT. CONTEST applique `Adventurer` comme preset fixe.
 - `hostId` est l'ID du joueur host en web, `null` pour une room TikTok (host spectateur).
 - `settings.maxPlayers` vaut 1 en solo, 2-8 en web, et 100 pour une room TikTok (capacité viewers, éliminés inclus).
@@ -278,17 +285,19 @@ Auth joueur. Crée une room privée.
   "mode": "CLASSIC",
   "category": null,
   "difficulty": null,
+  "language": "fr",
   "maxPlayers": 4
 }
 ```
 
 Contraintes :
 
+- `language` optionnel (`fr`, `en`, `ar`), défaut `fr`. Idem pour `POST /api/solo` et `POST /api/queue` ; une autre valeur donne `VALIDATION_ERROR`.
 - `maxPlayers` optionnel, 2-8, défaut 8 pour `CLASSIC`/`SUBJECT` ; forcé à 2 pour `CONTEST`.
 - `CLASSIC` : `category = null`, `difficulty = null`.
 - `SUBJECT` : `category` requis, `difficulty` requis.
 - `CONTEST` : `category = null`, `difficulty = null`, `maxPlayers = 2`.
-- La catégorie SUBJECT doit avoir au moins 20 questions approuvées.
+- La catégorie SUBJECT doit avoir au moins 100 questions approuvées (`MIN_QUESTIONS_PER_CATEGORY`).
 
 Réponse `201` :
 
@@ -315,7 +324,7 @@ Auth joueur. Crée une room solo et la démarre immédiatement.
 Contraintes :
 
 - `CLASSIC` : `category = null`, `difficulty = null`.
-- `SUBJECT` : `category` et `difficulty` requis, catégorie avec ≥ 20 questions.
+- `SUBJECT` : `category` et `difficulty` requis, catégorie avec ≥ 100 questions.
 - `CONTEST` : refusé en solo (`VALIDATION_ERROR`).
 - Le socket du joueur doit être connecté (`NOT_CONNECTED`).
 - Un joueur déjà dans une room reçoit `ALREADY_IN_ROOM`.
@@ -338,9 +347,12 @@ Auth joueur. Rejoint la file publique.
 {
   "mode": "CLASSIC",
   "category": null,
-  "difficulty": null
+  "difficulty": null,
+  "language": "fr"
 }
 ```
+
+`language` (optionnel, défaut `fr`) fait partie de la clé de file : seuls des joueurs de la même langue sont appariés (D-89).
 
 Réponse `202` :
 
@@ -358,7 +370,7 @@ Contraintes :
 - Le socket du joueur doit être connecté (`NOT_CONNECTED`) ; sinon `MATCH_FOUND` ne peut pas être délivré.
 - `CLASSIC`/`SUBJECT` : cible 4, small room possible.
 - `CLASSIC` : `category = null`, `difficulty = null`.
-- `SUBJECT` : `category` et `difficulty` requis, catégorie avec ≥ 20 questions approuvées.
+- `SUBJECT` : `category` et `difficulty` requis, catégorie avec ≥ 100 questions approuvées.
 - `CONTEST` : cible 2, `category` et `difficulty` doivent être nuls.
 - Un joueur déjà en room reçoit `ALREADY_IN_ROOM`.
 
@@ -376,6 +388,7 @@ Query :
 
 - `mode` : `CLASSIC | SUBJECT | CONTEST` (optionnel)
 - `source` : `web | tiktok` (optionnel)
+- `language` : `fr | en | ar` (optionnel) : seulement les matchs joués dans cette langue de questions
 - `limit` : 1-100, défaut 50
 - `offset` : défaut 0
 
@@ -411,8 +424,16 @@ Public. Permet à l'UI de connaître les modes et catégories disponibles.
   "protocolVersion": 1,
   "modes": ["CLASSIC", "SUBJECT", "CONTEST"],
   "categories": [
-    { "value": "Fauna", "questionCount": 15, "subjectEnabled": false },
-    { "value": "Science", "questionCount": 12, "subjectEnabled": false }
+    {
+      "value": "Mushrooms",
+      "questionCount": 147,
+      "subjectEnabled": true,
+      "languages": {
+        "fr": { "questionCount": 147, "subjectEnabled": true },
+        "en": { "questionCount": 146, "subjectEnabled": true },
+        "ar": { "questionCount": 143, "subjectEnabled": true }
+      }
+    }
   ],
   "constants": {
     "maxLives": 3,
@@ -424,6 +445,8 @@ Public. Permet à l'UI de connaître les modes et catégories disponibles.
   }
 }
 ```
+
+`questionCount` et `subjectEnabled` au premier niveau valent pour le français ; `languages` donne les mêmes chiffres pour chaque langue de room, en ne comptant que les questions proposées dans cette langue (D-108). `POST /api/rooms`/`/api/solo` en SUBJECT renvoie `CATEGORY_INSUFFICIENT_QUESTIONS` selon le chiffre de la langue demandée.
 
 ### 3.10 `GET /api/health`
 
@@ -445,6 +468,13 @@ Public.
 
 `status` vaut `degraded` si `db = disabled`, si `questions = degraded`, ou si TikTok est activé mais déconnecté. Il vaut `error` si la banque de questions est inutilisable ou si le démarrage est incomplet hors mode dégradé. Réponse `503` si `status = error` ; `200` sinon.
 
+### 3.10 bis Sondes et métriques (D-123)
+
+- `GET /healthz` (public) : `200 {"status":"ok","uptimeMs":123456,"version":"1.0.0"}` tant que le processus répond.
+- `GET /readyz` (public) : `200 {"status":"ready","checks":{"questions":"ok","db":"ok|memory","shutdown":false}}`, ou `503` avec `"status":"not_ready"` si la banque est inutilisable, si la base ne répond plus ou si l'arrêt a commencé.
+- `GET /metrics` (admin, `Authorization: Bearer ADMIN_TOKEN`) : texte Prometheus 0.0.4. Détail dans `docs/DEPLOYMENT.md` §11.4.
+- Toute réponse porte `X-Request-Id` (repris de la requête s'il fait 8 à 64 caractères `[A-Za-z0-9._-]`).
+
 ### 3.11 `POST /api/tiktok/rooms`
 
 Admin uniquement (`ADMIN_TOKEN`).
@@ -454,7 +484,9 @@ Admin uniquement (`ADMIN_TOKEN`).
   "mode": "CLASSIC",
   "category": null,
   "difficulty": null,
-  "timerMs": 15000
+  "language": "fr",
+  "timerMs": 15000,
+  "liveUsername": "@un_live"
 }
 ```
 
@@ -463,6 +495,8 @@ Réponse `201` :
 ```json
 {
   "roomCode": "T9X4P2",
+  "liveUsername": "un_live",
+  "connected": true,
   "overlayToken": "ovl_...",
   "controlToken": "ctl_..."
 }
@@ -473,14 +507,32 @@ Contraintes :
 - `mode` requis : `CLASSIC` ou `SUBJECT` uniquement ; `CONTEST` est refusé en TikTok.
 - `CLASSIC` refuse `category`/`difficulty`, `SUBJECT` les exige.
 - `timerMs` optionnel, entre 10 000 et 30 000 ms, défaut 15 000.
-- La catégorie SUBJECT doit avoir au moins 20 questions approuvées.
+- `liveUsername` optionnel : n'importe quel live (`@` facultatif, `[A-Za-z0-9._]{2,24}`, mis en minuscules). Défaut : `TIKTOK_USERNAME`. Sans l'un ni l'autre : `VALIDATION_ERROR`. Un autre live que celui suivi reconnecte le connecteur ; la room est créée aussitôt et `connected` dit si le chat est déjà branché (sinon `TIKTOK_CONNECTION_CHANGED` suivra). `TIKTOK_NOT_CONNECTED` ne concerne que le live déjà suivi quand il est hors ligne.
+- Une room TikTok ouverte à la fois : sinon `ROOM_IN_PROGRESS`.
+- La catégorie SUBJECT doit avoir au moins 100 questions approuvées (`MIN_QUESTIONS_PER_CATEGORY`).
 - Les tokens overlay/control n'ont pas d'expiration propre ; ils restent valides jusqu'à la fermeture de la room et sont révoqués à ce moment.
 
-Erreurs : `AUTH_REQUIRED`, `AUTH_INVALID`, `FORBIDDEN`, `TIKTOK_DISABLED`, `TIKTOK_NOT_CONNECTED`, `VALIDATION_ERROR`, `CATEGORY_INSUFFICIENT_QUESTIONS`.
+Erreurs : `AUTH_REQUIRED`, `AUTH_INVALID`, `FORBIDDEN`, `TIKTOK_DISABLED`, `TIKTOK_NOT_CONNECTED`, `VALIDATION_ERROR`, `CATEGORY_INSUFFICIENT_QUESTIONS`, `ROOM_IN_PROGRESS`.
 
 ### 3.12 `POST /api/admin/rooms/:code/close`
 
 Admin. Ferme une room bloquée. Réponse `204`.
+
+### 3.12 bis `GET /api/admin/tiktok` et `POST /api/admin/tiktok/chat`
+
+Admin. État pour la console streamer (`/?mode=admin`) :
+
+```json
+{
+  "enabled": true,
+  "simulated": false,
+  "connected": true,
+  "liveUsername": "un_live",
+  "activeRoomCode": "T9X4P2"
+}
+```
+
+`POST /api/admin/tiktok/chat` (`{ "uniqueId": "viewer_1", "nickname": "Viewer", "comment": "B" }`, `nickname` facultatif) injecte un commentaire dans le chat **simulé** et répond `202` ; il n'existe qu'avec `TIKTOK_ADAPTER=fake` (sinon `TIKTOK_DISABLED`, `503`). Le commentaire suit exactement le chemin d'un vrai commentaire (parseur, capacité, dédup).
 
 ### 3.13 Routes d'administration des questions
 
@@ -784,7 +836,7 @@ Utilisé pour les erreurs asynchrones ou les événements sans ack.
 | `QUEUE_NOT_JOINED` | 409 | — | Pas en file. |
 | `PROPOSAL_NOT_FOUND` | 404 | oui | Proposition inconnue. |
 | `PROPOSAL_EXPIRED` | 409 | oui | Vote terminé. |
-| `CATEGORY_INSUFFICIENT_QUESTIONS` | 409 | — | Catégorie < 20 questions. |
+| `CATEGORY_INSUFFICIENT_QUESTIONS` | 409 | — | Catégorie < 100 questions. |
 | `TIKTOK_DISABLED` | 503 | — | Mode TikTok désactivé. |
 | `TIKTOK_NOT_CONNECTED` | 503 | — | Connecteur non connecté. |
 | `PERSISTENCE_DISABLED` | 503 | — | SQLite indisponible. |
@@ -820,7 +872,7 @@ Si la condition d'annulation du `COUNTDOWN` est remplie, la room est fermée (`R
 2. Joueur → `ANSWER { questionId, choiceIndex }`.
 3. Serveur → ack `{ lockedIn: true }`.
 4. Serveur → broadcast `PLAYER_LOCKED`.
-5. S'il y a au moins un actif connecté et que tous les actifs connectés ont répondu, la question est résolue immédiatement. Si tous les actifs connectés n'ont pas répondu à `phaseEndsAt`, ou s'il n'y a aucun actif connecté, elle est résolue au timer. Une room TikTok avec 0 viewer attend le timer ; les déconnectés ne bloquent pas et sont résolus en timeout.
+5. S'il y a au moins un actif connecté et que tous les actifs connectés ont répondu, la question est résolue immédiatement. Si tous les actifs connectés n'ont pas répondu à `phaseEndsAt`, ou s'il n'y a aucun actif connecté, elle est résolue au timer. Une room TikTok n'est jamais résolue par anticipation (D-79) : elle attend le timer ou `HOST_SKIP`. Les déconnectés ne bloquent pas et sont résolus en timeout.
 6. Serveur → `ROOM_STATE` (REVEAL, `reveal`, `results`, scores à jour).
 7. Après 2,5 s → `ROOM_STATE` (ARTICLE), ou `MATCH_OVER` si fin anticipée web/solo.
 8. Chaque actif web connecté → `CONTINUE { phaseToken }` (si `ARTICLE`).

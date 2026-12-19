@@ -36,28 +36,13 @@ Règles :
 
 ## 3. Outils et commandes
 
-```json
-{
-  "scripts": {
-    "lint": "eslint .",
-    "typecheck": "tsc -b --pretty false",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage",
-    "test:integration": "vitest run --config vitest.integration.config.ts",
-    "test:e2e": "playwright test",
-    "test:load": "tsx scripts/load-test.ts",
-    "data:validate": "tsx scripts/validate-questions.ts",
-    "db:migrate": "tsx server/db/migrate.ts"
-  }
-}
-```
+Les commandes sont celles de `package.json` : `pnpm lint`, `pnpm typecheck`, `pnpm test` / `test:coverage` (Vitest, y compris les tests d'intégration Socket.io), `pnpm test:e2e`, `pnpm test:load`, `pnpm data:validate`.
 
 - Node 22.
 - TypeScript strict.
 - Vitest avec `environment: 'node'` pour le serveur, `jsdom` pour les composants client.
 - Playwright avec Chromium ; Firefox/WebKit en CI nocturne.
-- `@testing-library/react` et `@testing-library/user-event`.
+- `@testing-library/react`.
 - `axe-core` via `@axe-core/playwright`.
 - Pas de snapshot massif ; snapshots ciblés sur les vues critiques.
 
@@ -94,7 +79,7 @@ interface EngineDeps {
 ### 4.3 Fixtures
 
 - `tests/fixtures/questions.ts` génère 200 questions déterministes pour CLASSIC.
-- 20 questions par catégorie pour SUBJECT.
+- 100 questions par catégorie pour SUBJECT (Fauna et Flora seulement dans les fixtures).
 - 10 questions pour CONTEST.
 - Chaque question a un `correctIndex` varié, jamais toujours B.
 - Les articles contiennent des caractères accentués, des apostrophes et des paragraphes.
@@ -480,7 +465,7 @@ La charge n'est pas un critère de release v1, mais un test de non-régression n
 ## 11. Tests de sécurité
 
 - `pnpm audit` et Gitleaks en CI.
-- Scan du bundle pour `GEMINI`, `AIza`, `ADMIN_TOKEN`.
+- Aucun secret dans le client : pas de variable `VITE_` secrète, `vite.config.ts` ne définit aucune clé.
 - Injection HTML dans pseudo et article : rendu texte.
 - `javascript:` dans une URL d'image : rejet.
 - IDOR : token d'une room sur une autre.
@@ -512,6 +497,21 @@ La charge n'est pas un critère de release v1, mais un test de non-régression n
 - Une question retirée disparaît de la base.
 - Une question modifiée met à jour la base.
 
+### 12.1 Langues
+
+- Chaque question a une traduction `en` et `ar`, ou une raison `unavailable` (jamais les deux) : 4 options distinctes, la bonne réponse au même index que le français, `provenance` et `optionLanguages` cohérentes.
+- Aucun texte français dans une room arabe (D-108) : libellés `wikipedia`/`wikidata` en arabe, noms scientifiques `la`, noms d'origine jamais `ar`, un libellé identique au français n'est qu'un nom d'origine ; question et explication en arabe. Même contrôle en anglais.
+- Un article est un permalien de la langue qu'il cite ; `other-language` ne cite jamais la langue de la room.
+- SUBJECT par langue : chaque catégorie a au moins 110 questions dans chaque langue (marge de 10 %, D-109).
+- Aucun nom d'origine de plus de 24 caractères dans une autre écriture que le latin ; Wat Arun s'affiche « Wat Arun » en arabe ; aucune désignation de classe (« Side-blown flutes ») comme nom d'origine (D-110).
+- Générateur (`tests/data/forms.test.ts`) : échelle des libellés, options uniformément latines, retrait quand la réponse détonnerait, doublons, ordre des articles de repli, affinité de forme des distracteurs.
+- Un même libellé français est traduit de la même façon partout (< 1 % d'exceptions dues aux collisions).
+- Alt et crédit d'image traduits ; l'alt ne contient jamais la réponse (mot entier, Unicode).
+- Chaque question et chaque alt des seeds a une traduction anglaise et arabe.
+- Serveur : `localizeQuestion`, même permutation des options dans les trois langues, `textLanguage` de l'article d'une autre langue, questions non proposées exclues du tirage et des décomptes (`config.categories[].languages`), `optionForms` dans l'ordre affiché, `language` sur solo/rooms/queue, files de matchmaking par langue.
+- Client : parité des trois dictionnaires (clés, variables, formes de pluriel CLDR), pluriels fr/en/ar, ordre de priorité `?lang=` > `localStorage` > fr, `<html lang dir>`, axe dans les trois langues, `lang`/`dir` du contenu, article d'une autre langue (avis, lien), noms latins en `<bdi lang="la" dir="ltr">` italique, noms d'origine isolés.
+- E2E : défaut français, persistance, miroir RTL, 360 px sans défilement horizontal, partie solo en arabe.
+
 ## 13. Couverture
 
 Seuils bloquants dans `vitest.config.ts` :
@@ -540,11 +540,11 @@ Pipeline sur chaque PR :
 3. `pnpm run typecheck`
 4. `pnpm run data:validate`
 5. `pnpm run test:coverage`
-6. `pnpm run test:integration`
-7. `pnpm run build`
-8. `pnpm run test:e2e` (Chromium)
-9. Gitleaks
-10. `pnpm audit --prod`
+6. `pnpm run build`
+7. `pnpm run test:e2e` (Chromium, mobiles, TikTok simulé)
+8. Gitleaks
+9. `pnpm audit --prod`
+10. `pnpm run check:no-tiktok` et `pnpm run docs:links` (job `verify`).
 
 Nightly :
 
@@ -615,3 +615,65 @@ Une fonctionnalité est terminée si :
 - le comportement est identique en production et en test ;
 - les cas d'erreur ont un code et un message ;
 - le code est reviewé.
+
+
+## Vérification des deux modes (D-114)
+
+### Projets Playwright
+
+| Projet | Appareil | Serveur | Parcours |
+| --- | --- | --- | --- |
+| `chromium` | Desktop Chrome | web, TikTok désactivé (port 3100) | specs existants + `play-modes.spec.ts` |
+| `mobile-pixel` | Pixel 7 (tactile) | idem | `play-modes.spec.ts` |
+| `mobile-iphone` | iPhone 14 (tactile, rendu Chromium) | idem | `play-modes.spec.ts` |
+| `tiktok` | Desktop Chrome | `TIKTOK_ENABLED=true TIKTOK_ADAPTER=fake` (port 3101) | `tiktok.spec.ts` |
+| `tiktok-mobile-pixel` | Pixel 7 (tactile) | idem | `mobile-live.spec.ts` |
+| `tiktok-mobile-iphone` | iPhone 14 (tactile, rendu Chromium) | idem | `mobile-live.spec.ts` |
+
+`play-modes.spec.ts`, en fr/en/ar : solo CLASSIC jusqu'au classement final, salon privé (code, lien, prêt, question, article, question suivante), matchmaking public (duel CONTEST), et TikTok désactivé : aucun point d'entrée TikTok, tous les liens répondent, overlay/console expliquent au lieu de casser, `POST /api/tiktok/rooms` refusé. Aucune erreur console ni réponse 4xx/5xx de l'application.
+
+`tiktok.spec.ts` : console streamer (jeton admin, n'importe quel live) → liens overlay/console → overlay 1920×1080 + console → 4 spectateurs `A`/`B`/`C`/`D` via le chat simulé (un bavardage ignoré) → révélation avec leurs pseudos → 20 questions passées depuis la console → classement final → fermeture ; console en en/ar (RTL, axe) ; jeton refusé.
+
+`mobile-live.spec.ts` (Pixel 7 et iPhone 14, chat simulé, D-125) : `/?mode=mobile-live` → déverrouiller, connecter un live, axe, masquer/afficher les commandes, démarrer, réponses du chat dans les dernières réponses et le classement, voix, question suivante, fermer ; variante arabe (RTL, axe). Le jeu sans TikTok charge la même page (`health.spec.ts`) et affiche le formulaire d'accès, sans casser le jeu web.
+
+L'adaptateur réel est testé sans réseau dans `tests/tiktok/connector.test.ts` : `tiktokSetup` câble `LiveTikTokAdapter` sur le live nommé par la room, avec un `tiktok-live-connector` simulé (options, conversion des messages, déconnexions).
+
+Les deux serveurs de test tournent avec `RATE_LIMIT=off` : tous les navigateurs partagent `127.0.0.1` et les budgets par IP (D-118). CI : job `e2e` (`pnpm test:e2e:desktop`) et job `e2e-mobile` (`pnpm test:e2e:mobile`).
+
+### Passe « production » locale
+
+Serveur construit, `NODE_ENV=production`, origine `https://`, rate limiting actif :
+
+```bash
+pnpm build
+openssl req -x509 -newkey rsa:2048 -nodes -keyout /tmp/key.pem -out /tmp/cert.pem -days 2 \
+  -subj "/CN=127.0.0.1" -addext "subjectAltName=IP:127.0.0.1"
+export ADMIN_TOKEN=$(openssl rand -hex 32)
+NODE_ENV=production TRUST_PROXY=true PORT=3200 PUBLIC_ORIGIN=https://127.0.0.1:3443 \
+  DATABASE_PATH=/tmp/web.db TIKTOK_ENABLED=false node dist/server/index.js &
+NODE_ENV=production TRUST_PROXY=true PORT=3201 PUBLIC_ORIGIN=https://127.0.0.1:3444 \
+  DATABASE_PATH=/tmp/tiktok.db TIKTOK_ENABLED=true TIKTOK_ADAPTER=fake TIKTOK_USERNAME=encycla_demo \
+  node dist/server/index.js &
+node scripts/e2e/tls-proxy.mjs 3443 3200 /tmp/cert.pem /tmp/key.pem &
+node scripts/e2e/tls-proxy.mjs 3444 3201 /tmp/cert.pem /tmp/key.pem &
+E2E_BASE_URL=https://127.0.0.1:3443 E2E_TIKTOK_BASE_URL=https://127.0.0.1:3444 E2E_ADMIN_TOKEN=$ADMIN_TOKEN \
+  pnpm exec playwright test --project=chromium --project=mobile-iphone --project=tiktok \
+  tests/e2e/play-modes.spec.ts tests/e2e/tiktok.spec.ts
+```
+
+Résultat au 2026-11-18 : 23/24 parcours verts au premier passage (bureau, iPhone, TikTok) ; le 24e a atteint la limite de production de 100 requêtes/min/IP (`429`, tous les navigateurs partagent `127.0.0.1`) et passe à la relance une minute plus tard. C'est la protection attendue, pas un défaut. Le serveur refuse aussi de démarrer en production avec `TIKTOK_ENABLED=true` sans cookie (adaptateur réel) ou avec un `TIKTOK_ADAPTER` inconnu.
+
+### Captures du README
+
+`pnpm docs:screenshots` reconstruit l'application, lance deux serveurs dédiés (ports 3110/3111, base neuve) et capture les écrans réels dans `docs/screenshots/` ; une capture échoue si une image visible n'a pas chargé. Les images Commons passent par le proxy `/img` et restent dans `data/image-cache` pour les relances.
+
+## Voix automatique (D-115)
+
+- Unitaires (`tests/client/speech.test.tsx`, `speechSynthesis` simulé) : réglages par lieu et paramètres d'URL, choix de la voix par langue sans repli sur une autre langue, texte lu à chaque phase (question + A/B/C/D, repères 10 s / 5 s / 0 s, bonne réponse, article en option), noms scientifiques, annulation entre les manches, avis « aucune voix », autoplay bloqué puis débloqué, composants (bouton d'en-tête, panneau de réglages, proposition de l'accueil, état de l'overlay).
+- E2E (`tests/e2e/voice.spec.ts`, et l'overlay dans `tiktok.spec.ts`) : les navigateurs sans tête n'ont aucune voix, donc `tests/e2e/fakeSpeech.ts` remplace `speechSynthesis` par un enregistreur avec des voix fr et en seulement. Vérifié : voix coupée par défaut pour un joueur, bouton d'en-tête et persistance, lecture de la question et des quatre lettres puis de la bonne réponse, avis sans voix arabe (rien lu dans une autre langue), réglages gardés après rechargement, voix activée par défaut sur l'overlay OBS.
+- Non vérifiable en CI : le son réel. À tester à la main avant un live (checklist de docs/TIKTOK.md).
+
+## Avec et sans TikTok
+
+- Sans TikTok : `pnpm run test:e2e` (projets `chromium`, `mobile-pixel`, `mobile-iphone`) ; `pnpm check:no-tiktok` construit et lance le jeu sans le paquet optionnel, TikTok coupé puis chat simulé, et interroge `/api/health`, `/readyz`, `/metrics` (aussi en CI).
+- Avec TikTok : projet `tiktok` (serveur `TIKTOK_ADAPTER=fake`) : console streamer, overlay OBS, contrôle, réponses A/B/C/D du chat, axe sur chaque écran. Projets `tiktok-mobile-pixel` et `tiktok-mobile-iphone` : live téléphone (`mobile-live.spec.ts`, axe, RTL). Un vrai live reste à tester à la main (voir `docs/TIKTOK.md`).

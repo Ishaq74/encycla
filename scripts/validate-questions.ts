@@ -14,6 +14,16 @@ async function main(): Promise<void> {
     console.log(`  ${category}: ${report.counts[category]}`);
   }
 
+  console.log('Translations (answer label / article origin, D-108):');
+  for (const [language, stats] of Object.entries(report.translations)) {
+    console.log(
+      `  ${language}: labels wikipedia=${stats.labelWikipedia} wikidata=${stats.labelWikidata}` +
+        ` scientific=${stats.labelScientific} native=${stats.labelNative}` +
+        ` | articles own=${stats.articleWikipedia} other-language=${stats.articleOtherLanguage}` +
+        ` | not offered=${stats.unavailable}`,
+    );
+  }
+
   for (const warning of report.warnings) {
     console.log(`WARN  ${warning}`);
   }

@@ -11,6 +11,11 @@ import {
 } from './memory/repositories';
 import type { Persistence } from './repositories';
 import {
+  MemoryRoomSnapshotRepository,
+  SqliteRoomSnapshotRepository,
+  restorableSnapshots,
+} from './roomSnapshots';
+import {
   SqliteMatchRepository,
   SqlitePlayerRepository,
   SqliteQuestionRepository,
@@ -30,6 +35,8 @@ export interface PersistenceInitialization {
   abandonedMatches: number;
   degradedReason: string | null;
   questionsError: string | null;
+  /** Open SQLite handle (online backups, D-119); null when persistence is in memory. */
+  database: Database.Database | null;
 }
 
 export function openDatabase(databasePath: string): Database.Database {
@@ -58,6 +65,7 @@ export function createSqlitePersistence(db: Database.Database): Persistence {
     sessions,
     matches,
     questions,
+    rooms: new SqliteRoomSnapshotRepository(db),
     close: () => db.close(),
   };
 }
@@ -75,6 +83,7 @@ export function createMemoryPersistence(questions: readonly QuestionRecord[] = [
     sessions,
     matches,
     questions: questionRepository,
+    rooms: new MemoryRoomSnapshotRepository(),
     close: () => undefined,
   };
 }
@@ -96,6 +105,7 @@ export function initializePersistence(options: OpenPersistenceOptions): Persiste
       abandonedMatches: 0,
       degradedReason: error instanceof Error ? error.message : String(error),
       questionsError: null,
+      database: null,
     };
   }
 
@@ -108,6 +118,7 @@ export function initializePersistence(options: OpenPersistenceOptions): Persiste
         abandonedMatches: 0,
         degradedReason: 'PRAGMA quick_check failed',
         questionsError: null,
+        database: null,
       };
     }
   } catch (error) {
@@ -118,6 +129,7 @@ export function initializePersistence(options: OpenPersistenceOptions): Persiste
       abandonedMatches: 0,
       degradedReason: error instanceof Error ? error.message : String(error),
       questionsError: null,
+      database: null,
     };
   }
 
@@ -143,7 +155,17 @@ export function initializePersistence(options: OpenPersistenceOptions): Persiste
     }
   }
 
-  const abandonedMatches = persistence.matches.abandonInProgress(now);
+  // Matches of rooms that will be restored (D-117) stay in progress; stale snapshots go.
+  const snapshots = persistence.rooms.list();
+  const restorable = restorableSnapshots(snapshots, now);
+  const kept = new Set(restorable.map((entry) => entry.state.roomCode));
+  for (const snapshot of snapshots) {
+    if (!kept.has(snapshot.roomCode)) persistence.rooms.delete(snapshot.roomCode);
+  }
+  const keepMatches = new Set(
+    restorable.flatMap((entry) => (entry.state.matchId ? [entry.state.matchId] : [])),
+  );
+  const abandonedMatches = persistence.matches.abandonInProgress(now, keepMatches);
 
   return {
     persistence,
@@ -151,5 +173,6 @@ export function initializePersistence(options: OpenPersistenceOptions): Persiste
     abandonedMatches,
     degradedReason: null,
     questionsError,
+    database: db,
   };
 }

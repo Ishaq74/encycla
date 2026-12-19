@@ -1,0 +1,113 @@
+@import './tokens.css';
+@import './animations.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100dvh;
+  }
+
+  body {
+    @apply bg-bg font-sans text-base text-ink antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  h1,
+  h2 {
+    @apply font-serif font-bold;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .label {
+    @apply text-xs font-semibold uppercase tracking-[0.08em] text-ink-2;
+  }
+
+  .article-body p:first-of-type::first-letter {
+    @apply float-start pe-2 font-serif text-5xl font-bold leading-none text-accent;
+  }
+
+  /* Arabic letters join: a drop cap would break the word, so no initial there. */
+  .article-body[lang='ar'] p:first-of-type::first-letter {
+    @apply float-none p-0 font-[inherit] text-[length:inherit] font-normal leading-[inherit] text-[color:inherit];
+  }
+
+  /* Arabic: a naskh face for reading, the sans face for the interface. */
+  :lang(ar) {
+    font-family: 'Noto Sans Arabic', 'Noto Naskh Arabic', Tahoma, Arial, sans-serif;
+  }
+
+  :lang(ar) h1,
+  :lang(ar) h2,
+  :lang(ar) .article-body {
+    font-family: 'Noto Naskh Arabic', 'Noto Sans Arabic', 'Times New Roman', serif;
+  }
+
+  /* The timer ring drains the other way round in right-to-left languages. */
+  [dir='rtl'] .timer-ring {
+    transform: scaleX(-1);
+  }
+
+  /* Letters of arabic words must not be spaced out. */
+  :lang(ar) .label {
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .article-body p {
+    white-space: pre-wrap;
+  }
+}
+
+.overlay-root {
+  background: transparent;
+}
+
+.sr-only-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.mobile-live-root {
+  background: var(--bg);
+}
+
+/* Phone-first 9:16 live page (D-125): fill the screen, honour notches, stay readable when recorded. */
+.mobile-live {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  height: 100svh;
+  min-height: 100dvh;
+  min-height: 100svh;
+  overflow: hidden;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  background: var(--bg);
+}
+
+@media (min-width: 520px) {
+  .mobile-live {
+    max-width: min(100vw, calc(100dvh * 9 / 16));
+    margin-inline: auto;
+    box-shadow: 0 0 0 1px rgb(var(--border-rgb) / 0.4);
+  }
+}

@@ -14,7 +14,7 @@ Encycla doit évoquer une encyclopédie multimédia de salon, mais rester un jeu
 - **encyclopédique** : titres serif, filets fins, petites capitales, références visuelles ;
 - **arcade sobre** : timer proéminent, options franches, transitions courtes ;
 - **accessible** : contraste AA, focus visible, aucun signal uniquement coloré ;
-- **scène TikTok** : overlay lisible à 1080p, sans contrôles, sans son.
+- **scène TikTok** : overlay lisible à 1080p, sans contrôles, sans son ; live téléphone 9:16 lisible une fois l’écran enregistré, commandes masquables (D-125).
 
 Aucune référence à la marque encyclopédique historique dans l'interface, les assets, les textes ou les métadonnées. Le nom du jeu est **Encycla MindMaze**.
 
@@ -26,6 +26,8 @@ Aucune référence à la marque encyclopédique historique dans l'interface, les
 | `/` + état room | Player | Lobby / Countdown / Question / Reveal / Article / Level complete / Results |
 | `/?mode=overlay&room=CODE#token=...` | Overlay | Vue OBS lecture seule |
 | `/?mode=control&room=CODE#token=...` | Control | Console host TikTok |
+| `/?mode=admin` | Streamer | Console streamer (jeton admin) |
+| `/?mode=mobile-live` | Streamer | Live téléphone : jeu + commandes, jeton admin (D-125) |
 | `/?mode=leaderboard` | Player | Leaderboard |
 | `/?mode=join&code=CODE` | Player | Join prérempli |
 
@@ -196,7 +198,7 @@ Permettre en moins de 15 secondes de : créer un pseudo, lancer un solo, créer/
 │                               │  [ Join with code        ]   │
 │                               │  [ Leaderboard           ]   │
 ├───────────────────────────────┴──────────────────────────────┤
-│ 244 questions · 18 categories · v1.0                         │
+│ 3329 questions · 23 categories · v1.0                        │
 └──────────────────────────────────────────────────────────────┘
 ```
 
@@ -205,7 +207,7 @@ Permettre en moins de 15 secondes de : créer un pseudo, lancer un solo, créer/
 - Le panneau de droite est une carte `--surface`.
 - Le pseudo est obligatoire pour jouer ; il est mémorisé localement.
 - « Solo SUBJECT » ouvre un modal catégorie + difficulté.
-- Les catégories sous 20 questions sont désactivées avec « Coming soon ».
+- Les catégories sous 100 questions sont désactivées avec « Coming soon ».
 - « Join with code » ouvre un champ 6 caractères, uppercase automatique.
 
 ### 6.3 Mobile
@@ -358,7 +360,7 @@ CLASSIC · 2 / 4 players
 
 ### 10.4 Accessibilité
 
-- Chaque option : `aria-label="Option A: Lion"`.
+- Chaque option : nom accessible tiré du contenu (« A Lion »), sans `aria-label` (qui échouerait à la règle axe `label-content-name-mismatch`) ; l'état (« Your answer, locked », « Correct », « Incorrect ») est ajouté en texte masqué visuellement.
 - Groupe d'options avec `role="group"` et `aria-labelledby`.
 - Timer `role="timer"`, `aria-live="off"`, annonces à 10 s, 5 s, 0.
 - Après révélation : `aria-label` incluant « Correct » ou « Incorrect ».
@@ -720,6 +722,32 @@ Un bouton disabled garde un contraste lisible et un `aria-disabled`.
 - `KeyboardEvent.code` est utilisé, pas `key`.
 - Un raccourci ne déclenche jamais deux actions.
 
+### 21.4 Voix automatique (synthèse vocale, D-115)
+
+Lecture à voix haute par la synthèse vocale du navigateur (`speechSynthesis`), en plus des annonces `aria-live` (qui ne changent pas).
+
+| Moment | Lu (langue des questions) |
+| --- | --- |
+| Nouvelle question | « Question 3 sur 20. Quel est cet animal ? A : Lion. B : Tigre. C : Caracal. D : Panthère des neiges. » |
+| 10 s, 5 s, 0 s | « 10 secondes », « 5 secondes », « Temps écoulé » (seulement si rien d'autre n'est lu ; pour un joueur, seulement tant qu'il n'a pas répondu) |
+| Révélation | « Bonne réponse : B, Tigre. » |
+| Article (option) | Première phrase de l'article, dans la langue de l'article |
+| Niveau, fin | « Niveau 3 terminé. », « Partie terminée. » |
+| Pause, fermeture, lobby | La lecture en cours s'arrête |
+
+| Lieu | Par défaut | Réglages |
+| --- | --- | --- |
+| Joueur | Coupée | Bouton « voix » dans l'en-tête (`aria-pressed`), panneau « Réglages de la voix » sur l'accueil, proposition unique sur l'accueil |
+| Overlay TikTok | Activée (`&voice=1` dans le lien) | URL : `voice=0` ou `voice=1`, `rate=0.5–2`, `volume=0–1`, `article=1` ; état de la voix affiché dans le lobby |
+| Console de jeu, console streamer | Activée | Panneau « Voix automatique » |
+
+- Voix choisie par langue, sinon la voix par défaut de la langue, sinon une voix locale. **Jamais une voix d'une autre langue** : sans voix pour la langue des questions, un avis « Aucune voix arabe sur cet appareil » s'affiche (joueur, console, overlay) et rien n'est lu.
+- Nom scientifique (`lang: "la"`) : voix latine, sinon la voix française ou anglaise de la room (écriture latine), sinon seul « A : » est lu. Nom d'origine dans une autre écriture : voix de cette langue ou rien.
+- Navigateur sans aucune voix (souvent la source navigateur d'OBS) : rien sur l'overlay pendant la partie, « Aucune voix dans ce navigateur » dans le lobby ; ailleurs un avis.
+- Lecture bloquée avant un geste (politique d'autoplay) : avis « Le navigateur attend un clic avant de parler » et bouton « Activer la voix ».
+- `M` (son coupé) coupe aussi la voix des joueurs.
+- Lecteur d'écran : laisser la voix coupée ; le texte le rappelle dans les réglages.
+
 ## 22. Sons
 
 | Fichier | Moment | Volume |
@@ -732,7 +760,7 @@ Un bouton disabled garde un contraste lisible et un `aria-disabled`.
 
 - Préchargement après la première interaction.
 - Mute persistant `encycla.audio.v1`.
-- L'overlay est muet par défaut.
+- L'overlay est muet par défaut pour ces sons (la voix automatique, elle, y est activée : 21.4).
 - Aucun son avant la révélation.
 - Les fichiers sont locaux, licenciés, < 100 Ko chacun.
 - Si un fichier manque : silence, pas d'erreur bloquante.
@@ -795,7 +823,7 @@ Un bouton disabled garde un contraste lisible et un `aria-disabled`.
 | `ANSWER_TOO_LATE` | Too late. |
 | `PLAYER_ELIMINATED` | You can no longer answer. |
 | `PLAYER_FORFEITED` | You can no longer answer. |
-| `CATEGORY_INSUFFICIENT_QUESTIONS` | This category needs at least 20 questions. Choose another category. |
+| `CATEGORY_INSUFFICIENT_QUESTIONS` | This category does not have enough questions yet. Choose another category. |
 | `TIKTOK_DISABLED` | TikTok mode is disabled. |
 | `TIKTOK_NOT_CONNECTED` | Chat is not connected. Start the connector. |
 | `RATE_LIMITED` | Too many attempts. Try again in a moment. |
@@ -844,4 +872,43 @@ Un bouton disabled garde un contraste lisible et un `aria-disabled`.
 12. Aucun `style=` inline.
 13. Aucune police, aucun script et aucune feuille de style chargés depuis un CDN ; les images éditoriales respectent l'allowlist.
 14. Aucune occurrence du nom de la marque encyclopédique historique.
-15. Les erreurs sont en anglais clair, sans code interne seul.
+15. Les erreurs sont en langage clair dans la langue de l'interface, sans code interne seul.
+16. `<html lang dir>` suit la langue choisie ; le contenu d'une question porte son propre `lang` et `dir`.
+17. Aucun défilement horizontal en 360 px, dans les trois langues.
+
+## 20. Langues et RTL
+
+### 20.1 Langues et choix
+
+- Français (défaut), anglais, arabe ; décisions D-84 à D-95.
+- Priorité : `?lang=` > `localStorage` (`encycla.lang.v1`) > français. Le navigateur n'est pas consulté.
+- Le sélecteur (`LanguageSwitcher`) est dans l'en-tête ; chaque langue est écrite dans sa propre langue (« Français », « English », « العربية »).
+- Les chaînes sont dans `client/i18n/` : `fr.ts` est la référence (les clés en sont le type `MessageKey`), `en.ts` et `ar.ts` doivent avoir exactement les mêmes clés, les mêmes `{variables}` et les formes de pluriel CLDR de la langue (arabe : zéro, un, deux, quelques, beaucoup, autre). Les tests l'imposent.
+- Pluriels via `Intl.PluralRules` ; interpolation `{nom}`.
+
+### 20.2 Droite à gauche
+
+- `<html dir="rtl" lang="ar">` ; le titre du document est traduit.
+- Tailwind en propriétés **logiques** : `ms-`, `me-`, `ps-`, `pe-`, `text-start`, `text-end`, `border-s`, `float-start`, `start-`/`end-`. Les classes physiques `ml-`, `pr-`, `text-left`… sont proscrites.
+- Éléments directionnels en miroir : anneau du timer (`[dir='rtl'] .timer-ring { transform: scaleX(-1) }`), ordre des colonnes des tableaux, rangées et marges de l'en-tête, du lobby et de l'overlay (propriétés logiques). L'interface n'utilise pas de flèches.
+- Restent en `dir="ltr"` : code de salon, lettres d'option A-D, nom « Encycla », chiffres du timer. Les pseudos des joueurs utilisent `<bdi>` / `dir="auto"` pour ne pas retourner la ponctuation.
+- Pas de lettrine en arabe, ni d'espacement de lettres ni de majuscules forcées (qui cassent la liaison des lettres) : `.label` repasse en `letter-spacing: 0; text-transform: none`.
+- Chiffres occidentaux (0-9) dans toutes les langues (D-87).
+
+### 20.3 Typographie arabe
+
+- Interface : **Noto Sans Arabic** (400, 500, 600, 700) ; titres et articles : **Noto Naskh Arabic** (400, 700). Auto-hébergées avec `@fontsource` (pas de CDN, CSP inchangée), `font-display: swap`.
+
+### 20.4 Langue du contenu
+
+- La question est dans la langue de la **room** ; l'interface reste dans la langue du joueur. Le bloc de question, la révélation et l'article portent `lang` et `dir` de la room, de sorte qu'une question arabe soit en RTL dans une interface française (et inversement).
+- Si l'article n'existe pas dans la langue de la room, l'article d'une autre Wikipédia (en arabe : l'anglais d'abord) est affiché dans sa langue (`reveal.textLanguage`, `lang`/`dir` de cette langue) avec un avis nommant la langue et un lien vers l'article ; l'explication reste dans la langue de la room ; rien n'est traduit automatiquement (D-108).
+- Un nom scientifique est en italique, isolé `<bdi lang="la" dir="ltr">` ; un nom d'origine est isolé `<bdi lang="<code>">` dans sa direction.
+- La fenêtre de création de partie propose « Langue des questions » (par défaut la langue de l'interface).
+- L'overlay TikTok et la console suivent `?lang=` comme le reste de l'application.
+
+### 20.5 Tests
+
+- Parité des dictionnaires, pluriels, ordre de priorité, `<html lang dir>` (Vitest).
+- axe-core dans les trois langues, sur l'accueil et la question, avec `lang` et `dir` du contenu (Vitest + Playwright).
+- Playwright : défaut français, persistance après rechargement, miroir RTL (position de l'en-tête), pas de défilement horizontal à 360 px, partie solo en arabe, contenu anglais dans une interface française.
