@@ -10,7 +10,7 @@ Production guide: Docker, Compose, Caddy, backups, probes and updates. The full 
 - A **domain name** pointing at the server, ports **80** and **443** open if you use the Caddy profile.
 - An **`ADMIN_TOKEN`**: `openssl rand -hex 32` (at least 32 random characters in production).
 - An off-server **backup** destination for the SQLite database.
-- For TikTok only: the decision to use an unofficial AGPL client ([LICENSES.md](../LICENSES.md) §3), a dedicated account and its cookie.
+- For TikTok: a server-side TikRelay API key (recommended hosted adapter, no TikTok cookie). The historical AGPL connector is a separate opt-in ([LICENSES.md](../LICENSES.md) §3).
 
 ## Go live (Docker + Caddy)
 
@@ -95,13 +95,15 @@ Migrations and question sync run at startup. After a restart, the leaderboard is
 
 ## Enable TikTok
 
-In `.env`: `TIKTOK_ENABLED=true`, `TIKTOK_SESSION_COOKIE`, optionally `TIKTOK_USERNAME`, then rebuild the image **with** the optional package:
+For the recommended hosted adapter, add secrets on the server (never in the browser):
 
-```bash
-WITH_TIKTOK=true docker compose --profile proxy up -d --build
+```dotenv
+TIKTOK_ENABLED=true
+TIKTOK_ADAPTER=tikrelay
+TIKRELAY_API_KEY=<server key>
 ```
 
-The default image **does not include** `tiktok-live-connector` (AGPL-3.0-only). See [TIKTOK.md](../TIKTOK.md) and [LICENSES.md](../LICENSES.md).
+No TikTok cookie or password is required. TikRelay test keys only return sample events, which Encycla discards; an active live key is required for real votes. The historical `TIKTOK_ADAPTER=live` adapter needs a session cookie and an image built with `WITH_TIKTOK=true`; it remains optional and AGPL-3.0-only. See [TIKTOK.md](../TIKTOK.md) and [LICENSES.md](../LICENSES.md).
 
 ## Close a stuck room
 
