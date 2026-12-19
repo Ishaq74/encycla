@@ -769,3 +769,32 @@ Le détail est dans [TESTING.md](TESTING.md), [DEPLOYMENT.md](DEPLOYMENT.md) et 
 - Ajouter Redis et un load balancer en v1 : complexité prématurée.
 - Playwright sur Firefox/WebKit dès la v1 : Chromium suffit pour les parcours critiques ; le cross-browser est nocturne.
 - Génération de questions en direct : qualité et sécurité insuffisantes.
+
+
+---
+
+## ADR-021 — Adaptateur hébergé TikTok LIVE
+
+### Contexte
+
+Le connecteur initial reposait sur `tiktok-live-connector`, un client non officiel sous AGPL-3.0-only qui nécessite un cookie de session TikTok. Le parcours iPhone ne doit pas demander de mot de passe ou cookie TikTok, ni distribuer par défaut ce paquet optionnel.
+
+### Décision
+
+1. Le fournisseur par défaut est TikRelay via l'API hébergée HTTPS et son WebSocket WSS.
+2. `TIKRELAY_API_KEY` est un secret serveur uniquement ; il n'est jamais envoyé au client, à l'overlay ou dans une URL.
+3. Les URLs de socket renvoyées par le fournisseur sont validées strictement (`wss://ws.tikrelay.com`, chemin de room attendu et token).
+4. Les événements marqués `sample` (clés de test) sont rejetés avant le moteur de jeu ; ils ne deviennent jamais joueurs ou scores.
+5. Le connecteur historique cookie/AGPL reste disponible uniquement via `TIKTOK_ADAPTER=live`, de façon explicite. Le mode `fake` reste destiné aux tests et démonstrations.
+6. La disponibilité TikRelay et TikTok n'est pas garantie par Encycla : une clé réelle et un test avec un vrai LIVE sont requis avant toute diffusion publique.
+
+### Conséquences
+
+- L'adaptateur hébergé par défaut ne demande aucun cookie TikTok et ne distribue pas de code tiers AGPL.
+- Une clé de test TikRelay ne peut pas valider le vote réel, car les messages de sample sont volontairement ignorés.
+- Les rooms TikTok ne sont pas restaurées après redémarrage ; les jetons d'overlay et de contrôle sont éphémères. Les salons web récents restent restaurables par SQLite.
+
+### Alternatives rejetées
+
+- Exiger un cookie `sessionid` TikTok en parcours standard : trop sensible et non nécessaire avec l'API hébergée.
+- Inclure le paquet AGPL dans l'image par défaut : risque de confusion de licence et dépendance non officielle.
