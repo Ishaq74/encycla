@@ -9,7 +9,7 @@ let server: Server;
 let baseUrl: string;
 let manager: TikTokRoomManager;
 
-const ADMIN_TOKEN = 'test-admin-token';
+const CREATOR_PASSWORD = 'test-creator-password';
 
 beforeAll(async () => {
   const persistence = createMemoryPersistence(TEST_QUESTIONS);
@@ -17,7 +17,7 @@ beforeAll(async () => {
   server = createApp({
     persistence,
     tiktokRooms: manager,
-    adminToken: ADMIN_TOKEN,
+    tiktokControlPassword: CREATOR_PASSWORD,
     publicOrigin: 'https://encycla.test',
   }).listen(0);
 
@@ -37,7 +37,7 @@ afterAll(async () => {
 });
 
 describe('TikTok room HTTP API', () => {
-  it('requires administrator authentication to create a room', async () => {
+  it('requires the dedicated creator password to create a room', async () => {
     const response = await fetch(`${baseUrl}/api/tiktok/rooms`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -51,7 +51,7 @@ describe('TikTok room HTTP API', () => {
     const response = await fetch(`${baseUrl}/api/tiktok/rooms`, {
       method: 'POST',
       headers: {
-        authorization: `Bearer ${ADMIN_TOKEN}`,
+        authorization: `Bearer ${CREATOR_PASSWORD}`,
         'content-type': 'application/json',
       },
       body: JSON.stringify({ mode: 'CLASSIC' }),
