@@ -1,6 +1,6 @@
 import type { TikTokAdapter, TikTokChatMessage } from './adapter';
 import { TikRelayChatAdapter as TikRelayHostedClient } from './tikrelay-client';
-import type { TikRelayChatMessage, TikTokChatStatus } from './tikrelay-types';
+import type { TikTokChatMessage, TikTokChatStatus } from './tikrelay-types';
 
 export interface TikRelayAdapterOptions {
   apiKey: string;
@@ -11,7 +11,7 @@ export interface TikRelayClientPort {
   connect(username: string): Promise<void>;
   disconnect(): Promise<void>;
   getStatus(): TikTokChatStatus;
-  onMessage(listener: (message: TikRelayChatMessage) => void): () => void;
+  onMessage(listener: (message: TikTokChatMessage) => void): () => void;
   onStatus(listener: (status: TikTokChatStatus) => void): () => void;
 }
 
