@@ -340,8 +340,9 @@ Cross-Origin-Resource-Policy: same-origin
 | `NODE_ENV` | serveur | oui |
 | `DATABASE_PATH` | serveur | non (`data/encycla.db`) |
 | `ADMIN_TOKEN` | serveur | oui en production |
-| `TIKTOK_USERNAME` | serveur | si TikTok |
-| `TIKTOK_SESSION_COOKIE` | serveur | si TikTok |
+| `TIKTOK_USERNAME` | serveur | facultatif (live par défaut) |
+| `TIKRELAY_API_KEY` | serveur uniquement | si TikTok avec `TIKTOK_ADAPTER=tikrelay` |
+| `TIKTOK_SESSION_COOKIE` | serveur | uniquement avec l'adaptateur historique `live` |
 | `TIKTOK_ENABLED` | serveur | non |
 | `PUBLIC_ORIGIN` | serveur | oui en production |
 | `LOG_LEVEL` | serveur | non |
@@ -354,15 +355,14 @@ Cross-Origin-Resource-Policy: same-origin
 - `vite.config.ts` ne définit aucune clé.
 - Les logs redacted : `Authorization`, `token`, `cookie`, `password`, `secret`, `key`.
 - Les tokens ne sont jamais dans les URLs HTTP (fragment pour overlay/control).
-- Les clés sont chargées au démarrage et validées ; le serveur refuse de démarrer si une clé obligatoire manque en production.
+- Les clés sont chargées au démarrage et validées ; le serveur refuse de démarrer si une clé obligatoire manque lorsque TikTok est activé en production.
 - Rotation documentée dans [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ### 9.3 TikTok
 
-- Le cookie de session TikTok est un secret critique.
-- Jamais loggué, jamais exposé à l'overlay.
-- Le connecteur tourne dans le même processus en v1, avec accès restreint.
-- En cas de fuite : déconnexion de la session TikTok, rotation du cookie, redémarrage.
+- `TIKRELAY_API_KEY` est un secret critique, chargé uniquement côté serveur et jamais exposé au navigateur, à l'overlay ou aux logs.
+- L'adaptateur hébergé ne demande aucun cookie ou mot de passe TikTok. En cas de fuite de clé, la révoquer dans le tableau de bord TikRelay et la remplacer dans les secrets de l'hébergeur.
+- `TIKTOK_SESSION_COOKIE` ne concerne que l'adaptateur historique optionnel `live` : c'est aussi un secret critique, jamais loggué ni exposé ; en cas de fuite, déconnecter la session TikTok et faire tourner le cookie.
 
 ## 10. Sécurité du contenu
 
