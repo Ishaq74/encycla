@@ -32,6 +32,9 @@ jobs:
           git remote add upstream "$UPSTREAM_URL"
           git fetch --no-tags upstream main
           git merge --no-edit --no-ff upstream/main -m "Integrate mature Encycla mainline from polbotweb"
+          # GITHUB_TOKEN cannot push updates to workflow files without the separate workflows scope.
+          # Keep canonical CI unchanged in this integration commit; update it via the GitHub contents API later.
+          git restore --source=ORIG_HEAD -- .github/workflows/ci.yml
           git log -1 --oneline
 
       - name: Simulate an active foreground phone tab in jsdom tests
