@@ -13,7 +13,7 @@ services:
     disk:
       name: encycla-data
       mountPath: /app/data
-      sizeGB: 1
+      sizeGB: 3
     envVars:
       - key: NODE_ENV
         value: production
