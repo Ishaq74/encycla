@@ -138,7 +138,7 @@ export class TikTokAnswerRouter {
         viewer,
         choiceIndex,
         receivedAt: comment.receivedAt,
-        shouldCreatePlayer: !context.knownViewer,
+        shouldJoinRoom: !context.knownViewer,
       },
     };
   }
