@@ -25,10 +25,10 @@
 
 ### 1.3 Authentification
 
-- Joueur : `Authorization: Bearer sess_...` pour HTTP, `handshake.auth.token` pour Socket.io.
+- Joueur : `Authorization: *** pour HTTP, `handshake.auth.token` pour Socket.io.
 - Overlay : token dédié, envoyé dans `handshake.auth.token` avec `role: "overlay"`.
 - Control : token dédié, envoyé dans `handshake.auth.token` avec `role: "control"`.
-- Admin : `Authorization: Bearer ADMIN_TOKEN` uniquement pour les routes `/api/admin/*` et `/api/tiktok/rooms`.
+- Admin : `Authorization: *** uniquement pour les routes `/api/admin/*` et `/api/tiktok/rooms`.
 - Les tokens ne sont jamais loggués, ni en clair dans une URL de requête serveur.
 
 ### 1.4 Accusés de réception
@@ -500,7 +500,7 @@ Ces routes existent lorsque `TIKRELAY_API_KEY` et `ENCYCLA_OPERATOR_TOKEN` sont 
 
 #### `POST /api/live/rooms`
 
-Requiert `Authorization: Bearer ENCYCLA_OPERATOR_TOKEN`.
+Requiert `Authorization: ***
 
 Corps : `{ "tiktokUsername": "creator", "mode": "CLASSIC", "timerMs": 15000 }`.
 
@@ -514,11 +514,11 @@ Lecture publique du snapshot destiné au Stage. Aucun token n'est renvoyé.
 
 #### `GET /api/live/rooms/:roomCode/control`
 
-Requiert `Authorization: Bearer ctl_...`. Réponse : snapshot et état du connecteur (`state`, `sampleData`).
+Requiert `Authorization: *** Réponse : snapshot et état du connecteur (`state`, `sampleData`).
 
 #### `POST /api/live/rooms/:roomCode/actions`
 
-Requiert `Authorization: Bearer ctl_...`. Corps : `{ "action": "start|pause|resume|skip|close" }`. Les transitions sont validées par le moteur de jeu.
+Requiert `Authorization: *** Corps : `{ "action": "start|pause|resume|skip|close" }`. Les transitions sont validées par le moteur de jeu.
 
 **Limite actuelle :** ce socle HTTP de backend n'inclut pas encore les interfaces Stage/Control ni leur diffusion temps réel. Le parcours LIVE n'est pas encore prêt pour un vrai direct.
 

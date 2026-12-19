@@ -31,16 +31,6 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Print LIVE backend formatter output
-        run: |
-          echo '--- manager ---'
-          pnpm exec prettier server/live/room-manager.ts
-          echo '--- index ---'
-          pnpm exec prettier server/index.ts
-          echo '--- config-test ---'
-          pnpm exec prettier tests/server/config.test.ts
-          echo '--- protocol ---'
-          pnpm exec prettier docs/PROTOCOL.md
       - run: pnpm run format:check
       - run: pnpm run lint
       - run: pnpm run typecheck

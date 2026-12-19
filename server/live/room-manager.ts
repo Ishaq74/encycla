@@ -10,11 +10,7 @@ import { validatePseudo, pseudoNormalized } from '../services/session-service';
 import { parseTikTokAnswer } from '../tiktok/parse-answer';
 import { TikTokVoteGate } from '../tiktok/vote-gate';
 import { TikRelayChatAdapter } from '../tiktok/tikrelay-adapter';
-import type {
-  TikTokChatAdapter,
-  TikTokChatMessage,
-  TikTokChatStatus,
-} from '../tiktok/types';
+import type { TikTokChatAdapter, TikTokChatMessage, TikTokChatStatus } from '../tiktok/types';
 
 export type LiveRoomAction = 'start' | 'pause' | 'resume' | 'skip' | 'close';
 
@@ -79,7 +75,10 @@ function normalizeViewerPseudo(message: TikTokChatMessage): string {
 }
 
 function normalizeDisplayName(value: string, fallback: string): string {
-  const clean = value.normalize('NFKC').replace(/[\p{Cc}\p{Cf}]/gu, '').trim();
+  const clean = value
+    .normalize('NFKC')
+    .replace(/[\p{Cc}\p{Cf}]/gu, '')
+    .trim();
   return (clean || fallback).slice(0, 40);
 }
 
@@ -99,8 +98,7 @@ export class LiveRoomManager {
     this.random = options.random ?? Math.random;
     this.idFactory = options.idFactory ?? randomUUID;
     this.adapterFactory =
-      options.adapterFactory ??
-      (() => new TikRelayChatAdapter({ apiKey: options.tikrelayApiKey }));
+      options.adapterFactory ?? (() => new TikRelayChatAdapter({ apiKey: options.tikrelayApiKey }));
   }
 
   async createRoom(input: CreateLiveRoomInput): Promise<CreatedLiveRoom> {
@@ -114,7 +112,10 @@ export class LiveRoomManager {
     }
 
     if (input.mode !== undefined && input.mode !== 'CLASSIC' && input.mode !== 'SUBJECT') {
-      throw new LiveRoomError('VALIDATION_ERROR', 'The TikTok room mode must be CLASSIC or SUBJECT.');
+      throw new LiveRoomError(
+        'VALIDATION_ERROR',
+        'The TikTok room mode must be CLASSIC or SUBJECT.',
+      );
     }
     const mode: GameMode = input.mode ?? 'CLASSIC';
     const category = input.category ?? null;
@@ -137,16 +138,24 @@ export class LiveRoomManager {
     }
 
     if (!Number.isInteger(timerMs) || timerMs < 10_000 || timerMs > 30_000) {
-      throw new LiveRoomError('VALIDATION_ERROR', 'The question timer must be between 10 and 30 seconds.');
+      throw new LiveRoomError(
+        'VALIDATION_ERROR',
+        'The question timer must be between 10 and 30 seconds.',
+      );
     }
     if (mode === 'CLASSIC' && (category !== null || difficulty !== null)) {
-      throw new LiveRoomError('VALIDATION_ERROR', 'CLASSIC does not accept a category or difficulty.');
+      throw new LiveRoomError(
+        'VALIDATION_ERROR',
+        'CLASSIC does not accept a category or difficulty.',
+      );
     }
     if (mode === 'SUBJECT') {
       if (!category || !difficulty) {
         throw new LiveRoomError('VALIDATION_ERROR', 'SUBJECT requires a category and difficulty.');
       }
-      const available = this.options.questions.filter((question) => question.category === category).length;
+      const available = this.options.questions.filter(
+        (question) => question.category === category,
+      ).length;
       if (available < 20) {
         throw new LiveRoomError(
           'CATEGORY_INSUFFICIENT_QUESTIONS',
@@ -218,7 +227,10 @@ export class LiveRoomManager {
     return toPublicState(room.state, this.now());
   }
 
-  getControlState(roomCode: string, token: string): {
+  getControlState(
+    roomCode: string,
+    token: string,
+  ): {
     state: PublicRoomState;
     chat: Pick<TikTokChatStatus, 'state' | 'sampleData'>;
   } {
@@ -314,7 +326,9 @@ export class LiveRoomManager {
 
   private publicChatStatus(roomCode: string): Pick<TikTokChatStatus, 'state' | 'sampleData'> {
     const room = this.rooms.get(roomCode);
-    return room ? this.safeChatStatus(room.adapter.getStatus()) : { state: 'disconnected', sampleData: false };
+    return room
+      ? this.safeChatStatus(room.adapter.getStatus())
+      : { state: 'disconnected', sampleData: false };
   }
 
   private safeChatStatus(status: TikTokChatStatus): Pick<TikTokChatStatus, 'state' | 'sampleData'> {
@@ -400,7 +414,8 @@ export class LiveRoomManager {
   }
 
   private syncQuestionGate(room: LiveRoom): void {
-    const questionId = room.state.phase === 'QUESTION' ? room.state.question?.question.id ?? null : null;
+    const questionId =
+      room.state.phase === 'QUESTION' ? (room.state.question?.question.id ?? null) : null;
     if (questionId && questionId !== room.currentQuestionId) {
       room.currentQuestionId = questionId;
       room.voteGate.beginQuestion(questionId);
@@ -472,7 +487,10 @@ export class LiveRoomManager {
   }
 
   private getOrCreateViewer(message: TikTokChatMessage): PlayerRecord {
-    const existing = this.options.persistence.players.findByProviderExternal('tiktok', message.userId);
+    const existing = this.options.persistence.players.findByProviderExternal(
+      'tiktok',
+      message.userId,
+    );
     if (existing) {
       return existing;
     }
