@@ -184,11 +184,11 @@ Détail complet dans [docs/IMPLEMENTATION-PLAN.md](docs/IMPLEMENTATION-PLAN.md).
 | `PORT` | `3000` | Port HTTP/Socket.io. |
 | `PUBLIC_ORIGIN` | — | Origin public en production. |
 | `DATABASE_PATH` | `data/encycla.db` | Base SQLite. |
-| `ADMIN_TOKEN` | — | Routes admin et création TikTok. |
-| `TIKTOK_ENABLED` | `false` | Active le connecteur. |
+| `ADMIN_TOKEN` | — | Routes d’administration, conservé côté serveur. |
 | `TIKTOK_USERNAME` | — | Compte TikTok du live. |
-| `TIKTOK_SESSION_COOKIE` | — | Cookie de session TikTok. |
 | `GEMINI_API_KEY` | — | Scripts de contenu hors ligne uniquement. |
+| `TIKTOK_CONTROL_PASSWORD` | — | Mot de passe dédié à la création des rooms depuis l’iPhone. |
+| `EULERSTREAM_API_KEY` | — | Clé serveur optionnelle pour lire le chat LIVE via Euler Stream. |
 | `LOG_LEVEL` | `info` | Verbosité des logs. |
 
 Règles :
@@ -196,7 +196,8 @@ Règles :
 - `.env` n'est jamais commité.
 - Aucune variable secrète n'est préfixée `VITE_`.
 - `GEMINI_API_KEY` n'est jamais montée dans le runtime de jeu.
-- `TIKTOK_USERNAME` et `TIKTOK_SESSION_COOKIE` sont obligatoires si `TIKTOK_ENABLED=true`.
+- Le connecteur de chat est activé uniquement si `EULERSTREAM_API_KEY` est configurée côté serveur ; le navigateur ne reçoit jamais cette clé.
+- Le créateur saisit son `@username` dans la console mobile ; aucun cookie TikTok n’est requis.
 - Le serveur refuse de démarrer en production sans `ADMIN_TOKEN` et `PUBLIC_ORIGIN`.
 
 ## Qualité et sécurité
