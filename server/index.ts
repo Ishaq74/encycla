@@ -4,6 +4,7 @@ import { CATEGORY_VALUES } from '../shared/schemas';
 import { createApp } from './app';
 import { loadConfig } from './config';
 import { initializePersistence } from './persistence/db';
+import { TikTokRoomManager } from './rooms/TikTokRoomManager';
 
 const SESSION_PURGE_INTERVAL_MS = 24 * 60 * 60 * 1000;
 
@@ -50,8 +51,12 @@ async function main(): Promise<void> {
     console.info(`Abandoned ${initialized.abandonedMatches} in-progress match(es) at startup.`);
   }
 
+  const tiktokRooms = new TikTokRoomManager(initialized.persistence);
   const app = createApp({
     persistence: initialized.persistence,
+    tiktokRooms,
+    adminToken: config.adminToken,
+    publicOrigin: config.publicOrigin,
     questions: bank.success ? 'ok' : 'degraded',
     questionsUsable: questions.length > 0 && initialized.questionsError === null,
   });
@@ -66,6 +71,7 @@ async function main(): Promise<void> {
   function shutdown(signal: string): void {
     console.info(`${signal} received, shutting down.`);
     clearInterval(purgeTimer);
+    tiktokRooms.close();
     server.close((error) => {
       initialized.persistence.close();
       if (error) {
