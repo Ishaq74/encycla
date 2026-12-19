@@ -1024,7 +1024,7 @@ function handleAnswer(
     connected.length > 0 &&
     connected.every((candidate) => candidate.answer?.questionId === questionId);
 
-  if (allAnswered) {
+  if (allAnswered && !next.isTikTok) {
     const resolved = resolveQuestion(next, now);
     return finalize(state, { ...resolved, effects: [...effects, ...resolved.effects] }, true);
   }
@@ -1085,7 +1085,7 @@ function handleManualAnswer(
     connected.length > 0 &&
     connected.every((candidate) => candidate.answer?.questionId === questionId);
 
-  if (allAnswered) {
+  if (allAnswered && !next.isTikTok) {
     const resolved = resolveQuestion(next, now);
     return finalize(state, { ...resolved, effects: [...effects, ...resolved.effects] }, true);
   }
