@@ -769,3 +769,33 @@ Le détail est dans [TESTING.md](TESTING.md), [DEPLOYMENT.md](DEPLOYMENT.md) et 
 - Ajouter Redis et un load balancer en v1 : complexité prématurée.
 - Playwright sur Firefox/WebKit dès la v1 : Chromium suffit pour les parcours critiques ; le cross-browser est nocturne.
 - Génération de questions en direct : qualité et sécurité insuffisantes.
+
+
+## ADR-019 — Source du chat TikTok et frontière d'adaptation
+
+### Contexte
+
+Le mode TikTok nécessite de recevoir les commentaires LIVE A/B/C/D. La documentation officielle Webhooks consultée le 19 décembre 2026 publie des événements de compte, de vidéo et de portabilité, mais pas de flux générique de commentaires LIVE. Le candidat communautaire `tiktok-live-connector` est non officiel, fondé sur la rétro-ingénierie et publié sous AGPL-3.0-only. Le dépôt Encycla ne déclare pas encore de licence de projet.
+
+### Décision
+
+1. Le moteur et les rooms ne dépendent jamais directement d'une bibliothèque TikTok. Ils consomment une interface `TikTokChatAdapter` dans `server/tiktok/types.ts`.
+2. Un adaptateur réel reste côté serveur, en lecture seule, et émet des messages normalisés avec un `eventId` stable, un identifiant viewer, son `uniqueId`, son nom affiché, le texte du commentaire et l'heure de réception.
+3. Le parseur accepte uniquement un caractère A/B/C/D après normalisation Unicode NFKC, suppression des espaces extérieurs et passage en majuscule. Les phrases, ponctuations, mentions, emojis et messages multi-caractères sont rejetés.
+4. Le serveur déduplique les événements par `eventId` et n'accepte qu'une réponse par viewer et par question. Le garde livré dans `server/tiktok/vote-gate.ts` doit être réinitialisé à chaque nouvelle question.
+5. Le candidat `tiktok-live-connector` v2.6.0 n'est pas ajouté comme dépendance tant que le mainteneur n'a pas confirmé la licence du dépôt et accepté les obligations éventuelles de l'AGPL-3.0-only, ou sélectionné une autre source.
+6. Aucun cookie `sessionid`, mot de passe, jeton ou cookie de navigateur TikTok n'est demandé au créateur pour le scénario de lecture du chat public.
+7. Le faux adaptateur fourni est réservé au développement et aux tests ; son statut `connected` ne représente jamais une connexion TikTok réelle.
+8. Le partage d'écran iOS et la réception du chat sont deux critères de validation distincts. Aucune livraison n'est considérée comme prête pour un LIVE sans recette sur un vrai compte et un vrai appareil.
+
+### Conséquences
+
+- Les tests du parseur, du vote gate et du runtime n'ont pas besoin de TikTok.
+- Le fournisseur pourra être remplacé sans modifier le moteur.
+- L'intégration réelle demeure bloquée jusqu'à décision de licence et test de connexion.
+
+### Alternatives rejetées
+
+- Présenter les webhooks officiels TikTok comme une source de commentaires LIVE : les événements documentés ne couvrent pas ce besoin.
+- Ajouter automatiquement la dépendance AGPL sans licence du projet déclarée ni décision du mainteneur.
+- Demander un cookie TikTok au créateur ou le stocker dans le navigateur.

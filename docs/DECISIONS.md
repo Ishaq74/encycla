@@ -165,3 +165,6 @@ Le pool actuel ne permet pas SUBJECT à 20 questions par catégorie. La décisio
 - Pas de CDN pour les polices, le JS ou le CSS, ni de self-hosting des images en v1 ; les images éditoriales Wikimedia passent par l'allowlist CSP.
 
 Ces limites sont des décisions, pas des oublis.
+
+
+| D-79 | Comment recevoir les commentaires LIVE ? | Interface fournisseur-neutre et faux adaptateur livrés ; aucun connecteur réel n'est ajouté avant décision sur la licence AGPL du candidat communautaire et test sur LIVE réel. | Les webhooks officiels documentés ne couvrent pas le chat LIVE générique ; le candidat actuel est non officiel et AGPL-3.0-only. | ADR-019, TIKTOK-INTEGRATION |

@@ -99,6 +99,7 @@ La documentation est la référence d'implémentation. Aucune décision ouverte 
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Local, Docker, TLS, migrations, runbook. |
 | [docs/UI-UX.md](docs/UI-UX.md) | Écrans, tokens, accessibilité, overlay, control. |
 | [docs/IMPLEMENTATION-PLAN.md](docs/IMPLEMENTATION-PLAN.md) | Phases, dépendances, estimation, critères de sortie. |
+| [docs/TIKTOK-INTEGRATION.md](docs/TIKTOK-INTEGRATION.md) | Source de chat TikTok, frontière d'adaptation et limites de validation. |
 
 Ordre de lecture recommandé :
 
