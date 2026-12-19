@@ -18,6 +18,7 @@ export interface AppOptions {
   startedAt?: number;
   tiktokRooms?: TikTokRoomManager;
   adminToken?: string | null;
+  tiktokControlPassword?: string | null;
   publicOrigin?: string | null;
 }
 
@@ -43,7 +44,7 @@ export function createApp(options: AppOptions = {}): Express {
       '/api/tiktok',
       createTikTokRoomsRouter(
         options.tiktokRooms,
-        options.adminToken ?? null,
+        options.tiktokControlPassword ?? null,
         options.publicOrigin ?? null,
       ),
     );
