@@ -31,6 +31,10 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Print LIVE router formatter output
+        run: |
+          echo '--- live-router ---'
+          pnpm exec prettier server/http/live.ts
       - run: pnpm run format:check
       - run: pnpm run lint
       - run: pnpm run typecheck
