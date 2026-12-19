@@ -1,4 +1,3 @@
-import type { PlayerIdentity } from '../game/events';
 import type { RoomPhase } from '../../shared/types';
 import { parseTikTokAnswer, type TikTokAnswerChoice } from './answer-parser';
 import type { TikTokChatComment } from './types';
@@ -25,10 +24,10 @@ export interface TikTokAnswerContext {
 
 export interface RoutedTikTokAnswer {
   questionId: string;
-  player: PlayerIdentity;
+  viewer: { externalId: string; pseudo: string; displayName: string };
   choiceIndex: TikTokAnswerChoice;
   receivedAt: number;
-  shouldJoinRoom: boolean;
+  shouldCreatePlayer: boolean;
 }
 
 export type TikTokAnswerDecision =
@@ -124,21 +123,20 @@ export class TikTokAnswerRouter {
     this.answeredByQuestion.set(questionId, questionAnswers);
 
     const displayName = cleanDisplayName(comment.displayName, userId);
-    const player: PlayerIdentity = {
-      id: userId,
+    const viewer = {
+      externalId: userId,
       pseudo: displayName,
       displayName,
-      avatar: '?',
     };
 
     return {
       accepted: true,
       answer: {
         questionId,
-        player,
+        viewer,
         choiceIndex,
         receivedAt: comment.receivedAt,
-        shouldJoinRoom: !context.knownViewer,
+        shouldCreatePlayer: !context.knownViewer,
       },
     };
   }
