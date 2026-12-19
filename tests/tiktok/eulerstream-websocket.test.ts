@@ -22,7 +22,7 @@ class FakeWebSocket extends EventTarget {
   close(code = 1000, reason = ''): void {
     this.closedWith = { code, reason };
     this.readyState = FakeWebSocket.CLOSED;
-    const event = Object.assign(new Event('close'), { code, reason }) as CloseEvent;
+    const event = Object.assign(new Event('close'), { code, reason });
     this.dispatchEvent(event);
   }
 }
