@@ -8,6 +8,11 @@ import {
 } from '../live/room-manager';
 import { sendError } from './errors';
 
+function getRoomCode(request: Request): string {
+  const value = request.params.roomCode;
+  return Array.isArray(value) ? value[0] ?? '' : value ?? '';
+}
+
 function sendLiveError(response: Response, error: unknown): void {
   if (error instanceof LiveRoomError) {
     sendError(response, error.statusCode, error.code, error.message);
@@ -63,7 +68,7 @@ export function createLiveRouter(
       return;
     }
     try {
-      response.status(200).json({ state: manager.getPublicState(request.params.roomCode ?? '') });
+      response.status(200).json({ state: manager.getPublicState(getRoomCode(request)) });
     } catch (error) {
       sendLiveError(response, error);
     }
@@ -80,7 +85,7 @@ export function createLiveRouter(
       return;
     }
     try {
-      response.status(200).json(manager.getControlState(request.params.roomCode ?? '', token));
+      response.status(200).json(manager.getControlState(getRoomCode(request), token));
     } catch (error) {
       sendLiveError(response, error);
     }
@@ -110,7 +115,7 @@ export function createLiveRouter(
         return;
       }
       const state = await manager.command(
-        request.params.roomCode ?? '',
+        getRoomCode(request),
         token,
         action as LiveRoomAction,
       );
