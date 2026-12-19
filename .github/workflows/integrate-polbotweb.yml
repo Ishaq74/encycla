@@ -1,4 +1,4 @@
-name: Integrate polbotweb mainline safely
+name: Integrate polbotweb mainline safely (retry)
 
 on:
   push:
@@ -10,7 +10,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: encycla-polbotweb-integration
+  group: encycla-polbotweb-integration-v2
   cancel-in-progress: false
 
 jobs:
