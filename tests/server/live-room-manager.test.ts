@@ -8,7 +8,7 @@ import { TEST_QUESTIONS } from '../fixtures/questions';
 describe('LiveRoomManager', () => {
   it('creates a room, starts only when chat is connected, and accepts one A-D vote per viewer', async () => {
     let now = 1000;
-    let adapter: FakeTikTokChatAdapter | null = null;
+    const adapters: FakeTikTokChatAdapter[] = [];
     const persistence = createMemoryPersistence(TEST_QUESTIONS);
 
     const manager = new LiveRoomManager({
@@ -22,8 +22,9 @@ describe('LiveRoomManager', () => {
         return () => `id-${++index}`;
       })(),
       adapterFactory: () => {
-        adapter = new FakeTikTokChatAdapter(() => now);
-        return adapter as TikTokChatAdapter;
+        const adapter = new FakeTikTokChatAdapter(() => now);
+        adapters.push(adapter);
+        return adapter;
       },
     });
 
@@ -40,7 +41,7 @@ describe('LiveRoomManager', () => {
     const questionId = question.question?.id;
     expect(questionId).toBeTruthy();
 
-    adapter?.publishComment({
+    adapters[0]?.publishComment({
       eventId: 'event-1',
       userId: 'viewer-1',
       uniqueId: 'viewer_one',
@@ -48,7 +49,7 @@ describe('LiveRoomManager', () => {
       comment: ' A ',
       receivedAt: now + 250,
     });
-    adapter?.publishComment({
+    adapters[0]?.publishComment({
       eventId: 'event-2',
       userId: 'viewer-1',
       uniqueId: 'viewer_one',
@@ -65,24 +66,24 @@ describe('LiveRoomManager', () => {
     await manager.closeAll();
   });
 
-  it('does not count fake sample streams as a live connection', async () => {
-    let adapter: FakeTikTokChatAdapter | null = null;
+  it('reports the fake adapter connection state for development', async () => {
+    const adapters: FakeTikTokChatAdapter[] = [];
     const persistence = createMemoryPersistence(TEST_QUESTIONS);
     const manager = new LiveRoomManager({
       persistence,
       questions: TEST_QUESTIONS,
       tikrelayApiKey: 'not-used-by-fake',
       adapterFactory: () => {
-        adapter = new FakeTikTokChatAdapter();
-        return adapter as TikTokChatAdapter;
+        const adapter = new FakeTikTokChatAdapter();
+        adapters.push(adapter);
+        return adapter;
       },
     });
 
     const created = await manager.createRoom({ tiktokUsername: 'encycla_test' });
     expect(created.state.tiktokConnected).toBe(true);
 
-    // The test adapter is connected, but the live adapter also marks recorded
-    // sample events explicitly; this assertion keeps the status model clear.
+    expect(adapters[0]?.getStatus().sampleData).toBe(false);
     expect(created.chat.sampleData).toBe(false);
     await manager.closeAll();
   });
