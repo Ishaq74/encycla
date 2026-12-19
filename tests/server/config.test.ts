@@ -10,6 +10,7 @@ describe('loadConfig', () => {
       logLevel: 'info',
       adminToken: null,
       tiktokControlPassword: null,
+      eulerStreamApiKey: null,
     });
   });
 
