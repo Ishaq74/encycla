@@ -6,6 +6,7 @@ export interface ServerConfig {
   databasePath: string;
   logLevel: string;
   adminToken: string | null;
+  tiktokControlPassword: string | null;
 }
 
 function parsePort(value: string | undefined): number {
@@ -23,5 +24,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     databasePath: env.DATABASE_PATH ?? 'data/encycla.db',
     logLevel: env.LOG_LEVEL ?? 'info',
     adminToken: env.ADMIN_TOKEN ?? null,
+    tiktokControlPassword: env.TIKTOK_CONTROL_PASSWORD ?? null,
   };
 }
