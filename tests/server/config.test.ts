@@ -8,6 +8,7 @@ describe('loadConfig', () => {
       publicOrigin: null,
       databasePath: 'data/encycla.db',
       logLevel: 'info',
+      adminToken: null,
     });
   });
 
