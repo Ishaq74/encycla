@@ -15,7 +15,7 @@ Guide de mise en production : Docker, Compose, Caddy, sauvegardes, sondes et mis
 ## Mise en ligne (Docker + Caddy)
 
 ```bash
-git clone https://github.com/polbotweb/encycla.git && cd encycla
+git clone https://github.com/Ishaq74/encycla.git && cd encycla
 cp .env.example .env
 # Éditer : NODE_ENV=production, PUBLIC_ORIGIN=https://<domaine>,
 # ADMIN_TOKEN, DOMAIN, TRUST_PROXY=true
