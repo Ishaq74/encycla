@@ -4,6 +4,7 @@ import { CATEGORY_VALUES } from '../shared/schemas';
 import { createApp } from './app';
 import { loadConfig } from './config';
 import { initializePersistence } from './persistence/db';
+import { LiveRoomManager } from './live/room-manager';
 
 const SESSION_PURGE_INTERVAL_MS = 24 * 60 * 60 * 1000;
 
@@ -50,10 +51,21 @@ async function main(): Promise<void> {
     console.info(`Abandoned ${initialized.abandonedMatches} in-progress match(es) at startup.`);
   }
 
+  const liveManager =
+    config.tikrelayApiKey && config.operatorToken
+      ? new LiveRoomManager({
+          persistence: initialized.persistence,
+          questions,
+          tikrelayApiKey: config.tikrelayApiKey,
+        })
+      : null;
+
   const app = createApp({
     persistence: initialized.persistence,
     questions: bank.success ? 'ok' : 'degraded',
     questionsUsable: questions.length > 0 && initialized.questionsError === null,
+    liveManager,
+    operatorToken: config.operatorToken,
   });
   const server = app.listen(config.port, () => {
     console.info(`Encycla server listening on http://localhost:${config.port}`);
@@ -66,6 +78,7 @@ async function main(): Promise<void> {
   function shutdown(signal: string): void {
     console.info(`${signal} received, shutting down.`);
     clearInterval(purgeTimer);
+    void liveManager?.closeAll();
     server.close((error) => {
       initialized.persistence.close();
       if (error) {

@@ -5,6 +5,8 @@ export interface ServerConfig {
   publicOrigin: string | null;
   databasePath: string;
   logLevel: string;
+  tikrelayApiKey: string | null;
+  operatorToken: string | null;
 }
 
 function parsePort(value: string | undefined): number {
@@ -21,5 +23,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     publicOrigin: env.PUBLIC_ORIGIN ?? null,
     databasePath: env.DATABASE_PATH ?? 'data/encycla.db',
     logLevel: env.LOG_LEVEL ?? 'info',
+    tikrelayApiKey: env.TIKRELAY_API_KEY?.trim() || null,
+    operatorToken: env.ENCYCLA_OPERATOR_TOKEN?.trim() || null,
   };
 }

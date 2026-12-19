@@ -1243,6 +1243,10 @@ function handleTikTokConnection(state: GameState, connected: boolean, now: numbe
     }
   } else {
     next = { ...next, tiktokPausePending: false };
+    if (state.phase === 'PAUSED' && state.isTikTok && state.pausedFrom !== null) {
+      const resumed = resumeState(next, now);
+      return finalize(state, resumed, true);
+    }
   }
 
   return finalize(state, ok(next), true);

@@ -7,6 +7,8 @@ import { createSessionsRouter } from './http/sessions';
 import { createMemoryPersistence } from './persistence/db';
 import type { Persistence } from './persistence/repositories';
 import { SessionService } from './services/session-service';
+import { createLiveRouter } from './http/live';
+import { LiveRoomManager } from './live/room-manager';
 
 export interface AppOptions {
   persistence?: Persistence;
@@ -14,6 +16,8 @@ export interface AppOptions {
   questionsUsable?: boolean;
   now?: () => number;
   startedAt?: number;
+  liveManager?: LiveRoomManager | null;
+  operatorToken?: string | null;
 }
 
 export function createApp(options: AppOptions = {}): Express {
@@ -33,6 +37,7 @@ export function createApp(options: AppOptions = {}): Express {
   app.use(express.json({ limit: '16kb' }));
 
   app.use('/api', createSessionsRouter(sessions));
+  app.use('/api/live', createLiveRouter(options.liveManager ?? null, options.operatorToken ?? null));
 
   app.get('/api/health', (_request, response) => {
     const health = buildHealth({
