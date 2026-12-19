@@ -9,7 +9,7 @@ Environnement local, architecture, scripts, tests, CI et conventions. Pour contr
 - Node.js **22**, pnpm **10.28** (`corepack enable`), Git.
 
 ```bash
-git clone https://github.com/polbotweb/encycla.git && cd encycla
+git clone https://github.com/Ishaq74/encycla.git && cd encycla
 pnpm install --frozen-lockfile
 cp .env.example .env
 pnpm run dev
