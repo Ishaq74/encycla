@@ -35,7 +35,7 @@ describe('parseEulerStreamChatBundle', () => {
         eventId: 'message-123',
         userId: '100200300',
         displayName: 'Viewer Name',
-        text: ' B ',
+        text: 'B',
         receivedAt: 1_800_000_000_000,
       },
     ]);
