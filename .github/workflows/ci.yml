@@ -31,6 +31,12 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Print Prettier output for TikRelay files
+        run: |
+          echo '--- tikrelay-adapter.ts ---'
+          pnpm exec prettier server/tiktok/tikrelay-adapter.ts
+          echo '--- tikrelay-adapter.test.ts ---'
+          pnpm exec prettier tests/tiktok/tikrelay-adapter.test.ts
       - run: pnpm run format:check
       - run: pnpm run lint
       - run: pnpm run typecheck
