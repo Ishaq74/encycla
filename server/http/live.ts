@@ -114,11 +114,7 @@ export function createLiveRouter(
         sendError(response, 400, 'VALIDATION_ERROR', 'Unknown LIVE control action.');
         return;
       }
-      const state = await manager.command(
-        getRoomCode(request),
-        token,
-        action as LiveRoomAction,
-      );
+      const state = await manager.command(getRoomCode(request), token, action as LiveRoomAction);
       response.status(200).json({ state });
     } catch (error) {
       sendLiveError(response, error);
