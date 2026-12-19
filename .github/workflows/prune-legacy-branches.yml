@@ -26,6 +26,7 @@ jobs:
             "feat/tiktok-chat-adapter-contract" \
             "feat/tiktok-chat-adapter-foundation" \
             "integration/polbotweb-consolidation" \
+            "integrate/polbotweb-mainline" \
             "integration/polbotweb-mainline"; do
             encoded="${branch//\//%2F}"
             gh api --method DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$encoded" || true
