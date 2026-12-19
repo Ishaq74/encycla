@@ -194,11 +194,7 @@ export class TikTokRoomManager {
     return toPublicState(room.state, Date.now());
   }
 
-  control(
-    roomCode: string,
-    controlToken: string,
-    action: TikTokControlAction,
-  ): PublicRoomState {
+  control(roomCode: string, controlToken: string, action: TikTokControlAction): PublicRoomState {
     const room = this.getRoom(roomCode);
     this.assertControlToken(room, controlToken);
 
@@ -250,10 +246,9 @@ export class TikTokRoomManager {
       return decision;
     }
 
-    const player = existing ?? this.createTikTokPlayer(
-      decision.answer.viewer.externalId,
-      decision.answer.viewer.pseudo,
-    );
+    const player =
+      existing ??
+      this.createTikTokPlayer(decision.answer.viewer.externalId, decision.answer.viewer.pseudo);
 
     if (!room.state.players[player.id]) {
       const joined = this.dispatch(roomCode, {
@@ -341,8 +336,7 @@ export class TikTokRoomManager {
   private dispatch(roomCode: string, event: GameEvent, eventTime?: number) {
     const room = this.getRoom(roomCode);
     const previousQuestionId = room.state.question?.question.id ?? null;
-    const deps =
-      eventTime === undefined ? this.deps : { ...this.deps, now: () => eventTime };
+    const deps = eventTime === undefined ? this.deps : { ...this.deps, now: () => eventTime };
     const result = reduce(room.state, event, deps);
     if (result.state !== room.state) {
       room.state = result.state;

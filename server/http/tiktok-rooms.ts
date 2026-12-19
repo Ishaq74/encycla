@@ -55,7 +55,9 @@ export function createTikTokRoomsRouter(
         response,
         adminToken ? 401 : 503,
         adminToken ? 'AUTH_REQUIRED' : 'TIKTOK_DISABLED',
-        adminToken ? 'Administrator authentication is required.' : 'TikTok room creation is disabled.',
+        adminToken
+          ? 'Administrator authentication is required.'
+          : 'TikTok room creation is disabled.',
       );
       return;
     }

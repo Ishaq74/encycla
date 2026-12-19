@@ -67,16 +67,10 @@ describe('TikTok room HTTP API', () => {
 
     expect(created.roomCode).toMatch(/^[A-HJ-NP-Z2-9]{6}$/);
     expect(created.controlToken).toMatch(/^ctl_/);
-    expect(created.stageUrl).toBe(
-      `https://encycla.test/?mode=stage&room=${created.roomCode}`,
-    );
-    expect(created.controlUrl).toBe(
-      `https://encycla.test/?mode=control&room=${created.roomCode}`,
-    );
+    expect(created.stageUrl).toBe(`https://encycla.test/?mode=stage&room=${created.roomCode}`);
+    expect(created.controlUrl).toBe(`https://encycla.test/?mode=control&room=${created.roomCode}`);
 
-    const stage = await fetch(
-      `${baseUrl}/api/tiktok/rooms/${created.roomCode}/stage`,
-    );
+    const stage = await fetch(`${baseUrl}/api/tiktok/rooms/${created.roomCode}/stage`);
     expect(stage.status).toBe(200);
     expect(await stage.json()).toMatchObject({
       roomCode: created.roomCode,
@@ -91,10 +85,9 @@ describe('TikTok room HTTP API', () => {
     );
     expect(controlWithoutToken.status).toBe(401);
 
-    const control = await fetch(
-      `${baseUrl}/api/tiktok/rooms/${created.roomCode}/control`,
-      { headers: { authorization: `Bearer ${created.controlToken}` } },
-    );
+    const control = await fetch(`${baseUrl}/api/tiktok/rooms/${created.roomCode}/control`, {
+      headers: { authorization: `Bearer ${created.controlToken}` },
+    });
     expect(control.status).toBe(200);
   });
 
@@ -112,17 +105,14 @@ describe('TikTok room HTTP API', () => {
       controlToken: string;
     };
 
-    const start = await fetch(
-      `${baseUrl}/api/tiktok/rooms/${created.roomCode}/control`,
-      {
-        method: 'POST',
-        headers: {
-          authorization: `Bearer ${created.controlToken}`,
-          'content-type': 'application/json',
-        },
-        body: JSON.stringify({ action: 'start' }),
+    const start = await fetch(`${baseUrl}/api/tiktok/rooms/${created.roomCode}/control`, {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${created.controlToken}`,
+        'content-type': 'application/json',
       },
-    );
+      body: JSON.stringify({ action: 'start' }),
+    });
 
     expect(start.status).toBe(503);
     expect(await start.json()).toMatchObject({
