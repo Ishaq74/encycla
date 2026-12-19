@@ -40,8 +40,16 @@ jobs:
           from pathlib import Path
           path = Path('tests/client/mobile-live.test.tsx')
           source = path.read_text()
-          needle = "  beforeEach(() => {\\n    calls = [];"
-          replacement = "  beforeEach(() => {\\n    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' });\\n    calls = [];"
+          newline = chr(10)
+          needle = "  beforeEach(() => {" + newline + "    calls = [];"
+          replacement = (
+              "  beforeEach(() => {" + newline
+              + "    Object.defineProperty(document, 'visibilityState', {" + newline
+              + "      configurable: true," + newline
+              + "      get: () => 'visible'," + newline
+              + "    });" + newline
+              + "    calls = [];"
+          )
           if needle not in source:
               raise SystemExit('Expected mobile-live test setup was not found')
           path.write_text(source.replace(needle, replacement, 1))
