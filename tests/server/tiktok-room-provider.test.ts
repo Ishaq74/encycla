@@ -1,8 +1,11 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { createMemoryPersistence } from '../../server/persistence/db';
 import { TikTokRoomManager } from '../../server/rooms/TikTokRoomManager';
-import type { TikTokChatAdapter, TikTokChatConnection } from '../../server/tiktok/adapter';
-import type { TikTokChatHandlers } from '../../server/tiktok/adapter';
+import type {
+  TikTokChatAdapter,
+  TikTokChatConnection,
+  TikTokChatHandlers,
+} from '../../server/tiktok/adapter';
 import { TEST_QUESTIONS } from '../fixtures/questions';
 
 class FakeTikTokAdapter implements TikTokChatAdapter {
