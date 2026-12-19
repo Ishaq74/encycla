@@ -1,9 +1,5 @@
 export type TikTokChatConnectionState =
-  | 'disconnected'
-  | 'connecting'
-  | 'connected'
-  | 'reconnecting'
-  | 'error';
+  'disconnected' | 'connecting' | 'connected' | 'reconnecting' | 'error';
 
 export interface TikTokChatMessage {
   eventId: string;

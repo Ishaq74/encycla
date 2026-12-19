@@ -20,7 +20,8 @@ export function backoffDelay(attempt: number, offline = false): number {
 }
 
 /** Errors and disconnect reasons that mean "this live is not on air right now". */
-const OFFLINE = /offline|not[\s_-]+live|creator[\s_-]+not[\s_-]+live|stream[\s_-]?end|live[\s_-]?not[\s_-]?found|user_?not_?found|no live/i;
+const OFFLINE =
+  /offline|not[\s_-]+live|creator[\s_-]+not[\s_-]+live|stream[\s_-]?end|live[\s_-]?not[\s_-]?found|user_?not_?found|no live/i;
 
 export function isOfflineReason(reason: string): boolean {
   return OFFLINE.test(reason);

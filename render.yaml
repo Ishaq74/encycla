@@ -22,11 +22,11 @@ services:
       - key: IMAGE_CACHE_DIR
         value: /app/data/image-cache
       - key: IMAGE_CACHE_MAX_MB
-        value: "512"
+        value: '512'
       - key: TRUST_PROXY
-        value: "true"
+        value: 'true'
       - key: TIKTOK_ENABLED
-        value: "false"
+        value: 'false'
       - key: TIKTOK_ADAPTER
         value: tikrelay
       - key: ADMIN_TOKEN

@@ -66,9 +66,12 @@ describe('loadConfig', () => {
     expect(loadConfig({ RENDER_EXTERNAL_URL: 'https://encycla.onrender.com' }).publicOrigin).toBe(
       'https://encycla.onrender.com',
     );
-    expect(loadConfig({ PUBLIC_ORIGIN: 'https://custom.example', RENDER_EXTERNAL_URL: 'https://encycla.onrender.com' }).publicOrigin).toBe(
-      'https://custom.example',
-    );
+    expect(
+      loadConfig({
+        PUBLIC_ORIGIN: 'https://custom.example',
+        RENDER_EXTERNAL_URL: 'https://encycla.onrender.com',
+      }).publicOrigin,
+    ).toBe('https://custom.example');
   });
 
   it('trusts a bounded number of proxies, never every hop', () => {

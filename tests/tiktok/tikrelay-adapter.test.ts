@@ -1,7 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { TikTokChatMessage } from '../../server/tiktok/adapter';
 import { TikRelayAdapter, type TikRelayClientPort } from '../../server/tiktok/tikrelay-adapter';
-import type { TikTokChatMessage as HostedMessage, TikTokChatStatus } from '../../server/tiktok/tikrelay-types';
+import type {
+  TikTokChatMessage as HostedMessage,
+  TikTokChatStatus,
+} from '../../server/tiktok/tikrelay-types';
 
 class FakeHostedClient implements TikRelayClientPort {
   private status: TikTokChatStatus = {
@@ -20,7 +23,9 @@ class FakeHostedClient implements TikRelayClientPort {
   disconnect = vi.fn(async () => {
     this.setStatus({ ...this.status, state: 'disconnected', sampleData: false });
   });
-  getStatus() { return { ...this.status }; }
+  getStatus() {
+    return { ...this.status };
+  }
   onMessage(listener: (message: HostedMessage) => void) {
     this.messages.add(listener);
     return () => this.messages.delete(listener);
@@ -99,7 +104,11 @@ describe('TikRelayAdapter', () => {
     const drops: string[] = [];
     adapter.onDisconnect((reason) => drops.push(reason));
     await adapter.connect();
-    client.setStatus({ ...client.getStatus(), state: 'reconnecting', errorCode: 'TIKRELAY_SOCKET_CLOSED' });
+    client.setStatus({
+      ...client.getStatus(),
+      state: 'reconnecting',
+      errorCode: 'TIKRELAY_SOCKET_CLOSED',
+    });
     expect(drops).toEqual(['TIKRELAY_SOCKET_CLOSED']);
     adapter.disconnect();
   });

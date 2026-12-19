@@ -221,8 +221,14 @@ export function validateConfig(
     problems.push('TIKTOK_USERNAME must be a TikTok handle (letters, digits, "." or "_").');
   }
   // Hosted TikRelay uses only a server-side API key; no TikTok cookie is required.
-  if (config.tiktokEnabled && config.tiktokAdapter === 'tikrelay' && config.tikrelayApiKey === null) {
-    problems.push('TIKRELAY_API_KEY is required when TIKTOK_ENABLED=true and TIKTOK_ADAPTER=tikrelay.');
+  if (
+    config.tiktokEnabled &&
+    config.tiktokAdapter === 'tikrelay' &&
+    config.tikrelayApiKey === null
+  ) {
+    problems.push(
+      'TIKRELAY_API_KEY is required when TIKTOK_ENABLED=true and TIKTOK_ADAPTER=tikrelay.',
+    );
   }
   // The legacy adapter needs a session; the live to follow may be named per room (any live).
   if (
