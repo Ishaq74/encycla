@@ -1,9 +1,6 @@
 import type { TikTokAdapter, TikTokChatMessage as ProviderChatMessage } from './adapter';
 import { TikRelayChatAdapter as TikRelayHostedClient } from './tikrelay-client';
-import type {
-  TikTokChatMessage as HostedChatMessage,
-  TikTokChatStatus,
-} from './tikrelay-types';
+import type { TikTokChatMessage as HostedChatMessage, TikTokChatStatus } from './tikrelay-types';
 
 export interface TikRelayAdapterOptions {
   apiKey: string;
