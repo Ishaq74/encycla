@@ -5,6 +5,7 @@ export interface ServerConfig {
   publicOrigin: string | null;
   databasePath: string;
   logLevel: string;
+  adminToken: string | null;
 }
 
 function parsePort(value: string | undefined): number {
@@ -21,5 +22,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     publicOrigin: env.PUBLIC_ORIGIN ?? null,
     databasePath: env.DATABASE_PATH ?? 'data/encycla.db',
     logLevel: env.LOG_LEVEL ?? 'info',
+    adminToken: env.ADMIN_TOKEN ?? null,
   };
 }
