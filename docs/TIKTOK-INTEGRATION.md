@@ -1,9 +1,9 @@
 # TikTok LIVE integration — état et décision
 
-- État vérifié : 2026-12-19
+- État vérifié : 19 décembre 2026
 - Référence produit : [SPECIFICATION.md](SPECIFICATION.md)
 - Protocole cible : [PROTOCOL.md](PROTOCOL.md)
-- Décision : [ADR-019](ADR.md#adr-019--source-du-chat-tiktok-et-frontière-dadaptation)
+- Décisions : [ADR-019](ADR.md#adr-019--source-du-chat-tiktok-et-frontière-dadaptation) et [ADR-020](ADR.md#adr-020--fournisseur-de-chat-tiktok-live)
 
 ## Objectif produit
 
@@ -16,66 +16,85 @@ Le partage de l'écran iOS et la lecture du chat TikTok sont deux problèmes dis
 
 Le succès du premier ne prouve pas le second.
 
-## Vérification des sources TikTok
+## Vérification des sources officielles TikTok
 
-La documentation officielle TikTok Webhooks consultée le 19 décembre 2026 décrit un callback HTTPS et des événements tels que `authorization.removed`, `video.upload.failed`, `video.publish.completed` et `portability.download.ready`. La liste publiée ne contient pas de flux de commentaires TikTok LIVE générique.
+La documentation officielle TikTok Webhooks consultée le 19 décembre 2026 décrit un callback HTTPS et des événements tels que `authorization.removed`, `video.upload.failed`, `video.publish.completed` et `portability.download.ready`. La liste publiée ne contient pas de flux générique de commentaires TikTok LIVE.
 
 - Webhooks overview : https://developers.tiktok.com/docs/en/webhooks-overview
 - Webhooks events : https://developers.tiktok.com/docs/en/webhooks-events
+- Developer Guidelines : https://developers.tiktok.com/docs/en/our-guidelines-developer-guidelines
 
-Par conséquent, Encycla ne doit pas présenter les webhooks officiels comme une source de chat LIVE : ils ne remplissent pas le besoin décrit ici.
+Cela décrit uniquement les API publiques et documents vérifiés ; cela n'exclut pas un accès restreint/partenaire sur demande auprès de TikTok.
 
-## Candidat communautaire étudié
+## Fournisseur étudié : TikRelay
 
-Le paquet `tiktok-live-connector` a été vérifié sur npm le 19 décembre 2026 :
+TikRelay est un service indépendant, non affilié à TikTok. Il maintient la connexion à TikTok LIVE et fournit les événements normalisés au client par WebSocket. Il annonce une offre gratuite de 2 500 requêtes par jour et jusqu'à 25 rooms LIVE simultanées ; les sockets sont comptés par room ouverte, pas par événement. Les plans payants publiés commencent à 29 USD/mois. Ces limites et tarifs sont ceux affichés au moment de la vérification et doivent être revérifiés avant mise en production.
 
-- version publiée : `2.6.0` ;
-- licence déclarée : `AGPL-3.0-only` ;
-- publication affichée comme datant d'environ huit jours ;
-- reçoit notamment les commentaires via le service interne Webcast de TikTok ;
-- le README npm indique que la lecture d'un LIVE public peut être réalisée avec le seul `@uniqueId`, sans cookie ni authentification ;
-- le projet GitHub précise qu'il s'agit d'une implémentation non officielle, fondée sur la rétro-ingénierie, et qu'elle ne constitue pas une API de production garantie.
+- Site / tarifs : https://tikrelay.com/
+- Documentation API : https://docs.tikrelay.com/
+- WebSockets : https://docs.tikrelay.com/websockets.md
+- Créer une connexion LIVE : https://docs.tikrelay.com/reference/live_connect.md
 
-Sources :
+### Flux utilisé
+
+1. Le serveur Encycla envoie `POST https://api.tikrelay.com/v1/live/connect` avec `mode: "hosted"`, le `@username` et `Authorization: Bearer TIKRELAY_API_KEY`.
+2. TikRelay renvoie un URL WebSocket hébergé et un jeton de socket limité à ce créateur.
+3. Le serveur ouvre le WebSocket `wss://ws.tikrelay.com/v1/rooms/{username}?token=...`.
+4. Les événements `chat` sont normalisés vers `TikTokChatMessage`.
+5. L'adaptateur utilise un backoff exponentiel (1 à 30 secondes) après fermeture du WebSocket.
+6. La clé API TikRelay ne quitte jamais le serveur ; le jeton du WebSocket hébergé n'est jamais envoyé au navigateur par Encycla.
+
+Le flux de données est en lecture seule : Encycla n'envoie aucun message dans le chat et ne nécessite aucun cookie TikTok, mot de passe ou `sessionid`.
+
+### Clé de test
+
+Les clés de test TikRelay peuvent diffuser un flux d'exemple enregistré où les spectateurs sont anonymisés. Le premier frame marque ces données avec `sample: true`. L'adaptateur livré expose `sampleData: true` et **ignore complètement les événements chat d'exemple** : ils ne deviennent jamais des joueurs et ne peuvent pas marquer des points.
+
+Pour un vrai LIVE, il faudra une clé de production TikRelay et la configuration serveur `TIKRELAY_API_KEY`.
+
+### Limites et précautions
+
+- TikRelay est un service tiers, pas une API officielle ni un produit TikTok ; le créateur doit accepter ses conditions et sa politique de confidentialité avant d'y transmettre un nom de compte LIVE.
+- Le serveur transmet le nom public du compte et reçoit les commentaires publics des viewers ; ne pas envoyer de cookie TikTok ou de donnée de connexion TikTok.
+- L'offre gratuite peut évoluer ; afficher clairement les quotas et le statut avant un LIVE.
+- Les événements peuvent être manqués pendant une déconnexion ; le score n'est pas rejoué à partir d'un historique. Le statut de connexion doit être visible à l'animateur.
+- Un flux d'exemple/anonymisé ne doit jamais être utilisé pour une partie réelle.
+
+## Candidat communautaire étudié mais non retenu comme dépendance
+
+Le paquet npm `tiktok-live-connector` (version 2.6.0 consultée) est non officiel, fondé sur la rétro-ingénierie et publié sous AGPL-3.0-only. Le dépôt Encycla ne déclare pas de licence de projet ; le paquet n'est donc pas ajouté comme dépendance.
+
 - npm : https://www.npmjs.com/package/tiktok-live-connector
 - GitHub : https://github.com/zerodytrash/TikTok-Live-Connector
 
-### Décision pour cette étape
+## Frontière d'adaptation et code livré
 
-Le dépôt Encycla ne déclare actuellement aucune licence de projet (`license: null`). La dépendance AGPL-3.0-only n'est donc pas ajoutée automatiquement. Le propriétaire du projet doit d'abord confirmer la licence du dépôt et accepter les obligations éventuelles liées à l'intégration ou à la distribution de cette dépendance. Cela ne constitue pas un avis juridique.
+- `server/tiktok/types.ts` : interface fournisseur-neutre `TikTokChatAdapter`, message normalisé et statut de connexion.
+- `server/tiktok/parse-answer.ts` : normalisation NFKC et acceptation stricte d'un seul caractère A/B/C/D.
+- `server/tiktok/vote-gate.ts` : déduplication d'événement et une réponse par viewer et par question.
+- `server/tiktok/fake-adapter.ts` : faux adaptateur local sans réseau.
+- `server/tiktok/tikrelay-adapter.ts` : connexion serveur au WebSocket hébergé TikRelay, normalisation des événements `chat`, backoff de reconnexion et rejet des données d'exemple.
+- `tests/tiktok/*` : tests déterministes ; aucune connexion externe requise par la CI.
 
-Aucun cookie `sessionid`, mot de passe, jeton TikTok ou cookie de navigateur ne doit être demandé au créateur pour lire les commentaires d'un LIVE public. Le MVP reste strictement en lecture seule.
+## Sécurité
 
-## Frontière d'adaptation livrée
-
-Le code ajoute une interface fournisseur-neutre dans `server/tiktok/types.ts` :
-
-- `TikTokChatAdapter` : connexion, déconnexion, statut, événements de chat ;
-- `TikTokChatMessage` : identifiant d'événement, identité viewer, commentaire et date de réception ;
-- `parseTikTokAnswer` : normalisation NFKC et acceptation stricte d'un seul caractère A/B/C/D ;
-- `TikTokVoteGate` : déduplication d'événement et une réponse par viewer et par question ;
-- `FakeTikTokChatAdapter` : adaptateur local sans réseau pour tests déterministes.
-
-La frontière est indépendante de la bibliothèque communautaire étudiée. Le runtime de rooms doit appeler `beginQuestion(questionId)` à chaque nouvelle question, parser le commentaire, vérifier la décision de déduplication, puis transmettre l'événement accepté au moteur autoritaire.
+- `TIKRELAY_API_KEY` doit être défini uniquement dans l'environnement du serveur (hébergeur / secret de déploiement), jamais dans `VITE_*`, le bundle ou le navigateur.
+- Le socket URL hébergé est validé pour le domaine exact `ws.tikrelay.com`.
+- Aucun cookie `sessionid`, mot de passe, jeton TikTok ou cookie de navigateur n'est demandé au créateur.
+- Le texte brut du chat ne doit pas être logué.
+- Le parseur n'accepte pas `A!`, `réponse A`, `@A`, `A 😊` ou plusieurs lettres.
+- Les identifiants TikTok persistés doivent être limités à l'identité viewer et à la finalité du jeu prévue par la politique de données du projet.
 
 ## Non livré / étapes suivantes
 
-- Aucun adaptateur réel TikTok n'est encore connecté au serveur.
-- Aucun cookie ou secret TikTok n'est pris en charge.
-- Aucun test iPhone réel n'a été exécuté.
-- Aucun écran Stage ou Control n'est encore câblé au runtime de room.
+- Le runtime de rooms n'est pas encore câblé à l'adaptateur.
+- L'API du serveur ne crée pas encore les rooms LIVE et les vues Stage / Control ne sont pas encore implémentées.
+- La clé de production TikRelay du mainteneur n'a pas été fournie ni configurée.
+- Aucun test de connexion à un vrai LIVE et aucun test iPhone réel n'ont été exécutés.
 
-Avant de sélectionner un fournisseur réel :
-1. valider la licence du dépôt Encycla ;
-2. obtenir la décision du mainteneur sur l'utilisation de la bibliothèque AGPL ou choisir un autre fournisseur ;
-3. tester une connexion en lecture seule sur un LIVE de test autorisé ;
-4. mesurer les reconnexions, événements dupliqués, latences et limites ;
-5. mettre à jour cet ADR et verrouiller la version retenue.
-
-## Sécurité et comportement
-
-- Le parseur n'accepte pas `A!`, `réponse A`, `@A`, `A 😊` ou plusieurs lettres.
-- Les événements dont l'identifiant ou l'identité est vide sont rejetés par le garde de vote.
-- L'adaptateur doit émettre des identifiants d'événements stables afin que la déduplication soit fiable.
-- Le texte brut du chat ne doit pas être logué.
-- Les identifiants TikTok persistés doivent être limités à l'identité viewer et à la finalité du jeu prévue par la politique de données du projet.
+Avant de déclarer Encycla prêt pour un LIVE :
+1. configurer `TIKRELAY_API_KEY` dans le serveur hébergé ;
+2. implémenter le runtime de room et le routage des messages acceptés vers le moteur ;
+3. valider la connexion en lecture seule sur un LIVE de test autorisé ;
+4. tester reconnexions, événements dupliqués, latence et quotas ;
+5. valider le partage d'écran et l'interface Stage sur un iPhone réel.

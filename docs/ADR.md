@@ -799,3 +799,34 @@ Le mode TikTok nécessite de recevoir les commentaires LIVE A/B/C/D. La document
 - Présenter les webhooks officiels TikTok comme une source de commentaires LIVE : les événements documentés ne couvrent pas ce besoin.
 - Ajouter automatiquement la dépendance AGPL sans licence du projet déclarée ni décision du mainteneur.
 - Demander un cookie TikTok au créateur ou le stocker dans le navigateur.
+
+
+## ADR-020 — Fournisseur de chat TikTok LIVE
+
+### Contexte
+
+Les Webhooks publics TikTok documentés ne fournissent pas un flux générique de commentaires LIVE. Le candidat communautaire `tiktok-live-connector` est non officiel, reverse-engineered et AGPL-3.0-only, alors que le dépôt Encycla n'a pas de licence déclarée. Un service indépendant, TikRelay, fournit un flux WebSocket hébergé et normalisé pour les commentaires LIVE.
+
+### Décision
+
+1. L'adaptateur initial implémente le mode hébergé TikRelay : `POST /v1/live/connect` côté serveur, puis connexion à `wss://ws.tikrelay.com/v1/rooms/{username}?token=...`.
+2. `TIKRELAY_API_KEY` est un secret côté serveur uniquement, fourni par l'environnement de déploiement. Il ne doit jamais apparaître dans le client, le navigateur, les logs ou les réponses API.
+3. Aucun cookie TikTok, `sessionid` ou mot de passe n'est demandé ou utilisé.
+4. Le service est tiers et indépendant, non affilié à TikTok. Le mainteneur doit accepter ses conditions et sa politique de confidentialité avant d'activer la connexion de production.
+5. Les événements normalisés `chat` sont convertis en `TikTokChatMessage`; l'identifiant d'événement et l'identité viewer sont obligatoires pour la déduplication.
+6. Les clés de test peuvent émettre des événements anonymisés d'exemple. Quand le flux déclare `sample: true`, l'adaptateur passe `sampleData=true` et n'émet aucun commentaire aux consommateurs.
+7. Le socket est ouvert depuis le serveur et son domaine est validé exactement (`wss://ws.tikrelay.com`). Le jeton de socket temporaire n'est jamais transmis au navigateur.
+8. En cas de fermeture du socket, l'adaptateur réessaie avec un backoff exponentiel plafonné à 30 secondes ; les commentaires ayant eu lieu pendant une coupure ne sont pas garantis rejoués.
+9. Le service peut changer ses quotas et prix ; ils doivent être présentés et vérifiés avant une mise en production.
+
+### Conséquences
+
+- L'adaptateur ne dépend d'aucune bibliothèque AGPL dans le code livré.
+- Le flux de commentaires peut être testé avec une clé d'exemple sans créer de faux votes.
+- La connexion réelle nécessite une clé TikRelay configurée sur le serveur et une recette sur un vrai LIVE.
+
+### Alternatives rejetées
+
+- Webhooks publics TikTok : aucun événement générique de commentaires LIVE n'est documenté.
+- Dépendance directe à `tiktok-live-connector` AGPL sans licence du dépôt acceptée.
+- Cookie `sessionid` dans l'iPhone ou dans le navigateur : secret inutile pour le flux hébergé retenu.

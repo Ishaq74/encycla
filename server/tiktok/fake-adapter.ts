@@ -21,6 +21,7 @@ export class FakeTikTokChatAdapter implements TikTokChatAdapter {
     roomId: null,
     errorCode: null,
     lastConnectedAt: null,
+    sampleData: false,
   };
 
   private readonly messageListeners = new Set<(message: TikTokChatMessage) => void>();

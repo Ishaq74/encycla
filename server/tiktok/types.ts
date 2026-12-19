@@ -20,6 +20,7 @@ export interface TikTokChatStatus {
   roomId: string | null;
   errorCode: string | null;
   lastConnectedAt: number | null;
+  sampleData: boolean;
 }
 
 /**
