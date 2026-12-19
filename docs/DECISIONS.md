@@ -135,6 +135,7 @@ Ce fichier répond point par point aux ambiguïtés relevées dans le README v1 
 | D-77 | Que faire si SQLite est indisponible ? | Le serveur démarre en mode dégradé : sessions et scores en mémoire, questions depuis le JSON, leaderboard `PERSISTENCE_DISABLED`. | Le jeu reste jouable ; la persistance est sacrifiée, pas la disponibilité. | ADR-013, DATA-MODEL |
 | D-78 | Quelle est la longueur maximale d'un pseudo ? | 2 à 24 graphèmes après normalisation. | Aligné sur ADR-016 et lisible dans le lobby. | ADR-016, SECURITY |
 
+| D-79 | Comment recevoir les commentaires LIVE ? | Interface fournisseur-neutre et faux adaptateur livrés ; aucun connecteur réel n'est ajouté avant décision sur la licence AGPL du candidat communautaire et test sur LIVE réel. | Les webhooks officiels documentés ne couvrent pas le chat LIVE générique ; le candidat actuel est non officiel et AGPL-3.0-only. | ADR-019, TIKTOK-INTEGRATION |
 ## Points qui ne sont plus des questions ouvertes
 
 Les sujets suivants ont été explicitement fermés et ne doivent plus être rediscutés sans ADR :
@@ -166,5 +167,3 @@ Le pool actuel ne permet pas SUBJECT à 20 questions par catégorie. La décisio
 
 Ces limites sont des décisions, pas des oublis.
 
-
-| D-79 | Comment recevoir les commentaires LIVE ? | Interface fournisseur-neutre et faux adaptateur livrés ; aucun connecteur réel n'est ajouté avant décision sur la licence AGPL du candidat communautaire et test sur LIVE réel. | Les webhooks officiels documentés ne couvrent pas le chat LIVE générique ; le candidat actuel est non officiel et AGPL-3.0-only. | ADR-019, TIKTOK-INTEGRATION |
