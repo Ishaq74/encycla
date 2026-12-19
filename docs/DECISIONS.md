@@ -224,3 +224,12 @@ La banque legacy de 244 questions (anglais, licences « See source file », 12 �
 - Pas de CDN pour les polices, le JS ou le CSS. Les images Wikimedia sont servies par notre propre serveur (proxy `/img`, D-107, qui remplace l'ancienne règle « pas de self-hosting des images en v1 ») ; leur cache disque est jetable et plafonné.
 
 Ces limites sont des décisions, pas des oublis.
+
+
+## D-127 — Fournisseur TikTok LIVE hébergé par défaut
+
+Le mode TikTok utilise par défaut le client API hébergé TikRelay (`TIKTOK_ADAPTER=tikrelay`) avec une clé `TIKRELAY_API_KEY` exclusivement côté serveur. Aucun cookie de session TikTok n'est demandé au créateur. Les réponses d'essai TikRelay marquées `sample` sont rejetées et ne créent jamais de joueurs ou de scores. Une clé de test ne valide donc pas un vrai LIVE ; une clé active et une recette réelle restent nécessaires. Le connecteur `tiktok-live-connector` demeure disponible uniquement en mode historique explicitement choisi (`TIKTOK_ADAPTER=live`) et reste optionnel sous AGPL-3.0-only.
+
+Justification : préférer une API hébergée à un cookie de compte TikTok conservé sur le serveur, réduire les secrets requis et isoler la dépendance AGPL du parcours par défaut. TikRelay est un fournisseur indépendant, non affilié à TikTok ; ses conditions, quotas, disponibilité et tarifs sont externes.
+
+Références : `server/tiktok/tikrelay-client.ts`, `server/tiktok/tikrelay-adapter.ts`, `server/config.ts`, `docs/TIKTOK.md`, `docs/LICENSES.md`.
