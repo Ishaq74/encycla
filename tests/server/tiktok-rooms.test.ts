@@ -95,7 +95,7 @@ describe('TikTok room HTTP API', () => {
     const createdResponse = await fetch(`${baseUrl}/api/tiktok/rooms`, {
       method: 'POST',
       headers: {
-        authorization: `Bearer ${ADMIN_TOKEN}`,
+        authorization: `Bearer ${CREATOR_PASSWORD}`,
         'content-type': 'application/json',
       },
       body: JSON.stringify({ mode: 'CLASSIC' }),
