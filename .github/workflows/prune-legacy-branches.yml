@@ -1,0 +1,32 @@
+name: Prune legacy branches
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Close superseded TikTok pull requests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh pr close 10 --repo "$GITHUB_REPOSITORY" --comment "Superseded by the consolidated mainline and hosted TikRelay adapter." || true
+          gh pr close 11 --repo "$GITHUB_REPOSITORY" --comment "Superseded by the consolidated mainline and hosted TikRelay adapter." || true
+      - name: Delete all non-production branches
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for branch in \
+            "feat/tiktok-chat-adapter-contract" \
+            "feat/tiktok-chat-adapter-foundation" \
+            "integration/polbotweb-consolidation" \
+            "integration/polbotweb-mainline"; do
+            encoded="${branch//\//%2F}"
+            gh api --method DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$encoded" || true
+          done
