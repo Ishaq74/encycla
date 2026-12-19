@@ -117,17 +117,17 @@ Le serveur Express sert `dist/client` en production. Les assets hashés ont un c
 ```dotenv
 NODE_ENV=production
 PORT=3000
-PUBLIC_ORIGIN=https://encycla.example.com
+PUBLIC_ORIGIN=https://encycla.example.com  # Render: RENDER_EXTERNAL_URL est détecté automatiquement
 DATABASE_PATH=/var/lib/encycla/encycla.db
 IMAGE_CACHE_DIR=/var/cache/encycla/images
 IMAGE_CACHE_MAX_MB=512
 ADMIN_TOKEN=<openssl rand -hex 32>
 TRUST_PROXY=true
 TIKTOK_ENABLED=false
-TIKTOK_ADAPTER=live
+TIKTOK_ADAPTER=tikrelay
 TIKTOK_USERNAME=
-TIKTOK_SESSION_COOKIE=
-TIKTOK_SIGN_API_KEY=
+TIKRELAY_API_KEY=  # secret serveur, si TikTok est activé
+# TIKTOK_ADAPTER=live (legacy AGPL) requiert TIKTOK_SESSION_COOKIE et WITH_TIKTOK=true
 LOG_LEVEL=info
 DOMAIN=encycla.example.com
 ```
@@ -139,20 +139,21 @@ Validation **fail-fast** au démarrage (`server/config.ts`, avant d'ouvrir la ba
 | `ADMIN_TOKEN` absent | refus | admin désactivé |
 | `ADMIN_TOKEN` = valeur d'exemple (`change-me`, `admin`, `password`…) | refus | `change-me` toléré (admin désactivé), autres refusées |
 | `ADMIN_TOKEN` < 32 caractères (prod) / < 16 (dev), espaces, < 8 caractères distincts | refus | refus |
-| `PUBLIC_ORIGIN` absent ou pas `https://hôte[:port]` | refus | libre |
+| `PUBLIC_ORIGIN` / `RENDER_EXTERNAL_URL` absents ou pas `https://hôte[:port]` | refus | libre |
 | `RATE_LIMIT=off` | refus | autorisé (tests de charge) |
-| `TIKTOK_ENABLED=true` (adaptateur `live`) sans `TIKTOK_SESSION_COOKIE` | refus | refus |
+| `TIKTOK_ENABLED=true` (adaptateur `tikrelay`) sans `TIKRELAY_API_KEY` | refus | refus |
+| `TIKTOK_ENABLED=true` (adaptateur historique `live`) sans `TIKTOK_SESSION_COOKIE` | refus | refus |
 | `TIKTOK_USERNAME` qui n'est pas un pseudo TikTok | refus | refus |
-| `TIKTOK_ADAPTER` autre que `live` / `fake` | refus | refus |
+| `TIKTOK_ADAPTER` autre que `tikrelay`, `live` ou `fake` | refus | refus |
 | `TIKTOK_ADAPTER=fake` (chat simulé, démo) | avertissement au démarrage | avertissement au démarrage |
-| `TIKTOK_ENABLED=true` (adaptateur `live`) sans le paquet optionnel `tiktok-live-connector` | refus | avertissement, mode manuel |
+| Adaptateur historique `live` sans paquet optionnel `tiktok-live-connector` | refus | avertissement, mode manuel |
 | `TRUST_PROXY` autre que `false`, `true` ou 1-10 | refus | refus |
 | `IMAGE_CACHE_MAX_MB` autre qu'un entier 1-100000 | refus | refus |
 
-- `PUBLIC_ORIGIN` doit correspondre exactement au domaine public, sans slash final.
+- `PUBLIC_ORIGIN` doit correspondre exactement au domaine public, sans slash final ; Render fournit `RENDER_EXTERNAL_URL`, utilisé comme repli.
 - `ADMIN_TOKEN` : `openssl rand -hex 32` (64 caractères).
 - Les IP ne sont jamais persistées ; seul le rate limiting en mémoire les utilise.
-- `TIKTOK_SESSION_COOKIE` est obligatoire si `TIKTOK_ENABLED=true` avec l'adaptateur réel ; `TIKTOK_USERNAME` est facultatif (live par défaut, chaque room peut nommer le sien).
+- `TIKRELAY_API_KEY` est obligatoire si `TIKTOK_ENABLED=true` avec l'adaptateur recommandé `tikrelay` ; aucun cookie TikTok n'est requis. Le cookie n'est nécessaire qu'avec le connecteur historique `live`. `TIKTOK_USERNAME` est facultatif.
 
 ### 6.2 Démarrage
 
@@ -605,3 +606,16 @@ Réponse :
 - [ ] Logs sans token.
 - [ ] Plan de rollback connu.
 - [ ] Monitoring et alertes actifs.
+
+
+## 16. Render (Blueprint)
+
+Le dépôt inclut `render.yaml`. Dans Render, créer un **Blueprint** à partir du dépôt canonique `Ishaq74/encycla` et sélectionner la branche `main`. Le service utilise Docker, la région Frankfurt, une seule instance et un disque persistant de 1 Go monté sur `/app/data` (SQLite, sauvegardes et cache d'images). Le healthcheck est `/readyz`.
+
+- Le Blueprint laisse `TIKTOK_ENABLED=false` : le site peut être déployé avant toute configuration d'un fournisseur de chat.
+- Render génère `ADMIN_TOKEN` et fournit `RENDER_EXTERNAL_URL`, utilisé automatiquement pour l'origine publique si `PUBLIC_ORIGIN` n'est pas défini.
+- Pour activer le LIVE plus tard, ajouter `TIKRELAY_API_KEY` dans les secrets du service, puis passer `TIKTOK_ENABLED=true`. Ne jamais mettre cette clé dans le navigateur ou dans le dépôt.
+- Une seule instance est requise : les salons et limites sont en mémoire et le disque persistant ne doit pas être partagé par plusieurs instances.
+- Le serveur écoute sur `0.0.0.0` et le healthcheck Docker suit la variable de plateforme `PORT`.
+
+Le déploiement n'est considéré comme validé qu'après vérification de `/api/health`, du jeu, de la persistance SQLite et d'un vrai chat TikTok sur un appareil réel.
