@@ -31,10 +31,10 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git remote add upstream "$UPSTREAM_URL"
           git fetch --no-tags upstream main
-          git merge --no-commit --no-ff upstream/main
-          # GITHUB_TOKEN cannot push updates to workflow files without the separate workflows scope.
-          # Preserve the canonical CI file before the merge commit is created, so the resulting tree does not change it.
-          git restore --source=ORIG_HEAD -- .github/workflows/ci.yml
+          # Squash upstream into a single content commit so its CI workflow change is not in push history.
+          git merge --squash upstream/main
+          # Keep the canonical CI workflow unchanged; GITHUB_TOKEN lacks the workflows scope.
+          git restore --source=ORIG_HEAD --staged --worktree -- .github/workflows/ci.yml
           git add -A
           git commit -m "Integrate mature Encycla mainline from polbotweb"
           git log -1 --oneline
