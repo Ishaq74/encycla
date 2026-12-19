@@ -62,7 +62,7 @@ describe('loadConfig', () => {
     );
   });
 
-  it('uses Render's generated public URL when PUBLIC_ORIGIN is not explicitly set', () => {
+  it("uses Render's generated public URL when PUBLIC_ORIGIN is not explicitly set", () => {
     expect(loadConfig({ RENDER_EXTERNAL_URL: 'https://encycla.onrender.com' }).publicOrigin).toBe(
       'https://encycla.onrender.com',
     );
