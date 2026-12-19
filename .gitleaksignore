@@ -1,2 +1,4 @@
 # False positive: a localStorage item name (encycla.voice.suggestion.v1), not a secret.
 6edff9e0e44451a4603be4e5a8ef5d16d6feceed:client/components/game/Voice.tsx:generic-api-key:301
+# False positive: a localStorage slot name (encycla.pseudo.v1), not a credential.
+e3c4c3fcab3d8ed00974aa800fd431cea75836ed:client/store/sessionStore.ts:generic-api-key:5
