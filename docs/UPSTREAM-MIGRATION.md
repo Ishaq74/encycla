@@ -2,7 +2,7 @@
 
 The canonical Encycla repository is **Ishaq74/encycla**. The production branch is **main**.
 
-The codebase imported for this migration was the public `polbotweb/encycla` mainline at the reviewed commit `02dfb36e0b9937eb86c2cdcb3fc3b23fb45f923d`. Its Git history contains the current canonical `Ishaq74/main` base commit `14d23b42552d368ac66b9ade3f03b03437aee87b` as an ancestor, followed by 81 additional commits. The import preserves the common history.
+The source tree reviewed for this migration was the public `polbotweb/encycla` mainline at commit `02dfb36e0b9937eb86c2cdcb3fc3b23fb45f923d`. Its history contains the current canonical `Ishaq74/main` base commit `14d23b42552d368ac66b9ade3f03b03437aee87b` as an ancestor, followed by 81 additional commits. For this integration, the complete reviewed source tree was imported as one content snapshot on a temporary branch and will be promoted to `main` as one squash commit. The shared base commit remains an ancestor, but the 81 source commits are not copied individually; this keeps the canonical CI/workflow history and branch policy owned by `Ishaq74/encycla`.
 
 ## Scope of the imported mainline
 
