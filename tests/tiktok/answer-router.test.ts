@@ -34,7 +34,7 @@ describe('TikTokAnswerRouter', () => {
       questionId: 'question-1',
       choiceIndex: 0,
       receivedAt: 1_500,
-      shouldCreatePlayer: true,
+      shouldJoinRoom: true,
       viewer: {
         externalId: 'viewer-1',
         pseudo: 'Viewer One',
@@ -43,13 +43,13 @@ describe('TikTokAnswerRouter', () => {
     });
   });
 
-  it('does not ask to create a player again for a known viewer', () => {
+  it('does not ask to join a known room member again', () => {
     const router = new TikTokAnswerRouter();
     const result = router.route(comment(), { ...baseContext, knownViewer: true });
 
     expect(result.accepted).toBe(true);
     if (!result.accepted) return;
-    expect(result.answer.shouldCreatePlayer).toBe(false);
+    expect(result.answer.shouldJoinRoom).toBe(false);
   });
 
   it('ignores comments outside the question phase', () => {
