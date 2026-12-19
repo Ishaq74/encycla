@@ -39,7 +39,6 @@ describe('TikTokAnswerRouter', () => {
         externalId: 'viewer-1',
         pseudo: 'Viewer One',
         displayName: 'Viewer One',
-        avatar: '?',
       },
     });
   });
