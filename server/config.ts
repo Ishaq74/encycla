@@ -7,6 +7,7 @@ export interface ServerConfig {
   logLevel: string;
   adminToken: string | null;
   tiktokControlPassword: string | null;
+  eulerStreamApiKey: string | null;
 }
 
 function parsePort(value: string | undefined): number {
@@ -25,5 +26,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     logLevel: env.LOG_LEVEL ?? 'info',
     adminToken: env.ADMIN_TOKEN ?? null,
     tiktokControlPassword: env.TIKTOK_CONTROL_PASSWORD ?? null,
+    eulerStreamApiKey: env.EULERSTREAM_API_KEY ?? null,
   };
 }
