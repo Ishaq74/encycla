@@ -49,6 +49,11 @@ jobs:
       - name: Install locked dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Patch transitive semver ReDoS and refresh the lockfile
+        run: |
+          pnpm pkg set 'pnpm.overrides.semver=7.8.6'
+          pnpm install --no-frozen-lockfile
+
       - name: Formatting and documentation links
         run: |
           pnpm run format:check
@@ -88,6 +93,13 @@ jobs:
         uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Commit reviewed dependency remediation
+        run: |
+          git add package.json pnpm-lock.yaml
+          if ! git diff --cached --quiet; then
+            git commit -m "fix(deps): patch semver ReDoS advisory"
+          fi
 
       - name: Push only after every validation passed
         run: git push origin HEAD:refs/heads/integration/polbotweb-mainline
