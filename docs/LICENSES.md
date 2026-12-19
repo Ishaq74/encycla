@@ -11,7 +11,8 @@ Encycla mélange du **code** (le nôtre), du **contenu** (Wikipédia, Wikidata, 
 | Polices Inter, Merriweather, Noto Sans Arabic, Noto Naskh Arabic | `@fontsource/*` (bundle client) | **SIL Open Font License 1.1** | Ne pas vendre les polices seules ; conserver la licence. |
 | Dépendances npm du runtime (Express, Socket.io, React, better-sqlite3, Zod…) | `node_modules` | MIT, ISC, Apache-2.0, BSD | Conserver leurs notices (présentes dans `node_modules`). |
 | Outils de génération de la banque (`jpeg-js` BSD-3-Clause, `pngjs` MIT : décodage des vignettes pour l'empreinte perceptuelle, D-120) | `devDependencies` | BSD-3-Clause, MIT | Non embarqués dans l'image ni dans le client. |
-| **`tiktok-live-connector`** (optionnel) | `optionalDependencies` | **AGPL-3.0-only** | Voir ci-dessous. |
+| Client API TikRelay (`server/tiktok/tikrelay-*`) | Code du dépôt | **MIT** (code Encycla) | Le service hébergé TikRelay reste soumis à ses propres conditions et quotas ; aucune bibliothèque AGPL n'est embarquée par cet adaptateur. |
+| **`tiktok-live-connector`** (legacy, optionnel) | `optionalDependencies` | **AGPL-3.0-only** | Opt-in uniquement ; voir ci-dessous. |
 
 ## 1. Le code : MIT
 
@@ -26,7 +27,7 @@ Le dépôt est publié sous licence MIT. Elle s'applique au code écrit pour Enc
 - Les images ne sont **pas copiées** dans le dépôt : le jeu affiche les vignettes servies par Wikimedia. Le crédit (auteur, licence, lien vers la page Commons) est affiché sous chaque image et listé dans `CREDITS.md`. Les licences non libres (NC, ND, usage loyal) sont rejetées par le générateur.
 - L'image Docker embarque `LICENSE` et `CREDITS.md` à côté de `data/questions.json`.
 
-## 3. Le connecteur TikTok : AGPL-3.0, isolé et optionnel
+## 3. Le connecteur TikTok historique : AGPL-3.0, isolé et optionnel
 
 `tiktok-live-connector` est déclaré en **`optionalDependencies`** et n'est chargé que par `server/tiktok/liveAdapter.ts`, par un `import()` dynamique, lorsque `TIKTOK_ENABLED=true`. Aucun autre fichier ne l'importe ni n'en dépend (le reste du serveur ne connaît que l'interface `TikTokAdapter`), et le bundle serveur le laisse externe.
 
@@ -35,6 +36,8 @@ Conséquences :
 - **Sans TikTok** (défaut) : l'image Docker est construite avec `pnpm prune --prod --no-optional` ; le paquet AGPL n'est **pas distribué** et rien ne change pour la licence MIT. La CI vérifie que l'image par défaut ne le contient pas.
 - **Avec TikTok** (`docker build --build-arg WITH_TIKTOK=true`, ou `pnpm install` avec les dépendances optionnelles) : l'instance exécute et met à disposition en réseau un programme AGPL. L'opérateur doit alors respecter l'AGPL-3.0 pour ce paquet : proposer aux utilisateurs l'accès au **code source correspondant** du connecteur et de toute modification qu'il y apporterait (article 13), et conserver sa licence. Le code d'Encycla étant public sous MIT (licence compatible avec l'AGPL), la solution simple est de publier, sur l'instance, un lien vers ce dépôt et vers le dépôt du connecteur, et de ne pas modifier le paquet.
 - Le connecteur est **non officiel** : son usage peut contrevenir aux conditions d'utilisation de TikTok, et il dépend du service de signature Euler Stream (clé optionnelle `TIKTOK_SIGN_API_KEY`). C'est une décision d'exploitation, pas une question de licence (voir [TIKTOK.md](TIKTOK.md)).
+
+L'adaptateur hébergé TikRelay est un client API écrit dans ce dépôt : il reste couvert par la licence MIT du code Encycla. Il échange avec un service tiers via HTTPS/WSS et n'importe ni ne distribue de SDK AGPL. L'utilisation du service demeure soumise aux conditions, quotas et tarifs du fournisseur.
 
 ## 4. Ce document n'est pas un avis juridique
 
