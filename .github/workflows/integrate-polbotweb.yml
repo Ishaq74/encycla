@@ -23,20 +23,24 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Merge the public mature mainline
+      - name: Import the public mature mainline once
         env:
           UPSTREAM_URL: https://github.com/polbotweb/encycla.git
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git remote add upstream "$UPSTREAM_URL"
-          git fetch --no-tags upstream main
-          # Squash upstream into a single content commit so its CI workflow change is not in push history.
-          git merge --squash upstream/main
-          # Keep the canonical CI workflow unchanged; GITHUB_TOKEN lacks the workflows scope.
-          git restore --source=ORIG_HEAD --staged --worktree -- .github/workflows/ci.yml
-          git add -A
-          git commit -m "Integrate mature Encycla mainline from polbotweb"
+          if [ -f client/App.tsx ]; then
+            echo "Mature client/server architecture already imported; skipping upstream sync."
+          else
+            git remote add upstream "$UPSTREAM_URL"
+            git fetch --no-tags upstream main
+            # Squash upstream into a single content commit so its workflow change is not in push history.
+            git merge --squash upstream/main
+            # Keep canonical CI unchanged; GITHUB_TOKEN does not have the workflows scope.
+            git restore --source=ORIG_HEAD --staged --worktree -- .github/workflows/ci.yml
+            git add -A
+            git commit -m "Integrate mature Encycla mainline from polbotweb"
+          fi
           git log -1 --oneline
 
       - name: Simulate an active foreground phone tab in jsdom tests
