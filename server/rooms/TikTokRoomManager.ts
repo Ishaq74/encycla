@@ -65,7 +65,9 @@ interface ManagedRoom {
   closedAt: number | null;
 }
 
-function isDifficulty(value: unknown): value is CreateTikTokRoomInput['difficulty'] {
+type TikTokDifficulty = 'Novice' | 'Adventurer' | 'Wizard';
+
+function isDifficulty(value: unknown): value is TikTokDifficulty {
   return value === 'Novice' || value === 'Adventurer' || value === 'Wizard';
 }
 
@@ -120,7 +122,7 @@ export class TikTokRoomManager {
     }
 
     let category: string | null = null;
-    let difficulty: CreateTikTokRoomInput['difficulty'] = null;
+    let difficulty: TikTokDifficulty | null = null;
 
     if (input.mode === 'SUBJECT') {
       if (
