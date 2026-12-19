@@ -15,6 +15,7 @@ import type {
 } from '../game/types';
 import { TikTokAnswerRouter, type TikTokAnswerDecision } from '../tiktok/answer-router';
 import type { TikTokChatComment } from '../tiktok/types';
+import type { TikTokChatAdapter, TikTokChatConnection } from '../tiktok/adapter';
 
 const ROOM_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const ROOM_CODE_LENGTH = 6;
@@ -26,6 +27,7 @@ export interface CreateTikTokRoomInput {
   category?: string | null;
   difficulty?: 'Novice' | 'Adventurer' | 'Wizard' | null;
   timerMs?: number;
+  tiktokUsername?: string;
 }
 
 export interface CreatedTikTokRoom {
@@ -63,12 +65,24 @@ interface ManagedRoom {
   timer: NodeJS.Timeout | null;
   createdAt: number;
   closedAt: number | null;
+  chatConnection: TikTokChatConnection | null;
 }
 
 type TikTokDifficulty = 'Novice' | 'Adventurer' | 'Wizard';
 
 function isDifficulty(value: unknown): value is TikTokDifficulty {
   return value === 'Novice' || value === 'Adventurer' || value === 'Wizard';
+}
+
+function normalizeTikTokUsername(value: string): string {
+  const cleaned = value.trim().replace(/^@/, '');
+  if (!/^[a-zA-Z0-9._]{2,24}$/.test(cleaned)) {
+    throw new TikTokRoomError(
+      'VALIDATION_ERROR',
+      'tiktokUsername must be a TikTok @username (2–24 letters, numbers, dots or underscores).',
+    );
+  }
+  return cleaned;
 }
 
 function generateRoomCode(): string {
@@ -97,7 +111,10 @@ export class TikTokRoomManager {
   private readonly rooms = new Map<string, ManagedRoom>();
   private readonly deps: EngineDeps;
 
-  constructor(private readonly persistence: Persistence) {
+  constructor(
+    private readonly persistence: Persistence,
+    private readonly chatAdapter: TikTokChatAdapter | null = null,
+  ) {
     this.deps = {
       now: Date.now,
       random: Math.random,
@@ -175,9 +192,27 @@ export class TikTokRoomManager {
       timer: null,
       createdAt: now,
       closedAt: null,
+      chatConnection: null,
     });
 
+    if (this.chatAdapter) {
+      if (!input.tiktokUsername) {
+        this.rooms.delete(roomCode);
+        throw new TikTokRoomError(
+          'VALIDATION_ERROR',
+          'tiktokUsername is required when the TikTok chat provider is configured.',
+        );
+      }
+      const username = normalizeTikTokUsername(input.tiktokUsername);
+      void this.connectChat(roomCode, username);
+    }
+
     return { roomCode, controlToken };
+  }
+
+  /** Whether a server-side provider has been configured. */
+  hasChatProvider(): boolean {
+    return this.chatAdapter !== null;
   }
 
   /** Mark the provider connection status; a TikTok room cannot start while offline. */
@@ -292,8 +327,46 @@ export class TikTokRoomManager {
         room.timer = null;
       }
       room.answerRouter.clear();
+      if (room.chatConnection) {
+        void room.chatConnection.disconnect().catch(() => undefined);
+        room.chatConnection = null;
+      }
     }
     this.rooms.clear();
+  }
+
+  private async connectChat(roomCode: string, username: string): Promise<void> {
+    if (!this.chatAdapter) return;
+    try {
+      const connection = await this.chatAdapter.connect(username, {
+        onStatus: (status) => {
+          const room = this.rooms.get(roomCode);
+          if (!room || room.state.phase === 'CLOSED') return;
+          this.setConnectionState(roomCode, status === 'connected');
+        },
+        onComment: (comment) => {
+          const room = this.rooms.get(roomCode);
+          if (!room || room.state.phase === 'CLOSED') return;
+          try {
+            this.ingestComment(roomCode, comment);
+          } catch {
+            // Invalid or out-of-phase comments must never crash the room runtime.
+          }
+        },
+      });
+
+      const room = this.rooms.get(roomCode);
+      if (!room || room.state.phase === 'CLOSED') {
+        await connection.disconnect();
+        return;
+      }
+      room.chatConnection = connection;
+    } catch {
+      const room = this.rooms.get(roomCode);
+      if (room && room.state.phase !== 'CLOSED') {
+        this.setConnectionState(roomCode, false);
+      }
+    }
   }
 
   private createTikTokPlayer(externalId: string, pseudo: string) {
@@ -405,6 +478,10 @@ export class TikTokRoomManager {
         case 'EMIT_ROOM_CLOSED':
           room.closedAt = Date.now();
           room.answerRouter.clear();
+          if (room.chatConnection) {
+            void room.chatConnection.disconnect().catch(() => undefined);
+            room.chatConnection = null;
+          }
           break;
         case 'BROADCAST_STATE':
         case 'EMIT_PLAYER_LOCKED':
