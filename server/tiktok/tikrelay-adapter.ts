@@ -1,6 +1,9 @@
-import type { TikTokAdapter, TikTokChatMessage } from './adapter';
+import type { TikTokAdapter, TikTokChatMessage as ProviderChatMessage } from './adapter';
 import { TikRelayChatAdapter as TikRelayHostedClient } from './tikrelay-client';
-import type { TikTokChatMessage, TikTokChatStatus } from './tikrelay-types';
+import type {
+  TikTokChatMessage as HostedChatMessage,
+  TikTokChatStatus,
+} from './tikrelay-types';
 
 export interface TikRelayAdapterOptions {
   apiKey: string;
@@ -11,7 +14,7 @@ export interface TikRelayClientPort {
   connect(username: string): Promise<void>;
   disconnect(): Promise<void>;
   getStatus(): TikTokChatStatus;
-  onMessage(listener: (message: TikTokChatMessage) => void): () => void;
+  onMessage(listener: (message: HostedChatMessage) => void): () => void;
   onStatus(listener: (status: TikTokChatStatus) => void): () => void;
 }
 
@@ -23,7 +26,7 @@ export class TikRelayAdapter implements TikTokAdapter {
   private client: TikRelayClientPort | null = null;
   private removeMessageListener: (() => void) | null = null;
   private removeStatusListener: (() => void) | null = null;
-  private chatHandler: (message: TikTokChatMessage) => void = () => {};
+  private chatHandler: (message: HostedChatMessage) => void = () => {};
   private disconnectHandler: (reason: string) => void = () => {};
   private errorHandler: (kind: string) => void = () => {};
   private connected = false;
@@ -38,7 +41,7 @@ export class TikRelayAdapter implements TikTokAdapter {
     this.clientFactory = clientFactory;
   }
 
-  onChat(handler: (message: TikTokChatMessage) => void): void {
+  onChat(handler: (message: HostedChatMessage) => void): void {
     this.chatHandler = handler;
   }
 
