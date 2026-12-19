@@ -8,7 +8,7 @@ Copy [`.env.example`](../../.env.example) to `.env` (never committed). The serve
 | --- | --- | --- |
 | `NODE_ENV` | `development` | `production` turns on every validation. |
 | `PORT` | `3000` | HTTP and Socket.io port. |
-| `PUBLIC_ORIGIN` | — | Exact public origin (`https://host`, no trailing slash or path); required in production; also used for `og:image`. |
+| `PUBLIC_ORIGIN` | — | Exact public origin; on Render, `RENDER_EXTERNAL_URL` is used automatically when this is unset; also used for `og:image`. |
 | `DATABASE_PATH` | `data/encycla.db` | SQLite database (in-memory fallback if unavailable). |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn`, `error`. |
 | `IMAGE_CACHE_DIR` | `data/image-cache` | Disk cache for Commons images of the `/img` proxy; empty string = memory only. |
@@ -21,9 +21,10 @@ Copy [`.env.example`](../../.env.example) to `.env` (never committed). The serve
 | `TRUST_PROXY` | `false` | `false`: no trusted proxy; `true`: exactly one proxy; or a hop count (1–10). |
 | `RATE_LIMIT` | enabled (any value other than `off`) | `off` for load tests and e2e only; **refused in production**. Not listed in `.env.example`. |
 | `TIKTOK_ENABLED` | `false` | `true` to enable TikTok mode. |
-| `TIKTOK_ADAPTER` | `live` | `live` (real connector) or `fake` (simulated chat, demos and tests). |
+| `TIKTOK_ADAPTER` | `tikrelay` | `tikrelay` (hosted, recommended), `fake` (tests), or `live` (legacy AGPL adapter). |
 | `TIKTOK_USERNAME` | — | Default live to follow (optional: each room can name its live). TikTok handle: letters, digits, `.` or `_`. |
-| `TIKTOK_SESSION_COOKIE` | — | Cookie of the dedicated account (`sessionid=…; tt-target-idc=…`); required when `TIKTOK_ENABLED=true` and `TIKTOK_ADAPTER=live`. **Secret.** |
+| `TIKRELAY_API_KEY` | — | Server-side TikRelay key; required if TikTok is enabled with the `tikrelay` adapter. **Server secret.** |
+| `TIKTOK_SESSION_COOKIE` | — | Cookie required only by the legacy `live` adapter. **Secret.** |
 | `TIKTOK_SIGN_API_KEY` | — | Optional Euler Stream key (signature-service quotas). **Secret.** |
 | `DOMAIN` | — | Domain served by Caddy (`docker compose --profile proxy`). |
 | `STATIC_DIR` | `dist/client` | Directory of the already-built client files. Rarely needed. Not listed in `.env.example`. |
