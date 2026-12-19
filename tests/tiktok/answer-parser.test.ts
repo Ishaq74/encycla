@@ -11,18 +11,10 @@ describe('parseTikTokAnswer', () => {
     expect(parseTikTokAnswer(text)).toBe(expected);
   });
 
-  it.each([
-    '',
-    ' ',
-    'A!',
-    'answer A',
-    'AB',
-    'E',
-    '1',
-    null,
-    undefined,
-    2,
-  ])('rejects non-answer input %s', (text) => {
-    expect(parseTikTokAnswer(text)).toBeNull();
-  });
+  it.each(['', ' ', 'A!', 'answer A', 'AB', 'E', '1', null, undefined, 2])(
+    'rejects non-answer input %s',
+    (text) => {
+      expect(parseTikTokAnswer(text)).toBeNull();
+    },
+  );
 });
