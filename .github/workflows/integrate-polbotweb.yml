@@ -116,8 +116,10 @@ jobs:
 
       - name: Reconcile any commit added while validation was running
         run: |
+          rm -f results.sarif
           git fetch origin refs/heads/integration/polbotweb-mainline
           git merge --no-edit FETCH_HEAD
+          rm -f results.sarif
           pnpm run format:check
           pnpm run docs:links
           pnpm run typecheck
