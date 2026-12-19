@@ -27,7 +27,7 @@ export interface RoutedTikTokAnswer {
   viewer: { externalId: string; pseudo: string; displayName: string };
   choiceIndex: TikTokAnswerChoice;
   receivedAt: number;
-  shouldCreatePlayer: boolean;
+  shouldJoinRoom: boolean;
 }
 
 export type TikTokAnswerDecision =
