@@ -7,6 +7,8 @@ import { createSessionsRouter } from './http/sessions';
 import { createMemoryPersistence } from './persistence/db';
 import type { Persistence } from './persistence/repositories';
 import { SessionService } from './services/session-service';
+import { createTikTokRoomsRouter } from './http/tiktok-rooms';
+import type { TikTokRoomManager } from './rooms/TikTokRoomManager';
 
 export interface AppOptions {
   persistence?: Persistence;
@@ -14,6 +16,9 @@ export interface AppOptions {
   questionsUsable?: boolean;
   now?: () => number;
   startedAt?: number;
+  tiktokRooms?: TikTokRoomManager;
+  adminToken?: string | null;
+  publicOrigin?: string | null;
 }
 
 export function createApp(options: AppOptions = {}): Express {
@@ -33,6 +38,16 @@ export function createApp(options: AppOptions = {}): Express {
   app.use(express.json({ limit: '16kb' }));
 
   app.use('/api', createSessionsRouter(sessions));
+  if (options.tiktokRooms) {
+    app.use(
+      '/api/tiktok',
+      createTikTokRoomsRouter(
+        options.tiktokRooms,
+        options.adminToken ?? null,
+        options.publicOrigin ?? null,
+      ),
+    );
+  }
 
   app.get('/api/health', (_request, response) => {
     const health = buildHealth({
