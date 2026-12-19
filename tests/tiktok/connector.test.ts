@@ -12,6 +12,7 @@ import {
 } from '../../server/tiktok/connector';
 import { LiveTikTokAdapter, parseSessionCookie } from '../../server/tiktok/liveAdapter';
 import { tiktokOptions, tiktokSetup } from '../../server/tiktok/setup';
+import { TikRelayAdapter } from '../../server/tiktok/tikrelay-adapter';
 import { normalizeHandle } from '../../server/tiktok/adapter';
 import { type LogLevel } from '../../server/util/logger';
 
@@ -424,6 +425,21 @@ describe('isConnectorInstalled', () => {
         throw new Error('missing');
       }),
     ).toBe(false);
+  });
+
+  it('selects hosted TikRelay with a server-side key by default', () => {
+    const config = {
+      tiktokEnabled: true,
+      tiktokAdapter: 'tikrelay' as const,
+      tikrelayApiKey: 'server-only-key',
+      tiktokUsername: '@Host.Live',
+      tiktokSessionCookie: null,
+      tiktokSignApiKey: null,
+    };
+    const setup = tiktokSetup(config)!;
+    expect(setup.defaultTarget).toBe('host.live');
+    expect(setup.simulated).toBe(false);
+    expect(setup.factory('another_live')).toBeInstanceOf(TikRelayAdapter);
   });
 
   it('is wired by tiktokSetup from the configuration, following the live a room names', async () => {
