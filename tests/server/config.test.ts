@@ -106,6 +106,13 @@ describe('validateConfig', () => {
       PUBLIC_ORIGIN: 'https://encycla.example.com',
     };
     expect(validateConfig(loadConfig(env), env)).toEqual([]);
+
+    const renderEnv = {
+      NODE_ENV: 'production',
+      ADMIN_TOKEN: STRONG,
+      RENDER_EXTERNAL_URL: 'https://encycla.onrender.com',
+    };
+    expect(validateConfig(loadConfig(renderEnv), renderEnv)).toEqual([]);
   });
 
   it('requires a long IMAGE_TOKEN_SECRET when one is set', () => {
