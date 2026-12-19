@@ -1,4 +1,4 @@
-import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Server } from 'node:http';
@@ -53,6 +53,6 @@ describe('production client hosting', () => {
   it('does not turn unknown API routes into the SPA entry point', async () => {
     const response = await fetch(`${baseUrl}/api/does-not-exist`);
     expect(response.status).toBe(404);
-    expect(response.headers.get('content-type')).not.toContain('text/html');
+    expect(await response.text()).not.toContain('Encycla SPA');
   });
 });
