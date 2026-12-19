@@ -29,7 +29,7 @@ Le produit doit être :
 | Viewer | Utilisateur TikTok identifié par son `uniqueId`, devenant player au premier vote valide. |
 | Overlay | Vue lecture seule destinée à OBS. |
 | Control | Console host TikTok permettant pause/skip/réponse manuelle. |
-| Question résolue | Question dont tous les joueurs actifs connectés ont répondu (s'il y en a), ou dont le timer a expiré. |
+| Question résolue | Web/solo : tous les joueurs actifs connectés ont répondu (s'il y en a), ou le timer a expiré. TikTok : toujours à l'expiration du timer, afin de laisser les viewers rejoindre pendant toute la question. |
 | Level | Bloc de 20 questions (CLASSIC/SUBJECT) ou de 10 questions (CONTEST, traité comme un unique level). |
 | Round | Synonyme de question en CONTEST dans l'UI ; le moteur utilise le même compteur. |
 | Reveal | Phase où la bonne réponse, l'explication et l'article sont envoyés. |
@@ -154,7 +154,7 @@ Le produit doit être :
 | --- | --- | --- | --- |
 | `LOBBY` | Attente, prêts, code | Non | Start valide |
 | `COUNTDOWN` | Décompte 3 s | Non | Fin du décompte |
-| `QUESTION` | Question active | Oui | Tous les actifs connectés ont répondu (s'il y en a) ou timer |
+| `QUESTION` | Question active | Oui | Web/solo : tous les actifs connectés ont répondu (s'il y en a) ou timer ; TikTok : timer uniquement |
 | `REVEAL` | Bonne réponse, résultats | Non | 2,5 s |
 | `ARTICLE` | Fiche encyclopédique | Non | Tous les actifs connectés `CONTINUE` (s'il y en a) ou 30 s en web, 8 s en TikTok |
 | `LEVEL_COMPLETE` | Bilan de niveau | Non | Tous les actifs connectés `CONTINUE` (s'il y en a) ou 15 s |
@@ -186,7 +186,7 @@ Un joueur **actif** est `CONNECTED` ou `DISCONNECTED` (dans sa fenêtre de 30 s)
 | LOBBY | `HOST_CLOSE` | host privé/control | CLOSED | Fermer sans match |
 | COUNTDOWN | fin 3 s | question préchargée | QUESTION | Armer le timer, incrémenter la séquence |
 | COUNTDOWN | joueur requis quitte ou n'est pas connecté | web/solo : actifs < 2 ; public : tout joueur requis non connecté ou parti | CLOSED | Annuler le match ; si la ligne `matches` existe déjà, la passer `abandoned` avec ses scores non finalisés ; remettre les autres joueurs publics en file |
-| QUESTION | tous les actifs connectés ont répondu | ≥ 1 actif connecté | REVEAL | Calculer scores/vies, persister, émettre le snapshot |
+| QUESTION | tous les actifs connectés ont répondu | ≥ 1 actif connecté, web/solo uniquement | REVEAL | Calculer scores/vies, persister, émettre le snapshot |
 | QUESTION | timer expiré | — | REVEAL | Timeouts, calculs, persister |
 | QUESTION | `HOST_SKIP` | control TikTok uniquement | REVEAL | Traiter les non-réponses comme timeouts |
 | QUESTION | plus aucun actif | web/solo uniquement | REVEAL puis MATCH_OVER | Résoudre puis classer |
@@ -239,7 +239,7 @@ Le classement final applique l'ordre de l'ADR-005. Le serveur l'expose à `MATCH
    - le snapshot est diffusé avec `QuestionView` (sans réponse).
 3. Les joueurs envoient `ANSWER { questionId, choiceIndex }`.
 4. Le serveur accepte la première réponse valide par joueur et par question.
-5. S'il y a au moins un actif connecté et que tous les actifs connectés ont répondu, ou à `phaseEndsAt`, la question est résolue. Une room TikTok avec 0 viewer attend donc le timer ; les déconnectés ne bloquent pas et sont résolus en timeout.
+5. En web/solo, la question est résolue dès que tous les actifs connectés ont répondu (s'il y en a), ou à `phaseEndsAt`. En TikTok, elle est toujours résolue uniquement à `phaseEndsAt` : de nouveaux viewers peuvent rejoindre et répondre jusqu'à la fin du timer. Les viewers sans réponse sont résolus en timeout.
 6. À `REVEAL`, le serveur diffuse le snapshot avec :
    - `subject`, `questionText`, `options` et l'image (le snapshot `reveal` est autoportant) ;
    - `correctIndex` (index mélangé) ;
