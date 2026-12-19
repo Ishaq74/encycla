@@ -34,6 +34,10 @@ describe('MobileLiveView (phone-first TikTok live)', () => {
   const replaceState = vi.fn();
 
   beforeEach(() => {
+    Object.defineProperty(document, 'visibilityState', {
+      configurable: true,
+      get: () => 'visible',
+    });
     calls = [];
     wakeRequests = 0;
     replaceState.mockReset();
