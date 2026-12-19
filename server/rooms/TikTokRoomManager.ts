@@ -168,6 +168,18 @@ export class TikTokRoomManager {
       );
     }
 
+    const tiktokUsername =
+      this.chatAdapter === null
+        ? null
+        : typeof input.tiktokUsername === 'string'
+          ? normalizeTikTokUsername(input.tiktokUsername)
+          : (() => {
+              throw new TikTokRoomError(
+                'VALIDATION_ERROR',
+                'tiktokUsername is required when the TikTok chat provider is configured.',
+              );
+            })();
+
     const roomCode = this.createUniqueRoomCode();
     const controlToken = generateOpaqueToken('ctl_');
     const now = Date.now();
@@ -195,16 +207,8 @@ export class TikTokRoomManager {
       chatConnection: null,
     });
 
-    if (this.chatAdapter) {
-      if (!input.tiktokUsername) {
-        this.rooms.delete(roomCode);
-        throw new TikTokRoomError(
-          'VALIDATION_ERROR',
-          'tiktokUsername is required when the TikTok chat provider is configured.',
-        );
-      }
-      const username = normalizeTikTokUsername(input.tiktokUsername);
-      void this.connectChat(roomCode, username);
+    if (tiktokUsername) {
+      void this.connectChat(roomCode, tiktokUsername);
     }
 
     return { roomCode, controlToken };
