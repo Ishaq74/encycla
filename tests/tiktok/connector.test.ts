@@ -181,6 +181,11 @@ describe('TikTokConnector robustness (D-121)', () => {
     return { scheduler, adapters, logs, connector, tick: (ms: number) => (now += ms) };
   }
 
+  it('recognizes the hosted provider code for an offline creator', () => {
+    expect(isOfflineReason('creator_not_live')).toBe(true);
+    expect(isOfflineReason('LIVE_OFFLINE')).toBe(true);
+  });
+
   it('slows down when the live is offline, up to 2 minutes', () => {
     expect([0, 1, 2, 3, 10].map((attempt) => backoffDelay(attempt, true))).toEqual([
       15_000,
@@ -444,6 +449,7 @@ describe('isConnectorInstalled', () => {
     const config = {
       tiktokEnabled: true,
       tiktokAdapter: 'live' as const,
+      tikrelayApiKey: null,
       tiktokUsername: '@Host.Live',
       tiktokSessionCookie: 'sessionid=abc',
       tiktokSignApiKey: null,
