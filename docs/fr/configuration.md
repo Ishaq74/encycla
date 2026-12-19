@@ -8,7 +8,7 @@ Copier [`.env.example`](../../.env.example) en `.env` (jamais commité). Le serv
 | --- | --- | --- |
 | `NODE_ENV` | `development` | `production` active toutes les validations. |
 | `PORT` | `3000` | Port HTTP et Socket.io. |
-| `PUBLIC_ORIGIN` | — | Origine publique exacte (`https://hôte`, sans slash ni chemin) ; requise en production ; sert aussi à `og:image`. |
+| `PUBLIC_ORIGIN` | — | Origine publique exacte ; en production Render peut utiliser `RENDER_EXTERNAL_URL` automatiquement ; sert aussi à `og:image`. |
 | `DATABASE_PATH` | `data/encycla.db` | Base SQLite (repli mémoire si indisponible). |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn`, `error`. |
 | `IMAGE_CACHE_DIR` | `data/image-cache` | Cache disque des images Commons du proxy `/img` ; chaîne vide = mémoire seule. |
@@ -21,9 +21,10 @@ Copier [`.env.example`](../../.env.example) en `.env` (jamais commité). Le serv
 | `TRUST_PROXY` | `false` | `false` : pas de proxy de confiance ; `true` : exactement un proxy ; ou un nombre de sauts (1–10). |
 | `RATE_LIMIT` | activé (toute valeur autre que `off`) | `off` pour les tests de charge et e2e uniquement ; **refusé en production**. Non listé dans `.env.example`. |
 | `TIKTOK_ENABLED` | `false` | `true` pour activer le mode TikTok. |
-| `TIKTOK_ADAPTER` | `live` | `live` (connecteur réel) ou `fake` (chat simulé, démos et tests). |
+| `TIKTOK_ADAPTER` | `tikrelay` | `tikrelay` (hébergé, recommandé), `fake` (tests) ou `live` (adaptateur historique AGPL). |
 | `TIKTOK_USERNAME` | — | Live suivi par défaut (facultatif : chaque room peut nommer son live). Pseudo TikTok : lettres, chiffres, `.` ou `_`. |
-| `TIKTOK_SESSION_COOKIE` | — | Cookie du compte dédié (`sessionid=…; tt-target-idc=…`) ; requis lorsque `TIKTOK_ENABLED=true` et `TIKTOK_ADAPTER=live`. **Secret.** |
+| `TIKRELAY_API_KEY` | — | Clé serveur TikRelay ; requise si TikTok est activé avec l'adaptateur `tikrelay`. **Secret serveur.** |
+| `TIKTOK_SESSION_COOKIE` | — | Cookie requis uniquement avec l'adaptateur historique `live`. **Secret.** |
 | `TIKTOK_SIGN_API_KEY` | — | Clé Euler Stream facultative (quotas du service de signature). **Secret.** |
 | `DOMAIN` | — | Domaine servi par Caddy (`docker compose --profile proxy`). |
 | `STATIC_DIR` | `dist/client` | Répertoire des fichiers du client déjà construits. Rarement nécessaire. Non listé dans `.env.example`. |
