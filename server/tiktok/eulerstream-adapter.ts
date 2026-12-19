@@ -247,7 +247,7 @@ export class EulerStreamTikTokChatAdapter implements TikTokChatAdapter {
         setStatus('reconnecting', 'The TikTok chat connection was interrupted.');
       });
 
-      activeSocket.addEventListener('close', (event: CloseEvent) => {
+      activeSocket.addEventListener('close', (event: Event & { code: number }) => {
         if (activeSocket !== socket) return;
         socket = null;
         scheduleReconnect(event.code);
