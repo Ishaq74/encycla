@@ -12,10 +12,10 @@ Thank you for wanting to improve Encycla. The game must keep working **with and 
 
 ## Workflow
 
-1. Fork the repository (or work on a branch of `polbotweb/encycla`), then:
+1. Fork the repository (or work on a branch of `Ishaq74/encycla`), then:
 
    ```bash
-   git clone https://github.com/polbotweb/encycla.git && cd encycla
+   git clone https://github.com/Ishaq74/encycla.git && cd encycla
    pnpm install --frozen-lockfile
    cp .env.example .env
    pnpm run dev
