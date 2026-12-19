@@ -1,10 +1,20 @@
-import { createWebSocketUrl, SchemaVersion } from '@eulerstream/euler-websocket-sdk';
 import type { TikTokChatAdapter, TikTokChatHandlers, TikTokChatConnection } from './adapter';
 import type { TikTokChatComment, TikTokConnectionState } from './types';
 
 const RECONNECT_MIN_MS = 1_000;
 const RECONNECT_MAX_MS = 30_000;
 const NOT_LIVE_RETRY_MS = 15_000;
+
+function createEulerStreamWebSocketUrl(uniqueId: string, apiKey: string): string {
+  const url = new URL('wss://ws.eulerstream.com');
+  url.searchParams.set('uniqueId', uniqueId);
+  url.searchParams.set('apiKey', apiKey);
+  url.searchParams.set('features.bundleEvents', 'true');
+  url.searchParams.set('features.rawMessages', 'false');
+  url.searchParams.set('features.normalizeUniqueId', 'true');
+  url.searchParams.set('features.schemaVersion', 'v2');
+  return url.toString();
+}
 
 type UnknownRecord = Record<string, unknown>;
 
@@ -173,16 +183,7 @@ export class EulerStreamTikTokChatAdapter implements TikTokChatAdapter {
       if (disposed) return;
       setStatus(attempt === 0 ? 'connecting' : 'reconnecting');
 
-      const url = createWebSocketUrl({
-        uniqueId: username,
-        apiKey: this.apiKey,
-        features: {
-          bundleEvents: true,
-          rawMessages: false,
-          normalizeUniqueId: true,
-          schemaVersion: SchemaVersion.v2,
-        },
-      });
+      const url = createEulerStreamWebSocketUrl(username, this.apiKey);
 
       try {
         socket = this.socketFactory(url);
