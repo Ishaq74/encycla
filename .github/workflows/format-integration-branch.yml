@@ -1,0 +1,55 @@
+name: Format final integration files
+
+on:
+  push:
+    branches:
+      - integration/polbotweb-mainline
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: integration/polbotweb-mainline
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.0
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Format reviewed source, docs and deployment files
+        run: |
+          pnpm exec prettier --write \
+            .env.example README.md Dockerfile render.yaml \
+            server/config.ts server/index.ts server/tiktok/setup.ts server/tiktok/connector.ts \
+            server/tiktok/tikrelay-adapter.ts server/tiktok/tikrelay-client.ts server/tiktok/tikrelay-types.ts \
+            tests/server/config.test.ts tests/tiktok/connector.test.ts \
+            tests/tiktok/tikrelay-adapter.test.ts tests/tiktok/tikrelay-client.test.ts \
+            docs/TIKTOK.md docs/LICENSES.md docs/SECURITY.md docs/DEPLOYMENT.md docs/DECISIONS.md docs/ADR.md \
+            docs/fr/configuration.md docs/en/configuration.md docs/fr/hebergement.md docs/en/hosting.md \
+            docs/fr/tiktok-telephone.md docs/en/tiktok-phone.md
+      - name: Commit formatting
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet; then
+            echo "Formatting already clean."
+            exit 0
+          fi
+          git add .env.example README.md Dockerfile render.yaml \
+            server/config.ts server/index.ts server/tiktok/setup.ts server/tiktok/connector.ts \
+            server/tiktok/tikrelay-adapter.ts server/tiktok/tikrelay-client.ts server/tiktok/tikrelay-types.ts \
+            tests/server/config.test.ts tests/tiktok/connector.test.ts \
+            tests/tiktok/tikrelay-adapter.test.ts tests/tiktok/tikrelay-client.test.ts \
+            docs/TIKTOK.md docs/LICENSES.md docs/SECURITY.md docs/DEPLOYMENT.md docs/DECISIONS.md docs/ADR.md \
+            docs/fr/configuration.md docs/en/configuration.md docs/fr/hebergement.md docs/en/hosting.md \
+            docs/fr/tiktok-telephone.md docs/en/tiktok-phone.md
+          git commit -m "style: format final integration files"
+          git push origin HEAD:refs/heads/integration/polbotweb-mainline
