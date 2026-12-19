@@ -246,7 +246,7 @@ function useLiveRoom(roomCode: string, controlToken: string | null) {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: 'Bearer ' + operatorToken.trim(),
+          Authorization: 'Bearer ' + controlToken,
         },
         body: JSON.stringify({ action }),
       });
