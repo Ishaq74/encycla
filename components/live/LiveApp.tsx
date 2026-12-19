@@ -71,7 +71,7 @@ function CreatorPage(): React.ReactElement {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `***
+          Authorization: 'Bearer ' + operatorToken.trim(),
         },
         body: JSON.stringify({
           tiktokUsername: username.trim().replace(/^@/, ''),
@@ -211,7 +211,7 @@ function useLiveRoom(roomCode: string, controlToken: string | null) {
       if (controlToken) {
         try {
           const response = await fetch(`/api/live/rooms/${encodeURIComponent(roomCode)}/control`, {
-            headers: { Authorization: `*** },
+            headers: { Authorization: 'Bearer ' + controlToken },
             cache: 'no-store',
           });
           const payload = await readJson<ControlSnapshot>(response);
@@ -246,7 +246,7 @@ function useLiveRoom(roomCode: string, controlToken: string | null) {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `***
+          Authorization: 'Bearer ' + operatorToken.trim(),
         },
         body: JSON.stringify({ action }),
       });
