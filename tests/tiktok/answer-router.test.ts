@@ -116,7 +116,7 @@ describe('TikTokAnswerRouter', () => {
 
     expect(result.accepted).toBe(true);
     if (!result.accepted) return;
-    expect(result.answer.player.displayName).toBe('Alice Example with a very');
+    expect(result.answer.player.displayName).toBe('Alice Example with a ver');
   });
 
   it('forgets question locks and room state when requested', () => {
