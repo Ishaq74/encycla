@@ -337,6 +337,83 @@ describe('timers and controls', () => {
 });
 
 describe('TikTok rooms', () => {
+  it('keeps a question open after the first viewer votes so other viewers can join until timeout', () => {
+    const h = harness();
+    let state = startTikTok(h);
+    state = toQuestion(h, state);
+    const questionId = state.question?.question.id ?? '';
+    const choiceIndex = correctIndex(state);
+    const startedAt = state.phaseStartedAt ?? h.now();
+    const phaseEndsAt = state.phaseEndsAt ?? h.now();
+
+    state = event(h, state, {
+      type: 'PLAYER_JOIN',
+      player: {
+        id: 'viewer-1',
+        pseudo: 'Viewer One',
+        displayName: 'Viewer One',
+        avatar: '?',
+      },
+    });
+    state = answer(h, state, 'viewer-1', choiceIndex);
+
+    expect(state.phase).toBe('QUESTION');
+    expect(state.players['viewer-1']?.answer?.questionId).toBe(questionId);
+
+    h.advance(5000);
+    state = event(h, state, {
+      type: 'PLAYER_JOIN',
+      player: {
+        id: 'viewer-2',
+        pseudo: 'Viewer Two',
+        displayName: 'Viewer Two',
+        avatar: '?',
+      },
+    });
+    state = answer(h, state, 'viewer-2', choiceIndex);
+
+    expect(state.phase).toBe('QUESTION');
+    expect(state.phaseStartedAt).toBe(startedAt);
+    expect(state.phaseEndsAt).toBe(phaseEndsAt);
+
+    h.advance(phaseEndsAt - h.now());
+    state = tick(state, h.now(), h.deps).state;
+
+    expect(state.phase).toBe('REVEAL');
+    expect(state.lastResults).toHaveLength(2);
+    expect(state.lastResults?.map((result) => result.playerId)).toEqual([
+      'viewer-1',
+      'viewer-2',
+    ]);
+  });
+
+  it('keeps a TikTok question open after the control submits a manual answer', () => {
+    const h = harness();
+    let state = startTikTok(h);
+    state = toQuestion(h, state);
+    const choiceIndex = correctIndex(state);
+
+    state = event(h, state, {
+      type: 'PLAYER_JOIN',
+      player: {
+        id: 'viewer-manual',
+        pseudo: 'Manual Viewer',
+        displayName: 'Manual Viewer',
+        avatar: '?',
+      },
+    });
+    state = event(h, state, {
+      type: 'HOST_MANUAL_ANSWER',
+      actorId: null,
+      isControl: true,
+      playerId: 'viewer-manual',
+      choiceIndex,
+    });
+
+    expect(state.phase).toBe('QUESTION');
+  });
+
+
   it('starts with zero viewers and never ends early', () => {
     const h = harness();
     let state = startTikTok(h);
