@@ -845,3 +845,36 @@ Un bouton disabled garde un contraste lisible et un `aria-disabled`.
 13. Aucune police, aucun script et aucune feuille de style chargés depuis un CDN ; les images éditoriales respectent l'allowlist.
 14. Aucune occurrence du nom de la marque encyclopédique historique.
 15. Les erreurs sont en anglais clair, sans code interne seul.
+
+## 27. Parcours iPhone-only (Stage et Control)
+
+### 27.1 Création de room
+
+- Route : `/live`.
+- Le formulaire demande le `@username` TikTok, le jeton opérateur serveur et le timer.
+- Le jeton opérateur est uniquement en mémoire pendant la création ; il n'est pas stocké dans le navigateur.
+- Le serveur renvoie un jeton de contrôle propre à la room ; le client le conserve dans `sessionStorage` sous une clé liée au code de room.
+- Aucun token n'est placé dans la query string ou le fragment de l'URL.
+
+### 27.2 Stage public
+
+- Route : `/live/:roomCode`.
+- Vue mobile-first portrait, largeur maximale 520 px, avec prise en compte des safe areas iOS.
+- Affiche question, image, options A-D, timer, reveal, article et top 5.
+- Les spectateurs rejoignent via leur premier commentaire A-D valide ; l'écran Stage reste en lecture seule.
+- Le Stage interroge le snapshot HTTP toutes les secondes tant que le serveur répond.
+
+### 27.3 Contrôle repliable
+
+- Le bouton `Contrôles` ouvre le panneau dans la même page, réservé à la session qui détient le jeton de room.
+- Le panneau propose Start, Pause/Resume, Skip et Close selon la phase.
+- Les actions sont masquées lorsqu'aucun token de contrôle n'est disponible.
+- Avec un seul écran partagé, les contrôles apparaissent nécessairement à l'image lorsqu'on ouvre le panneau ; le produit ne prétend pas les masquer pendant leur usage.
+- L'écran Stage ne reçoit jamais le jeton opérateur, la clé TikRelay ni le cookie TikTok.
+
+### 27.4 Limites en attente de recette
+
+- La disponibilité de Mobile Gaming / partage d'écran dépend du compte et de la version de TikTok ; le parcours doit être vérifié sur l'iPhone cible.
+- Le polling HTTP est suffisant pour un premier essai, mais n'a pas la même latence qu'un push WebSocket.
+- Un redémarrage du processus serveur détruit les rooms en mémoire.
+- Le client doit être servi en HTTPS avec fallback SPA pour que les routes `/live/*` fonctionnent en production.

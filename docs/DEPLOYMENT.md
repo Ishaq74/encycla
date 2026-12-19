@@ -50,10 +50,8 @@ NODE_ENV=development
 PORT=3000
 PUBLIC_ORIGIN=http://localhost:5173
 DATABASE_PATH=data/encycla.db
-ADMIN_TOKEN=change-me
-TIKTOK_ENABLED=false
-TIKTOK_USERNAME=
-TIKTOK_SESSION_COOKIE=
+TIKRELAY_API_KEY=
+ENCYCLA_OPERATOR_TOKEN=
 GEMINI_API_KEY=
 LOG_LEVEL=debug
 ```
@@ -160,19 +158,17 @@ NODE_ENV=production
 PORT=3000
 PUBLIC_ORIGIN=https://encycla.example.com
 DATABASE_PATH=/var/lib/encycla/encycla.db
-ADMIN_TOKEN=<32 bytes base64url>
-TIKTOK_ENABLED=true
-TIKTOK_USERNAME=<compte>
-TIKTOK_SESSION_COOKIE=<cookie>
+TIKRELAY_API_KEY=<clé serveur TikRelay>
+ENCYCLA_OPERATOR_TOKEN=<secret opérateur aléatoire>
 GEMINI_API_KEY=
 LOG_LEVEL=info
 ```
 
 - `PUBLIC_ORIGIN` doit correspondre exactement au domaine public, sans slash final.
-- `ADMIN_TOKEN` est obligatoire en production ; le serveur refuse de démarrer sinon.
+- `ENCYCLA_OPERATOR_TOKEN` et `TIKRELAY_API_KEY` activent les routes LIVE ; s'ils sont absents, la préparation LIVE renvoie un statut indisponible.
 - Les IP ne sont jamais persistées ; seul le rate limiting en mémoire les utilise.
 - `GEMINI_API_KEY` n'est pas nécessaire au runtime ; ne pas la monter dans le conteneur de jeu.
-- `TIKTOK_SESSION_COOKIE` est obligatoire si `TIKTOK_ENABLED=true`.
+- Aucun cookie TikTok n'est demandé ni nécessaire ; la clé TikRelay est un secret tiers côté serveur.
 
 ### 6.2 Démarrage
 
@@ -191,7 +187,7 @@ Le serveur :
 7. vérifie la banque de questions ;
 8. écoute sur `PORT` ;
 9. démarre le nettoyage des sessions ;
-10. connecte TikTok si activé.
+10. crée le gestionnaire LIVE si les deux secrets TikRelay et opérateur sont configurés.
 
 En mode dégradé, les étapes 4 à 6 sont ignorées : les questions viennent de `data/questions.json` et les sessions/scores restent en mémoire. Une migration échouée est fail-fast : arrêt du serveur, pas de mode dégradé.
 

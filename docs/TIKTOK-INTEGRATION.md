@@ -87,14 +87,16 @@ Le paquet npm `tiktok-live-connector` (version 2.6.0 consultée) est non officie
 
 ## Non livré / étapes suivantes
 
-- Le runtime de rooms n'est pas encore câblé à l'adaptateur.
-- L'API du serveur ne crée pas encore les rooms LIVE et les vues Stage / Control ne sont pas encore implémentées.
-- La clé de production TikRelay du mainteneur n'a pas été fournie ni configurée.
+- Le runtime en mémoire crée les rooms et transmet les réponses A/B/C/D au moteur ; l'API REST de création, de lecture et de contrôle est livrée.
+- Le Stage portrait et le panneau de contrôle repliable sont livrés ; le polling est HTTP (1 seconde), sans Socket.IO pour l'instant.
+- La clé de production TikRelay n'a pas été fournie ni configurée dans un hébergement.
 - Aucun test de connexion à un vrai LIVE et aucun test iPhone réel n'ont été exécutés.
+- Le service Express actuel ne sert pas encore le build client en production ; l'hébergement/fallback SPA reste à terminer.
 
 Avant de déclarer Encycla prêt pour un LIVE :
-1. configurer `TIKRELAY_API_KEY` dans le serveur hébergé ;
-2. implémenter le runtime de room et le routage des messages acceptés vers le moteur ;
+1. définir `TIKRELAY_API_KEY` et `ENCYCLA_OPERATOR_TOKEN` dans l'environnement du serveur hébergé ;
+2. héberger le client avec fallback SPA et HTTPS ;
 3. valider la connexion en lecture seule sur un LIVE de test autorisé ;
 4. tester reconnexions, événements dupliqués, latence et quotas ;
-5. valider le partage d'écran et l'interface Stage sur un iPhone réel.
+5. valider le partage d'écran et le panneau de contrôle sur un iPhone réel ;
+6. décider si le polling HTTP actuel suffit ou s'il faut ajouter Socket.IO.

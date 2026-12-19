@@ -112,7 +112,7 @@ Ordre de lecture recommandé :
 
 ## État du dépôt
 
-La documentation est gelée ; les phases 0 à 3 sont en place côté outillage, données et moteur :
+La documentation est gelée ; les phases 0 à 3 sont en place côté outillage, données et moteur. Le socle LIVE (adaptateur TikRelay, runtime HTTP, Stage portrait et contrôles mobiles) est en cours de livraison dans la PR dédiée et n'est pas encore déployé en production :
 
 - `vite.config.ts` n'expose plus `GEMINI_API_KEY` et `@google/genai` a été retiré du runtime ;
 - Tailwind est compilé localement ; plus aucun CDN, importmap ni Google Fonts ;
@@ -182,13 +182,11 @@ Détail complet dans [docs/IMPLEMENTATION-PLAN.md](docs/IMPLEMENTATION-PLAN.md).
 | Variable | Défaut | Rôle |
 | --- | --- | --- |
 | `NODE_ENV` | `development` | Environnement. |
-| `PORT` | `3000` | Port HTTP/Socket.io. |
-| `PUBLIC_ORIGIN` | — | Origin public en production. |
+| `PORT` | `3000` | Port HTTP. |
+| `PUBLIC_ORIGIN` | — | Origine publique en production. |
 | `DATABASE_PATH` | `data/encycla.db` | Base SQLite. |
-| `ADMIN_TOKEN` | — | Routes admin et création TikTok. |
-| `TIKTOK_ENABLED` | `false` | Active le connecteur. |
-| `TIKTOK_USERNAME` | — | Compte TikTok du live. |
-| `TIKTOK_SESSION_COOKIE` | — | Cookie de session TikTok. |
+| `TIKRELAY_API_KEY` | — | Clé serveur du fournisseur de chat LIVE. |
+| `ENCYCLA_OPERATOR_TOKEN` | — | Jeton protégé pour créer une room LIVE. |
 | `GEMINI_API_KEY` | — | Scripts de contenu hors ligne uniquement. |
 | `LOG_LEVEL` | `info` | Verbosité des logs. |
 
@@ -196,10 +194,10 @@ Règles :
 
 - `.env` n'est jamais commité.
 - Aucune variable secrète n'est préfixée `VITE_`.
+- `TIKRELAY_API_KEY` et `ENCYCLA_OPERATOR_TOKEN` sont configurés côté serveur uniquement.
+- Le jeton opérateur est saisi dans le formulaire de création puis envoyé au serveur ; il n'est pas conservé dans l'URL.
+- Ne jamais utiliser un cookie TikTok, un `sessionid` ou un mot de passe TikTok pour cette intégration.
 - `GEMINI_API_KEY` n'est jamais montée dans le runtime de jeu.
-- `TIKTOK_USERNAME` et `TIKTOK_SESSION_COOKIE` sont obligatoires si `TIKTOK_ENABLED=true`.
-- Le serveur refuse de démarrer en production sans `ADMIN_TOKEN` et `PUBLIC_ORIGIN`.
-
 ## Qualité et sécurité
 
 ### Qualité
