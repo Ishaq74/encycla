@@ -12,7 +12,10 @@ let clientDir: string;
 beforeAll(async () => {
   clientDir = await mkdtemp(join(tmpdir(), 'encycla-client-'));
   await mkdir(join(clientDir, 'assets'), { recursive: true });
-  await writeFile(join(clientDir, 'index.html'), '<!doctype html><html><body>Encycla SPA</body></html>');
+  await writeFile(
+    join(clientDir, 'index.html'),
+    '<!doctype html><html><body>Encycla SPA</body></html>',
+  );
   await writeFile(join(clientDir, 'assets', 'app.js'), 'window.encycla = true;');
 
   server = createApp({ clientDistDir: clientDir }).listen(0);
