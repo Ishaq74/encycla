@@ -2,7 +2,7 @@
 
 [Français](../fr/tiktok-telephone.md) · [Index](../README.en.md)
 
-How to run a live **from a phone only**, with no computer and no OBS (D-125). The hosted server reads TikTok chat by username (the existing connector). On the phone, you open a game page and share that screen in a TikTok live (in-app screen share).
+How to run a live **from a phone only**, with no computer and no OBS (D-125). The hosted server reads chat through TikRelay (API key configured server-side); no TikTok cookie or password is entered on the phone. On the phone, you open a game page and share that screen in a TikTok live (in-app screen share).
 
 **Whether you can start a live with screen share can depend on account eligibility**; we do not document TikTok’s conditions here.
 
@@ -11,7 +11,7 @@ Desktop modes remain available: [live with OBS](tiktok-obs.md), [streamer consol
 ## Step by step
 
 1. On the phone, open the browser (Safari, Chrome…) and go to `https://<your-domain>/?mode=mobile-live`. You can add `&lang=fr`, `en` or `ar`. Keep the phone in **portrait**.
-2. Paste the `ADMIN_TOKEN` and **Unlock**. The token stays in the page and is never stored.
+2. Paste the `ADMIN_TOKEN` and **Unlock**. The token stays in the page and is never stored. The TikRelay key is a server secret: never paste it into this page.
 3. Enter the **`@` of the live** the server should follow (usually yours), choose CLASSIC or SUBJECT (category, difficulty), the question language, the time per question, then **Connect the live**.
 4. Open the TikTok app, start a live with **screen share** if your account allows it, and share the browser screen where Encycla is open. Switch back to the Encycla page so viewers see the game.
 5. **Start** the match. Viewers comment `A`, `B`, `C` or `D` as usual.
