@@ -610,7 +610,7 @@ Réponse :
 
 ## 16. Render (Blueprint)
 
-Le dépôt inclut `render.yaml`. Dans Render, créer un **Blueprint** à partir du dépôt canonique `Ishaq74/encycla` et sélectionner la branche `main`. Le service utilise Docker, la région Frankfurt, une seule instance et un disque persistant de 1 Go monté sur `/app/data` (SQLite, sauvegardes et cache d'images). Le healthcheck est `/readyz`.
+Le dépôt inclut `render.yaml`. Dans Render, créer un **Blueprint** à partir du dépôt canonique `Ishaq74/encycla` et sélectionner la branche `main`. Le service utilise Docker, la région Frankfurt, une seule instance et un disque persistant de 3 Go monté sur `/app/data` (SQLite, sauvegardes et cache d'images). Le healthcheck est `/readyz`.
 
 - Le Blueprint laisse `TIKTOK_ENABLED=false` : le site peut être déployé avant toute configuration d'un fournisseur de chat.
 - Render génère `ADMIN_TOKEN` et fournit `RENDER_EXTERNAL_URL`, utilisé automatiquement pour l'origine publique si `PUBLIC_ORIGIN` n'est pas défini.
