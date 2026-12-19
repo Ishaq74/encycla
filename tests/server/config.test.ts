@@ -9,6 +9,7 @@ describe('loadConfig', () => {
       databasePath: 'data/encycla.db',
       logLevel: 'info',
       adminToken: null,
+      tiktokControlPassword: null,
     });
   });
 
