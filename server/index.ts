@@ -116,7 +116,7 @@ async function main(): Promise<void> {
     allowedOrigin: config.publicOrigin,
     ...tiktokOptions(tiktokSetup(config)),
   });
-  game.httpServer.listen(config.port, () => {
+  game.httpServer.listen(config.port, '0.0.0.0', () => {
     logger.log('info', 'server.listening', {
       url: `http://localhost:${config.port}`,
       version: VERSION,
