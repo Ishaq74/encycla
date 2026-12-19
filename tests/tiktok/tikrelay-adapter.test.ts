@@ -35,25 +35,27 @@ class FakeSocket {
 
 function createAdapter() {
   let socket: FakeSocket | null = null;
-  const fetchImpl = vi.fn(async (_url: string, init: { headers: Record<string, string>; body: string }) => {
-    expect(init.headers.Authorization).toBe('Bearer server-only-key');
-    expect(JSON.parse(init.body)).toMatchObject({
-      mode: 'hosted',
-      user: 'encycla_test',
-      expires_in: 3600,
-    });
-    return {
-      ok: true,
-      status: 200,
-      json: async () => ({
-        data: {
-          socket: {
-            url: 'wss://ws.tikrelay.com/v1/rooms/encycla_test?token=short-lived-test-token',
+  const fetchImpl = vi.fn(
+    async (_url: string, init: { headers: Record<string, string>; body: string }) => {
+      expect(init.headers.Authorization).toBe('Bearer server-only-key');
+      expect(JSON.parse(init.body)).toMatchObject({
+        mode: 'hosted',
+        user: 'encycla_test',
+        expires_in: 3600,
+      });
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          data: {
+            socket: {
+              url: 'wss://ws.tikrelay.com/v1/rooms/encycla_test?token=short-lived-test-token',
+            },
           },
-        },
-      }),
-    };
-  });
+        }),
+      };
+    },
+  );
 
   const adapter = new TikRelayChatAdapter({
     apiKey: 'server-only-key',

@@ -1,8 +1,4 @@
-import type {
-  TikTokChatAdapter,
-  TikTokChatMessage,
-  TikTokChatStatus,
-} from './types';
+import type { TikTokChatAdapter, TikTokChatMessage, TikTokChatStatus } from './types';
 
 const TIKRELAY_API_URL = 'https://api.tikrelay.com/v1/live/connect';
 const TIKRELAY_SOCKET_HOST = 'ws.tikrelay.com';
@@ -47,9 +43,7 @@ export interface TikRelayChatAdapterOptions {
 }
 
 function record(value: unknown): Record<string, unknown> | null {
-  return typeof value === 'object' && value !== null
-    ? (value as Record<string, unknown>)
-    : null;
+  return typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : null;
 }
 
 function stringValue(value: unknown): string | null {
@@ -72,18 +66,23 @@ function normalizeUsername(value: string): string {
   return username;
 }
 
-function defaultFetch(url: string, init: {
-  method: 'POST';
-  headers: Record<string, string>;
-  body: string;
-}): Promise<TikRelayApiResponse> {
+function defaultFetch(
+  url: string,
+  init: {
+    method: 'POST';
+    headers: Record<string, string>;
+    body: string;
+  },
+): Promise<TikRelayApiResponse> {
   return fetch(url, init);
 }
 
 function defaultSocketFactory(url: string): TikRelayWebSocket {
-  const constructor = (globalThis as unknown as {
-    WebSocket?: new (socketUrl: string) => unknown;
-  }).WebSocket;
+  const constructor = (
+    globalThis as unknown as {
+      WebSocket?: new (socketUrl: string) => unknown;
+    }
+  ).WebSocket;
 
   if (!constructor) {
     throw new Error('This Node.js runtime does not provide a WebSocket client.');
@@ -368,9 +367,8 @@ export class TikRelayChatAdapter implements TikTokChatAdapter {
     }
 
     const displayName = stringValue(user?.nickname) ?? uniqueId;
-    const timestamp = typeof frame.ts === 'number' && Number.isFinite(frame.ts)
-      ? frame.ts
-      : this.now();
+    const timestamp =
+      typeof frame.ts === 'number' && Number.isFinite(frame.ts) ? frame.ts : this.now();
 
     const message: TikTokChatMessage = {
       eventId,
