@@ -34,9 +34,9 @@ describe('TikTokAnswerRouter', () => {
       questionId: 'question-1',
       choiceIndex: 0,
       receivedAt: 1_500,
-      shouldJoinRoom: true,
-      player: {
-        id: 'viewer-1',
+      shouldCreatePlayer: true,
+      viewer: {
+        externalId: 'viewer-1',
         pseudo: 'Viewer One',
         displayName: 'Viewer One',
         avatar: '?',
@@ -50,7 +50,7 @@ describe('TikTokAnswerRouter', () => {
 
     expect(result.accepted).toBe(true);
     if (!result.accepted) return;
-    expect(result.answer.shouldJoinRoom).toBe(false);
+    expect(result.answer.shouldCreatePlayer).toBe(false);
   });
 
   it('ignores comments outside the question phase', () => {
@@ -116,7 +116,7 @@ describe('TikTokAnswerRouter', () => {
 
     expect(result.accepted).toBe(true);
     if (!result.accepted) return;
-    expect(result.answer.player.displayName).toBe('Alice Example with a ver');
+    expect(result.answer.viewer.displayName).toBe('Alice Example with a ver');
   });
 
   it('forgets question locks and room state when requested', () => {
