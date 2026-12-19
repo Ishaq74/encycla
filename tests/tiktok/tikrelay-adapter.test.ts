@@ -119,7 +119,7 @@ describe('TikRelayChatAdapter', () => {
         userId: 'viewer-1',
         uniqueId: 'viewer_one',
         displayName: 'Viewer One',
-        comment: ' A ',
+        comment: 'A',
         receivedAt: 2000,
       },
     ]);
@@ -178,7 +178,8 @@ describe('TikRelayChatAdapter', () => {
     });
 
     await expect(adapter.connect('creator')).rejects.toThrow('unexpected socket URL');
-    expect(adapter.getStatus().state).toBe('error');
+    expect(adapter.getStatus().state).toBe('reconnecting');
+    await adapter.disconnect();
   });
 
   it('requires an API key and a valid username', async () => {
