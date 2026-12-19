@@ -26,7 +26,7 @@ export class TikRelayAdapter implements TikTokAdapter {
   private client: TikRelayClientPort | null = null;
   private removeMessageListener: (() => void) | null = null;
   private removeStatusListener: (() => void) | null = null;
-  private chatHandler: (message: HostedChatMessage) => void = () => {};
+  private chatHandler: (message: ProviderChatMessage) => void = () => {};
   private disconnectHandler: (reason: string) => void = () => {};
   private errorHandler: (kind: string) => void = () => {};
   private connected = false;
@@ -41,7 +41,7 @@ export class TikRelayAdapter implements TikTokAdapter {
     this.clientFactory = clientFactory;
   }
 
-  onChat(handler: (message: HostedChatMessage) => void): void {
+  onChat(handler: (message: ProviderChatMessage) => void): void {
     this.chatHandler = handler;
   }
 
