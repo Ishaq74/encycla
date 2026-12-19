@@ -161,9 +161,8 @@ PORT=3000
 PUBLIC_ORIGIN=https://encycla.example.com
 DATABASE_PATH=/var/lib/encycla/encycla.db
 ADMIN_TOKEN=<32 bytes base64url>
-TIKTOK_ENABLED=true
-TIKTOK_USERNAME=<compte>
-TIKTOK_SESSION_COOKIE=<cookie>
+TIKTOK_CONTROL_PASSWORD=<long-random-secret>
+EULERSTREAM_API_KEY=<server-api-key>
 GEMINI_API_KEY=
 LOG_LEVEL=info
 ```
@@ -172,7 +171,9 @@ LOG_LEVEL=info
 - `ADMIN_TOKEN` est obligatoire en production ; le serveur refuse de démarrer sinon.
 - Les IP ne sont jamais persistées ; seul le rate limiting en mémoire les utilise.
 - `GEMINI_API_KEY` n'est pas nécessaire au runtime ; ne pas la monter dans le conteneur de jeu.
-- `TIKTOK_SESSION_COOKIE` est obligatoire si `TIKTOK_ENABLED=true`.
+- `EULERSTREAM_API_KEY` est la clé du fournisseur tiers Euler Stream et reste exclusivement côté serveur.
+- `TIKTOK_CONTROL_PASSWORD` protège la création des rooms depuis l’iPhone ; ce n’est pas `ADMIN_TOKEN`.
+- Le compte TikTok LIVE (`@username`) est saisi dans la console mobile ; aucun cookie ou `sessionid` TikTok n’est requis.
 
 ### 6.2 Démarrage
 
