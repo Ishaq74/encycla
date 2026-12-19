@@ -43,7 +43,7 @@ describe('TikTokAnswerRouter', () => {
     });
   });
 
-  it('does not ask to join again for a known viewer', () => {
+  it('does not ask to create a player again for a known viewer', () => {
     const router = new TikTokAnswerRouter();
     const result = router.route(comment(), { ...baseContext, knownViewer: true });
 
@@ -84,16 +84,18 @@ describe('TikTokAnswerRouter', () => {
     const router = new TikTokAnswerRouter();
     router.route(comment(), baseContext);
 
-    expect(
-      router.route(comment(), { ...baseContext, knownViewer: true }),
-    ).toEqual({ accepted: false, reason: 'DUPLICATE_EVENT' });
+    expect(router.route(comment(), { ...baseContext, knownViewer: true })).toEqual({
+      accepted: false,
+      reason: 'DUPLICATE_EVENT',
+    });
   });
 
   it('does not admit new viewers when the room is full', () => {
     const router = new TikTokAnswerRouter();
-    expect(
-      router.route(comment(), { ...baseContext, viewerCount: 100 }),
-    ).toEqual({ accepted: false, reason: 'ROOM_FULL' });
+    expect(router.route(comment(), { ...baseContext, viewerCount: 100 })).toEqual({
+      accepted: false,
+      reason: 'ROOM_FULL',
+    });
   });
 
   it('allows an existing viewer to answer when the room is at capacity', () => {
@@ -128,8 +130,6 @@ describe('TikTokAnswerRouter', () => {
     ).toMatchObject({ accepted: true });
 
     router.clear();
-    expect(
-      router.route(comment(), baseContext),
-    ).toMatchObject({ accepted: true });
+    expect(router.route(comment(), baseContext)).toMatchObject({ accepted: true });
   });
 });
