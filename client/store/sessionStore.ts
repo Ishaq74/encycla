@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { safeStorage } from '../lib/storage';
 
 const STORAGE_KEY = 'encycla.session.v1';
-const PSEUDO_KEY = 'encycla.pseudo.v1';
+const PSEUDO_STORAGE_SLOT = 'encycla.pseudo.v1';
 
 export interface StoredSession {
   playerId: string;
@@ -47,19 +47,19 @@ export const useSessionStore = create<SessionState>((set) => {
   const stored = readStored();
   return {
     session: stored,
-    savedPseudo: stored?.pseudo ?? safeStorage.get(PSEUDO_KEY) ?? '',
+    savedPseudo: stored?.pseudo ?? safeStorage.get(PSEUDO_STORAGE_SLOT) ?? '',
     status: stored ? 'ready' : 'idle',
     errorCode: null,
     setSession(session) {
       safeStorage.set(STORAGE_KEY, JSON.stringify(session));
-      safeStorage.set(PSEUDO_KEY, session.pseudo);
+      safeStorage.set(PSEUDO_STORAGE_SLOT, session.pseudo);
       set({ session, savedPseudo: session.pseudo, status: 'ready', errorCode: null });
     },
     setStatus(status, errorCode = null) {
       set({ status, errorCode });
     },
     setPseudo(pseudo) {
-      safeStorage.set(PSEUDO_KEY, pseudo);
+      safeStorage.set(PSEUDO_STORAGE_SLOT, pseudo);
       set({ savedPseudo: pseudo });
     },
     clear() {
