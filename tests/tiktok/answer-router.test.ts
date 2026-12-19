@@ -100,10 +100,7 @@ describe('TikTokAnswerRouter', () => {
 
   it('allows an existing viewer to answer when the room is at capacity', () => {
     const router = new TikTokAnswerRouter();
-    const result = router.route(
-      comment(),
-      { ...baseContext, knownViewer: true, viewerCount: 100 },
-    );
+    const result = router.route(comment(), { ...baseContext, knownViewer: true, viewerCount: 100 });
 
     expect(result.accepted).toBe(true);
   });
