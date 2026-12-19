@@ -7,6 +7,11 @@ on:
 permissions:
   contents: read
 
+# Keep one current validation per branch/PR; superseded commits must not occupy runners.
+concurrency:
+  group: encycla-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   secrets:
     runs-on: ubuntu-latest
