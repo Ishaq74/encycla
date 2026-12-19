@@ -12,9 +12,8 @@ export interface TikTokSetup {
 }
 
 /**
- * The TikTok wiring for a configuration: none when disabled, the simulated chat with
- * `TIKTOK_ADAPTER=fake` (demos, end-to-end tests), else the optional tiktok-live-connector
- * using the recommended hosted TikRelay API, the legacy optional AGPL client, or the fake adapter.
+ * Chooses the TikTok provider for a configuration: disabled, simulated for tests,
+ * hosted TikRelay by default, or the legacy optional AGPL client when explicitly requested.
  */
 export function tiktokSetup(
   config: Pick<
