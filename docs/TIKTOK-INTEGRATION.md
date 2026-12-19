@@ -24,7 +24,7 @@ The code added in this branch is a provider-neutral foundation only:
 - `server/tiktok/answer-router.ts`: phase gate, stale-event rejection, one-answer-per-viewer-per-question lock, provider-event deduplication and room-capacity check.
 - `tests/tiktok/*`: deterministic tests for the parser and router.
 
-The router does not connect to TikTok and does not create game rooms. A future room runtime must dispatch `PLAYER_JOIN` when `shouldJoinRoom` is true, then dispatch the returned `ANSWER` with the same stable viewer id and question id.
+The router does not connect to TikTok and does not create game rooms. A future room runtime must resolve `viewer.externalId` through `players.findByProviderExternal('tiktok', externalId)` or create a new persisted TikTok player with a server-generated local UUID when `shouldCreatePlayer` is true. It must then dispatch `PLAYER_JOIN` with that local player id before dispatching `ANSWER`. Never use the external TikTok id as the internal player primary key.
 
 ## Provider decision is intentionally open
 
