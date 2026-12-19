@@ -381,10 +381,7 @@ describe('TikTok rooms', () => {
 
     expect(state.phase).toBe('REVEAL');
     expect(state.lastResults).toHaveLength(2);
-    expect(state.lastResults?.map((result) => result.playerId)).toEqual([
-      'viewer-1',
-      'viewer-2',
-    ]);
+    expect(state.lastResults?.map((result) => result.playerId)).toEqual(['viewer-1', 'viewer-2']);
   });
 
   it('keeps a TikTok question open after the control submits a manual answer', () => {
@@ -412,7 +409,6 @@ describe('TikTok rooms', () => {
 
     expect(state.phase).toBe('QUESTION');
   });
-
 
   it('starts with zero viewers and never ends early', () => {
     const h = harness();
