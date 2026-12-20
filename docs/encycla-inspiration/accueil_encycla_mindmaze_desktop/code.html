@@ -1,0 +1,340 @@
+<!DOCTYPE html><html lang="fr" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Accueil — Encycla MindMaze</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'gold': '#FBBF24',
+        'success': '#34D399',
+        'warning': '#F59E0B',
+        'light-primary': '#5D4DBC',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#9B8CFF',
+        'light-on-primary-container': '#31198F',
+        'light-secondary': '#006B5F',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#62FAE3',
+        'light-on-secondary-container': '#007165',
+        'light-tertiary': '#A43073',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#F06EB2',
+        'light-on-tertiary-container': '#670043',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF8FF',
+        'light-on-background': '#171B29',
+        'light-surface': '#FAF8FF',
+        'light-surface-dim': '#D6D9ED',
+        'light-surface-bright': '#FAF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F2FF',
+        'light-surface-container': '#EBEDFF',
+        'light-surface-container-high': '#E4E7FC',
+        'light-surface-container-highest': '#DFE1F6',
+        'light-on-surface': '#171B29',
+        'light-surface-variant': '#E5E0F1',
+        'light-on-surface-variant': '#474553',
+        'light-outline': '#787584',
+        'light-outline-variant': '#C9C4D5',
+        'light-inverse-surface': '#2C303F',
+        'light-inverse-on-surface': '#EFF0FF',
+        'light-inverse-primary': '#C8BFFF',
+        'dark-primary': '#C8BFFF',
+        'dark-on-primary': '#2E158C',
+        'dark-primary-container': '#9B8CFF',
+        'dark-on-primary-container': '#31198F',
+        'dark-secondary': '#44E2CD',
+        'dark-on-secondary': '#003731',
+        'dark-secondary-container': '#03C6B2',
+        'dark-on-secondary-container': '#004D44',
+        'dark-tertiary': '#FFAFD3',
+        'dark-on-tertiary': '#620040',
+        'dark-tertiary-container': '#F06EB2',
+        'dark-on-tertiary-container': '#670043',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0F1321',
+        'dark-on-background': '#DFE1F6',
+        'dark-surface': '#0F1321',
+        'dark-surface-dim': '#0F1321',
+        'dark-surface-bright': '#353948',
+        'dark-surface-container-lowest': '#090E1B',
+        'dark-surface-container-low': '#171B29',
+        'dark-surface-container': '#1B1F2E',
+        'dark-surface-container-high': '#252938',
+        'dark-surface-container-highest': '#303444',
+        'dark-on-surface': '#DFE1F6',
+        'dark-surface-variant': '#474553',
+        'dark-on-surface-variant': '#C9C4D5',
+        'dark-outline': '#928F9E',
+        'dark-outline-variant': '#474553',
+        'dark-inverse-surface': '#DFE1F6',
+        'dark-inverse-on-surface': '#2C303F',
+        'dark-inverse-primary': '#5D4DBC',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Instrument Serif"', 'sans-serif'],
+        'headline': ['"Instrument Serif"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-lg': ['24px', { lineHeight: '32px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.4px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-dark-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top Header -->
+    <header class="w-full max-w-6xl mx-auto px-gutter-lg py-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
+      <a href="../accueil-desktop/AccueilDesktop.html" class="flex items-center gap-gutter-sm text-dark-on-surface hover:text-dark-primary transition-colors duration-state-change">
+        <span class="w-10 h-10 rounded bg-dark-surface-container border border-dark-outline-variant flex items-center justify-center text-dark-primary">
+          <span class="material-symbols-outlined">menu_book</span>
+        </span>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Encycla MindMaze</span>
+      </a>
+
+      <nav aria-label="Utilitaires joueur" class="flex flex-wrap items-center gap-gutter-sm">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Bouclier et succès" class="inline-flex items-center justify-center w-10 h-10 rounded bg-dark-surface-container text-dark-primary border border-dark-outline-variant hover:bg-dark-surface-container-high transition-colors duration-state-change">
+          <span class="material-symbols-outlined">shield</span>
+        </button>
+        <a href="../creer-salon-desktop/CreerSalonDesktop.html" aria-label="Créer un salon privé" class="inline-flex items-center justify-center w-10 h-10 rounded bg-dark-surface-container text-dark-secondary border border-dark-outline-variant hover:bg-dark-surface-container-high transition-colors duration-state-change">
+          <span class="material-symbols-outlined">add_circle</span>
+        </a>
+        <a href="../rejoindre-code-desktop/RejoindreCodeDesktop.html" aria-label="Rejoindre des amis" class="inline-flex items-center justify-center w-10 h-10 rounded bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant hover:bg-dark-surface-container-high transition-colors duration-state-change">
+          <span class="material-symbols-outlined">group</span>
+        </a>
+
+        <!-- Player Pill -->
+        <div class="flex flex-wrap items-center gap-gutter-sm px-3 py-1.5 rounded bg-dark-surface-container border border-dark-outline-variant">
+          <span class="w-8 h-8 rounded-full bg-dark-surface-container-high flex items-center justify-center text-gold">
+            <span class="material-symbols-outlined">explore</span>
+          </span>
+          <div class="flex flex-col">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface leading-tight">Camille Laurent</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-primary leading-tight">Niv. 4 Érudit</span>
+          </div>
+          <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full bg-dark-surface-container-high border border-dark-outline-variant text-gold font-mono tabular-nums ml-1">
+            <span data-design-text-token="mono-sm" class="text-mono-sm font-mono">1 240 XP</span>
+          </span>
+        </div>
+
+        <span class="inline-flex items-center justify-center px-3 h-10 rounded bg-dark-surface-container border border-dark-outline-variant font-label text-label-sm text-dark-on-surface-variant">
+          FR
+        </span>
+      </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 w-full max-w-6xl mx-auto px-gutter-lg pb-section flex flex-col gap-section">
+      <!-- Hero -->
+      <section class="pt-gutter-md flex flex-col items-center text-center gap-gutter-md">
+        <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-3 py-1 rounded-full bg-dark-surface-container border border-dark-outline-variant text-dark-primary font-label">
+          <span data-design-text-token="label-sm" class="text-label-sm font-label uppercase">Le jeu de l’encyclopédie visuelle</span>
+        </span>
+        <h1 data-design-text-token="display-lg" class="font-headline text-display-lg text-dark-on-surface text-balance">
+          Encycla MindMaze
+        </h1>
+        <p data-design-text-token="body-lg" class="font-body text-body-lg text-dark-on-surface-variant max-w-2xl text-pretty">
+          Identifiez le sujet, répondez avant la fin du chrono, puis découvrez l’histoire derrière l’image. Jouez en solo, défiez vos amis dans un salon privé ou lancez-vous dans une partie en ligne.
+        </p>
+      </section>
+
+      <!-- 4 Game Mode Cards -->
+      <section aria-label="Modes de jeu" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
+        <!-- Solo Classique -->
+        <a href="../solo-classique-desktop/SoloClassiqueDesktop.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="relative overflow-hidden rounded-lg bg-dark-surface-container border border-dark-outline-variant min-h-72 p-6 flex flex-col items-center justify-end text-center gap-3 transition-transform duration-state-change ease-state-change hover:-translate-y-1 hover:border-dark-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-dark-primary">
+          <img src="images/image_1.png" alt="Vue orbitale de la Terre de nuit" class="absolute inset-0 w-full h-full object-cover opacity-55">
+          <div class="absolute inset-0 bg-gradient-to-t from-dark-surface-container-lowest via-dark-surface/75 to-transparent"></div>
+          <div class="relative z-10 w-14 h-14 rounded-full bg-dark-surface-container/90 border border-dark-outline-variant flex items-center justify-center text-dark-primary">
+            <span class="material-symbols-outlined">public</span>
+          </div>
+          <header class="relative z-10 flex flex-col gap-1">
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">Solo Classique</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">10 niveaux de difficulté croissante</p>
+          </header>
+        </a>
+
+        <!-- Solo Sujet -->
+        <a href="../solo-sujet-desktop/SoloSujetDesktop.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="relative overflow-hidden rounded-lg bg-dark-surface-container border border-dark-outline-variant min-h-72 p-6 flex flex-col items-center justify-end text-center gap-3 transition-transform duration-state-change ease-state-change hover:-translate-y-1 hover:border-dark-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-dark-secondary">
+          <img src="images/image_2.png" alt="Boussole ancienne et loupe de collection" class="absolute inset-0 w-full h-full object-cover opacity-55">
+          <div class="absolute inset-0 bg-gradient-to-t from-dark-surface-container-lowest via-dark-surface/75 to-transparent"></div>
+          <div class="relative z-10 w-14 h-14 rounded-full bg-dark-surface-container/90 border border-dark-outline-variant flex items-center justify-center text-dark-secondary">
+            <span class="material-symbols-outlined">category</span>
+          </div>
+          <header class="relative z-10 flex flex-col gap-1">
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">Solo Sujet</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">Choisissez votre catégorie</p>
+          </header>
+        </a>
+
+        <!-- Salon privé -->
+        <a href="../creer-salon-desktop/CreerSalonDesktop.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="relative overflow-hidden rounded-lg bg-dark-surface-container border border-dark-outline-variant min-h-72 p-6 flex flex-col items-center justify-end text-center gap-3 transition-transform duration-state-change ease-state-change hover:-translate-y-1 hover:border-dark-tertiary focus-visible:outline focus-visible:outline-2 focus-visible:outline-dark-tertiary">
+          <img src="images/image_3.png" alt="Table de jeu de société et cartes éclairées" class="absolute inset-0 w-full h-full object-cover opacity-55">
+          <div class="absolute inset-0 bg-gradient-to-t from-dark-surface-container-lowest via-dark-surface/75 to-transparent"></div>
+          <div class="relative z-10 w-14 h-14 rounded-full bg-dark-surface-container/90 border border-dark-outline-variant flex items-center justify-center text-dark-tertiary">
+            <span class="material-symbols-outlined">swords</span>
+          </div>
+          <header class="relative z-10 flex flex-col gap-1">
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">Salon privé</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">Défiez vos amis avec un code</p>
+          </header>
+        </a>
+
+        <!-- Jouer en ligne -->
+        <a href="../jouer-en-ligne-desktop/JouerEnLigneDesktop.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="relative overflow-hidden rounded-lg bg-dark-surface-container border border-dark-outline-variant min-h-72 p-6 flex flex-col items-center justify-end text-center gap-3 transition-transform duration-state-change ease-state-change hover:-translate-y-1 hover:border-success focus-visible:outline focus-visible:outline-2 focus-visible:outline-success">
+          <img src="images/image_4.png" alt="Manette de jeu éclairée en studio" class="absolute inset-0 w-full h-full object-cover opacity-55">
+          <div class="absolute inset-0 bg-gradient-to-t from-dark-surface-container-lowest via-dark-surface/75 to-transparent"></div>
+          <div class="relative z-10 w-14 h-14 rounded-full bg-dark-surface-container/90 border border-dark-outline-variant flex items-center justify-center text-success">
+            <span class="material-symbols-outlined">wifi</span>
+          </div>
+          <header class="relative z-10 flex flex-col gap-1">
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">Jouer en ligne</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">Parties rapides en temps réel</p>
+          </header>
+        </a>
+      </section>
+
+      <!-- Secondary Quick Actions -->
+      <section aria-label="Accès rapides" class="flex flex-wrap items-center justify-center gap-gutter-md">
+        <a href="../creer-salon-desktop/CreerSalonDesktop.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant font-label hover:bg-dark-surface-container-high transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-dark-tertiary" aria-hidden="true">add_box</span>
+          <span data-design-text-token="label-lg" class="text-label-lg font-label">Créer un salon privé</span>
+        </a>
+        <a href="../rejoindre-code-desktop/RejoindreCodeDesktop.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant font-label hover:bg-dark-surface-container-high transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-dark-primary" aria-hidden="true">pin</span>
+          <span data-design-text-token="label-lg" class="text-label-lg font-label">Rejoindre avec un code</span>
+        </a>
+        <a href="../classement-desktop/ClassementDesktop.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant font-label hover:bg-dark-surface-container-high transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-gold" aria-hidden="true">emoji_events</span>
+          <span data-design-text-token="label-lg" class="text-label-lg font-label">Classement</span>
+        </a>
+      </section>
+
+      <!-- Comment jouer -->
+      <section aria-labelledby="how-to-play-title" class="rounded-lg bg-dark-surface-container-low border border-dark-outline-variant p-gutter-xl flex flex-col gap-gutter-lg">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <h2 id="how-to-play-title" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface">
+            Comment jouer
+          </h2>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">4 règles essentielles</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md items-stretch">
+          <article class="rounded bg-dark-surface-container border border-dark-outline-variant p-5 flex items-start gap-gutter-md h-full">
+            <span class="w-10 h-10 shrink-0 rounded bg-dark-surface-container-high flex items-center justify-center text-dark-primary">
+              <span class="material-symbols-outlined">timer</span>
+            </span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface text-pretty">
+              Choisissez la bonne réponse avant que le chrono n’atteigne zéro.
+            </p>
+          </article>
+
+          <article class="rounded bg-dark-surface-container border border-dark-outline-variant p-5 flex items-start gap-gutter-md h-full">
+            <span class="w-10 h-10 shrink-0 rounded bg-dark-surface-container-high flex items-center justify-center text-gold">
+              <span class="material-symbols-outlined">bolt</span>
+            </span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface text-pretty">
+              Les réponses rapides et les séries rapportent des points bonus.
+            </p>
+          </article>
+
+          <article class="rounded bg-dark-surface-container border border-dark-outline-variant p-5 flex items-start gap-gutter-md h-full">
+            <span class="w-10 h-10 shrink-0 rounded bg-dark-surface-container-high flex items-center justify-center text-dark-error">
+              <span class="material-symbols-outlined">favorite</span>
+            </span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface text-pretty">
+              Une mauvaise réponse coûte une vie ; après trois erreurs, vous êtes éliminé.
+            </p>
+          </article>
+
+          <article class="rounded bg-dark-surface-container border border-dark-outline-variant p-5 flex items-start gap-gutter-md h-full">
+            <span class="w-10 h-10 shrink-0 rounded bg-dark-surface-container-high flex items-center justify-center text-dark-secondary">
+              <span class="material-symbols-outlined">auto_stories</span>
+            </span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface text-pretty">
+              Après chaque question, lisez l’article qui se cache derrière l’image.
+            </p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full max-w-6xl mx-auto px-gutter-lg py-gutter-lg border-t border-dark-outline-variant flex items-center justify-center">
+      <p data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">
+        Touches 1–4 ou A–D pour répondre • Encycla MindMaze
+      </p>
+    </footer>
+  </div>
+
+
+</body></html>
