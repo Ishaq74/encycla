@@ -12,6 +12,12 @@ Guide de mise en production : Docker, Compose, Caddy, sauvegardes, sondes et mis
 - Une destination de **sauvegarde** hors serveur pour la base SQLite.
 - Pour TikTok : une clé API serveur TikRelay (adaptateur hébergé recommandé, sans cookie TikTok). Le connecteur historique sous AGPL est un opt-in séparé ([LICENSES.md](../LICENSES.md) §3).
 
+## Déploiement Render
+
+Le dépôt contient un Blueprint Render prêt à être synchronisé depuis **`Ishaq74/encycla` → `main`**. Suivre le [guide Render dédié](render.md) pour créer le service, vérifier le disque persistant, conserver les secrets côté serveur et effectuer la recette après déploiement.
+
+**Attention :** Render exige un service Web payant pour attacher un disque persistant. Le Blueprint utilise SQLite sur ce disque et une seule instance ; le plan gratuit ne convient pas à cette configuration.
+
 ## Mise en ligne (Docker + Caddy)
 
 ```bash
