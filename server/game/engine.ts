@@ -217,7 +217,13 @@ function startQuestion(state: GameState, now: number, deps: EngineDeps): Interna
         state.usedQuestionIds,
         deps.random,
         state.mode === 'CONTEST'
-          ? [...new Set(Object.values(state.players).filter(isActive).map((player) => player.language ?? state.language))]
+          ? [
+              ...new Set(
+                Object.values(state.players)
+                  .filter(isActive)
+                  .map((player) => player.language ?? state.language),
+              ),
+            ]
           : state.language,
       );
 
@@ -990,7 +996,13 @@ function handleGameStart(
     state.usedQuestionIds,
     deps.random,
     state.mode === 'CONTEST'
-      ? [...new Set(Object.values(state.players).map((player) => player.language ?? state.language))]
+      ? [
+          ...new Set(
+            Object.values(state.players)
+              .filter(isActive)
+              .map((player) => player.language ?? state.language),
+          ),
+        ]
       : state.language,
   );
   if (!preloaded) {
