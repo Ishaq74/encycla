@@ -117,7 +117,7 @@ export function createApp(options: AppOptions = {}): Express {
   app.use((_request, response, next) => {
     response.setHeader(
       'Permissions-Policy',
-      'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()',
+      'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
     );
     next();
   });
