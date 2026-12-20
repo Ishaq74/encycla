@@ -216,7 +216,9 @@ function startQuestion(state: GameState, now: number, deps: EngineDeps): Interna
         state.category,
         state.usedQuestionIds,
         deps.random,
-        state.language,
+        state.mode === 'CONTEST'
+          ? [...new Set(Object.values(state.players).map((player) => player.language ?? state.language))]
+          : state.language,
       );
 
   if (!selection) {
@@ -257,6 +259,7 @@ function startQuestion(state: GameState, now: number, deps: EngineDeps): Interna
       .map((player) => player.id),
     continueReady: [],
     lastReveal: null,
+    lastQuestion: null,
     lastResults: null,
     shouldEndAfterReveal: false,
   };
@@ -450,6 +453,7 @@ function resolveQuestion(state: GameState, now: number): InternalResult {
     questionParticipantIds: [],
     continueReady: [],
     lastReveal: revealFor(runtime),
+    lastQuestion: runtime,
     lastResults: results,
     shouldEndAfterReveal: earlyFinish,
   };
@@ -985,7 +989,9 @@ function handleGameStart(
     state.category,
     state.usedQuestionIds,
     deps.random,
-    state.language,
+    state.mode === 'CONTEST'
+      ? [...new Set(Object.values(state.players).map((player) => player.language ?? state.language))]
+      : state.language,
   );
   if (!preloaded) {
     return reject(state, 'NO_QUESTIONS_AVAILABLE', 'No question is available for this room.');
