@@ -136,7 +136,9 @@ export function selectQuestion(
   const playable =
     typeof language === 'string'
       ? offeredIn(questions, language)
-      : questions.filter((question) => requestedLanguages.every((entry) => isOfferedIn(question, entry)));
+      : questions.filter((question) =>
+          requestedLanguages.every((entry) => isOfferedIn(question, entry)),
+        );
   const wanted = normalizeCategory(category);
   const eligible =
     wanted === null ? playable : playable.filter((question) => question.category === wanted);
