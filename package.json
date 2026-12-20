@@ -7,8 +7,8 @@
   "packageManager": "pnpm@10.28.0",
   "type": "module",
   "scripts": {
-    "dev": "concurrently -k -n client,server \"vite\" \"tsx watch server/index.ts\"",
-    "dev:client": "vite",
+    "dev": "node scripts/optimize-inspiration.mjs && concurrently -k -n client,server \"vite\" \"tsx watch server/index.ts\"",
+    "dev:client": "node scripts/optimize-inspiration.mjs && vite",
     "dev:server": "tsx watch server/index.ts",
     "server": "tsx server/index.ts",
     "build": "pnpm run build:client && pnpm run build:server",
