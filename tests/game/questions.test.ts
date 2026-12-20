@@ -143,9 +143,7 @@ describe('question language', () => {
 
     const { translations, ...base } = question;
     const frenchOnly = { ...base, translations: { ar: translations?.ar } };
-    expect(
-      selectQuestion([frenchOnly], null, [], sequence([0.5]), ['fr', 'en']),
-    ).toBeNull();
+    expect(selectQuestion([frenchOnly], null, [], sequence([0.5]), ['fr', 'en'])).toBeNull();
   });
 
   it('reports the language of the article text, which may be another Wikipedia (D-108)', () => {
