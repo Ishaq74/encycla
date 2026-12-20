@@ -209,7 +209,7 @@ export class QueueManager {
       const target = targetFor(first.selection.mode);
       const oldestWait = Math.min(...queue.map((entry) => entry.waitingSince));
       if (
-        queue.length >= target &&
+        queue.length >= 3 &&
         queue.length < target &&
         now - oldestWait >= SMALL_ROOM_AFTER_MS
       ) {
