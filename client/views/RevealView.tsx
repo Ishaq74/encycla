@@ -97,6 +97,11 @@ export function RevealView() {
                           title={`${player.displayName}: ${result.correct ? t('verdict.correct') : t('verdict.incorrect')}`}
                         >
                           <Avatar emoji={player.avatar} size={32} />
+                          <bdi className="expedition-answer-name">
+                            {player.displayName.length > 9
+                              ? `${player.displayName.slice(0, 8)}…`
+                              : player.displayName}
+                          </bdi>
                           <span className="expedition-answer-verdict" aria-hidden="true">
                             {result.correct ? '✓' : '✕'}
                           </span>
