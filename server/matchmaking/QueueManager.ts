@@ -14,7 +14,7 @@ export interface QueueSelection {
   mode: GameMode;
   category: string | null;
   difficulty: Difficulty | null;
-  /** Players are only matched with others who want the same question language. */
+  /** Preferred content language; CONTEST queues intentionally ignore it when matching. */
   language?: Language;
 }
 
@@ -71,7 +71,8 @@ interface Proposal {
 }
 
 export function queueKey(selection: QueueSelection): string {
-  const languageKey = selection.mode === 'CONTEST' ? '' : (selection.language ?? DEFAULT_LANGUAGE);
+  const languageKey =
+    selection.mode === 'CONTEST' ? '' : (selection.language ?? DEFAULT_LANGUAGE);
   return `${selection.mode}|${selection.difficulty ?? ''}|${selection.category ?? ''}|${languageKey}`;
 }
 
