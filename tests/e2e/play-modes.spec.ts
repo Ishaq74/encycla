@@ -252,7 +252,7 @@ for (const language of LANGUAGES) {
           .locator('#category')
           .getByRole('button', { name: /Chiens et chats|Dogs & Cats|الكلاب والقطط/ });
         await press(page, subjectCategory, touch);
-        await press(page, page.getByRole('button', { name: t('setup.startQueue') }), touch);
+        await press(page, page.getByRole('button', { name: t('setup.startDuel') }), touch);
         if (index === 0) {
           await expect(page.getByRole('heading', { name: t('queue.searching') })).toBeVisible();
           await noHorizontalScroll(page);
