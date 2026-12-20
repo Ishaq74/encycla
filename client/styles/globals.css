@@ -320,7 +320,7 @@
 
 .expedition-modal-panel {
   width: min(1080px, calc(100vw - 48px));
-  max-width: min(1080px, calc(100vw - 48px));
+  max-width: min(28rem, calc(100vw - 48px));
   max-height: calc(100dvh - 40px);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -330,6 +330,7 @@
 }
 
 .expedition-modal-panel:has(.expedition-setup) {
+  max-width: min(1080px, calc(100vw - 48px));
   overflow: visible;
 }
 
