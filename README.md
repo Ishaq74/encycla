@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/brand/encycla-logo-on-light.png" alt="Encycla MindMaze" width="420">
+  <img src="public/brand/encycla-logo-on-light.png" alt="Encycla" width="420">
 </p>
 
 <p align="center">
@@ -22,7 +22,7 @@
 
 ## Qu'est-ce qu'Encycla ?
 
-**Encycla MindMaze** est un quiz visuel multijoueur en temps réel. Chaque question montre une vraie photo de Wikimedia Commons (un animal, un drapeau, un monument, une planète, un plat…) et propose quatre réponses. Après chaque question, l'article Wikipédia correspondant s'affiche : on joue, puis on apprend.
+**Encycla** est un quiz visuel multijoueur en temps réel. Chaque question montre une vraie photo de Wikimedia Commons (un animal, un drapeau, un monument, une planète, un plat…) et propose quatre réponses. Après chaque question, l'article Wikipédia correspondant s'affiche : on joue, puis on apprend.
 
 - **3 329 questions** dans **23 catégories** (dont Chiens et chats, Monuments arabes et islamiques, Plats du monde, Villes, Peintres), toutes générées depuis Wikipédia, Wikidata et Wikimedia Commons, avec auteur, licence et permalien de révision ; **aucun contenu inventé**.
 - **Trois langues** : français (par défaut), anglais et arabe (mise en page de droite à gauche).
