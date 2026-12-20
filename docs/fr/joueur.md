@@ -83,7 +83,7 @@ L’application expose un **manifeste** (`/manifest.webmanifest`) et des icônes
 ## Langues et affichage de droite à gauche
 
 - **Français** par défaut, **anglais** (`en`) et **arabe** (`ar`, de droite à gauche).
-- Les questions sont dans la **langue du salon** (« Langue des questions ») ; chaque joueur garde son interface dans sa langue. Le matchmaking apparie les joueurs de même langue.
+- En solo et dans les salons ordinaires, le contenu suit la langue choisie pour la partie. En **CONTEST (duel)**, chaque joueur reçoit les questions, réponses, explications et articles dans sa propre langue. Les duels publics et privés peuvent mélanger français, anglais et arabe ; la question, l'ordre des réponses et le score restent communs.
 - Traductions : nom de l’article Wikipédia ou libellé Wikidata de la langue ; sinon le nom scientifique (êtres vivants) ; sinon le nom d’origine ; sinon la question n’est pas proposée dans cette langue. **Jamais de français par défaut.** Banque actuelle : 3 329 questions au total, dont 3 320 jouables en anglais et 3 264 en arabe.
 
 | Arabe, ordinateur | Arabe, mobile |
