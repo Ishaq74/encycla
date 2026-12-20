@@ -56,6 +56,7 @@ export const ar: Record<MessageKey, Message> = {
   'common.loading': 'جارٍ التحميل…',
   'common.unknown': 'غير معروف',
   'common.all': 'الكل',
+  'common.fastest': 'الأسرع',
   'common.score': 'النقاط',
   'common.lives': 'الأرواح',
   'common.streak': 'السلسلة',
