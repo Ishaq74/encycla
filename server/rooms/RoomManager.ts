@@ -689,7 +689,9 @@ export class RoomManager {
           toPublicState(
             room.state,
             serverNow,
-            room.state.mode === 'CONTEST' ? player.language ?? room.state.language : room.state.language,
+            room.state.mode === 'CONTEST'
+              ? player.language ?? room.state.language
+              : room.state.language,
           ),
         ),
       ]),
