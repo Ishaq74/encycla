@@ -140,7 +140,8 @@ export const en: Record<MessageKey, Message> = {
   'setup.difficulty': 'Difficulty',
   'setup.maxPlayers': 'Maximum players',
   'setup.questionLanguage': 'Question language',
-  'setup.duelLanguageHint': 'Each player sees the questions, answers and articles in their own language.',
+  'setup.duelLanguageHint':
+    'Each player sees the questions, answers and articles in their own language.',
   'setup.startSolo': 'Start',
   'setup.startQueue': 'Find a match',
   'setup.startDuel': 'Start duel',
