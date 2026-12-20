@@ -672,7 +672,7 @@ Règles :
 ## 18. i18n et marque
 
 - Produit : **Encycla**.
-- Jeu : **Encycla MindMaze**.
+- Jeu : **Encycla**.
 - Le nom de la marque encyclopédique historique est interdit partout.
 - UI et contenu : **français par défaut**, avec l'anglais et l'arabe (RTL) disponibles (D-84 à D-95).
 - Documentation : français.
