@@ -27,8 +27,11 @@ export function ArticleView() {
 
   const phaseToken = room?.phaseToken ?? null;
   useEffect(() => {
-    if (!phaseToken || room?.isTikTok || paused || me?.status !== 'CONNECTED') return undefined;
-    sentToken.current = null;
+    if (!phaseToken || room?.isTikTok || paused || me?.status !== 'CONNECTED') {
+      setAutoCountdown(null);
+      return undefined;
+    }
+    if (sentToken.current === phaseToken) return undefined;
     setAutoCountdown(5);
     autoCountdownInterval.current = setInterval(() => {
       setAutoCountdown((current) => (current === null ? null : Math.max(0, current - 1)));
