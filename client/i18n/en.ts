@@ -3,11 +3,11 @@ import type { Message } from './types';
 
 export const en: Record<MessageKey, Message> = {
   // ---- application
-  'app.title': 'Encycla MindMaze',
+  'app.title': 'Encycla',
   'app.wordmark': 'Encycla',
   'app.tagline': 'The visual encyclopedia game',
   'app.homeAria': 'Encycla home',
-  'app.documentTitle': 'Encycla MindMaze — the visual encyclopedia game',
+  'app.documentTitle': 'Encycla — the visual encyclopedia game',
   'lang.label': 'Language',
   'lang.switcherAria': 'Choose the interface language',
   'audio.on': 'Sound on. Turn sound off',
