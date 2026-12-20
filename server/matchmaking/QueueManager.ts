@@ -163,7 +163,11 @@ export class QueueManager {
   }
 
   /** Players of a cancelled public room go back to the front of their queue. */
-  requeue(playerIds: string[], selection: QueueSelection): void {
+  requeue(
+    playerIds: string[],
+    selection: QueueSelection,
+    languages: Record<string, Language> = {},
+  ): void {
     const now = this.now();
     const key = queueKey(selection);
     for (const id of playerIds) {
@@ -171,7 +175,13 @@ export class QueueManager {
       if (!identity || this.entries.has(id) || !this.options.isConnected(id)) {
         continue;
       }
-      this.entries.set(id, { identity, key, selection, queuedAt: now, waitingSince: now });
+      this.entries.set(id, {
+        identity: { ...identity, language: languages[id] ?? identity.language ?? selection.language ?? DEFAULT_LANGUAGE },
+        key,
+        selection: { ...selection, language: languages[id] ?? selection.language },
+        queuedAt: now,
+        waitingSince: now,
+      });
     }
     this.afterChange(key);
   }
