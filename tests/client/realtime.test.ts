@@ -126,7 +126,7 @@ describe('player socket', () => {
 
     socket.serverEmit('QUEUE_STATE', {
       position: 2,
-      targetPlayers: 4,
+      targetPlayers: 3,
       queuedAt: 1,
       proposal: null,
     });
@@ -238,10 +238,10 @@ describe('gameActions', () => {
 
   it('joins and leaves the queue', async () => {
     fetchMock.mockResolvedValueOnce(
-      jsonResponse({ queued: true, position: 1, targetPlayers: 4, queuedAt: 5 }, 202),
+      jsonResponse({ queued: true, position: 1, targetPlayers: 3, queuedAt: 5 }, 202),
     );
     await realtime.gameActions.joinQueue({ mode: 'CLASSIC', category: null, difficulty: null });
-    expect(useGameStore.getState().queue).toMatchObject({ position: 1, targetPlayers: 4 });
+    expect(useGameStore.getState().queue).toMatchObject({ position: 1, targetPlayers: 3 });
     fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }));
     await realtime.gameActions.leaveQueue();
     expect(useGameStore.getState().queue).toBeNull();
@@ -273,7 +273,7 @@ describe('gameActions', () => {
     const socket = connect();
     useGameStore
       .getState()
-      .setQueue({ position: 1, targetPlayers: 4, queuedAt: 1, proposal: null });
+      .setQueue({ position: 1, targetPlayers: 3, queuedAt: 1, proposal: null });
     useGameStore
       .getState()
       .setProposal({ proposalId: 'p', playerCount: 2, expiresAt: 1, voted: false });
