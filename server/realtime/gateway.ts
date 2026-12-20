@@ -309,7 +309,7 @@ export class Gateway implements RoomEmitter {
         id: player.id,
         pseudo: player.pseudo,
         avatar: player.avatar,
-        language: payload.language,
+        ...(payload.language ? { language: payload.language } : {}),
       });
       this.sendState(socket, code, player.id);
       return { roomCode: code };
