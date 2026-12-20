@@ -5,181 +5,181 @@ description: "Dark-first visual encyclopedia trivia design system pairing deep m
 
 ## Overview
 
-Encycla MindMaze is a fast-paced visual encyclopedia game where players identify subjects against the clock, build answer streaks, and unlock the story behind each image. The interface balances arcade immediacy with editorial curiosity: deep midnight-navy surfaces eliminate glare and let photography and illustrations command attention, while luminous periwinkle, teal, and rose accents distinguish game modes and live feedback.
+Encycla MindMaze is a nocturnal visual encyclopedia expedition where players explore mysterious imagery with a spotlight loupe, answer before the warm light fades, and uncover the story behind each subject. The interface blends *Myst*-inspired architectural stillness with an antique exploration atlas: deep midnight-blue and stone surfaces frame the artwork, while ivory typography, subtle brass hairlines, and warm amber light guide every choice.
 
-- **Audience:** Curious trivia players, friend groups in private rooms, and competitive online challengers across desktop and mobile web.
-- **Style:** Dark-first modern arcade-editorial—structured tonal layers, subtle ghost borders, crisp pill badges, and high-contrast interactive cards.
+- **Audience:** Curious explorers, solo players, and friend groups on desktop and mobile web.
+- **Style:** Nocturnal exploration atlas—deep midnight blue, carved stone, warm ivory, subtle brass, and editorial typography without SaaS chrome or neon clutter.
 
 ## Colors
 
-The palette is anchored by a luminous **Periwinkle Indigo** primary (`#C8BFFF` in dark mode, `#5D4DBC` in light mode) over deep **Midnight Navy** surfaces (`#0F1321` to `#303444`), preserving the atmospheric depth of the reference home screen while ensuring WCAG AA legibility.
+The palette is anchored by **Subtle Brass** (`#D4AF63` in dark mode, `#8A6823` in light mode) and **Warm Light** (`#F5B971`) over **Midnight Blue** (`#0A101D`) and **Stone** (`#141D2E` to `#26334D`) surfaces, with **Ivory** (`#F3ECE0`) typography.
 
-- **Primary:** Guides primary actions, active mode highlights, and player progression.
-- **Secondary:** Marks Solo Sujet, category exploration, and positive discovery moments.
-- **Tertiary:** Highlights competitive duels, private room challenges, and streak bonuses.
-- **Gold & Success:** Top-level semantic accents for XP counters, leaderboard ranks, and confirmed answers.
+- **Primary (Brass):** Guides primary expedition CTAs, active loupe reticles, and selected destinations.
+- **Secondary (Warm Light / Amber):** Marks active timer filaments, streaks, and discovery highlights.
+- **Tertiary (Slate Sky / Sage):** Distinguishes multiplayer paths and completed encyclopedic articles.
+- **Gold & Success:** Semantic accents for XP, leaderboard ranks, and confirmed answers.
 
 ```yaml
 colors:
-  gold: "#FBBF24"
-  success: "#34D399"
-  warning: "#F59E0B"
+  gold: "#D4AF63"
+  success: "#4ADE80"
+  warning: "#F5B971"
   light:
-    primary: "#5D4DBC"
+    primary: "#8A6823"
     on-primary: "#FFFFFF"
-    primary-container: "#9B8CFF"
-    on-primary-container: "#31198F"
-    secondary: "#006B5F"
+    primary-container: "#E8D5A7"
+    on-primary-container: "#3B2A07"
+    secondary: "#2B5B6C"
     on-secondary: "#FFFFFF"
-    secondary-container: "#62FAE3"
-    on-secondary-container: "#007165"
-    tertiary: "#A43073"
+    secondary-container: "#CBE6EF"
+    on-secondary-container: "#0F313D"
+    tertiary: "#4B6358"
     on-tertiary: "#FFFFFF"
-    tertiary-container: "#F06EB2"
-    on-tertiary-container: "#670043"
-    error: "#BA1A1A"
+    tertiary-container: "#CFE2D8"
+    on-tertiary-container: "#182E24"
+    error: "#B42318"
     on-error: "#FFFFFF"
-    error-container: "#FFDAD6"
-    on-error-container: "#93000A"
-    background: "#FAF8FF"
-    on-background: "#171B29"
-    surface: "#FAF8FF"
-    surface-dim: "#D6D9ED"
-    surface-bright: "#FAF8FF"
+    error-container: "#FEE4E2"
+    on-error-container: "#7A271A"
+    background: "#F5F0E6"
+    on-background: "#141D2E"
+    surface: "#F5F0E6"
+    surface-dim: "#E6DEC8"
+    surface-bright: "#FAF7F0"
     surface-container-lowest: "#FFFFFF"
-    surface-container-low: "#F3F2FF"
-    surface-container: "#EBEDFF"
-    surface-container-high: "#E4E7FC"
-    surface-container-highest: "#DFE1F6"
-    on-surface: "#171B29"
-    surface-variant: "#E5E0F1"
-    on-surface-variant: "#474553"
-    outline: "#787584"
-    outline-variant: "#C9C4D5"
-    inverse-surface: "#2C303F"
-    inverse-on-surface: "#EFF0FF"
-    inverse-primary: "#C8BFFF"
+    surface-container-low: "#EFE9DC"
+    surface-container: "#E7DFCE"
+    surface-container-high: "#DED4BF"
+    surface-container-highest: "#D4C8AF"
+    on-surface: "#141D2E"
+    surface-variant: "#DDD6C7"
+    on-surface-variant: "#4A5264"
+    outline: "#7A7467"
+    outline-variant: "#C7BFAE"
+    inverse-surface: "#141D2E"
+    inverse-on-surface: "#F3ECE0"
+    inverse-primary: "#D4AF63"
   dark:
-    primary: "#C8BFFF"
-    on-primary: "#2E158C"
-    primary-container: "#9B8CFF"
-    on-primary-container: "#31198F"
-    secondary: "#44E2CD"
-    on-secondary: "#003731"
-    secondary-container: "#03C6B2"
-    on-secondary-container: "#004D44"
-    tertiary: "#FFAFD3"
-    on-tertiary: "#620040"
-    tertiary-container: "#F06EB2"
-    on-tertiary-container: "#670043"
-    error: "#FFB4AB"
-    on-error: "#690005"
-    error-container: "#93000A"
-    on-error-container: "#FFDAD6"
-    background: "#0F1321"
-    on-background: "#DFE1F6"
-    surface: "#0F1321"
-    surface-dim: "#0F1321"
-    surface-bright: "#353948"
-    surface-container-lowest: "#090E1B"
-    surface-container-low: "#171B29"
-    surface-container: "#1B1F2E"
-    surface-container-high: "#252938"
-    surface-container-highest: "#303444"
-    on-surface: "#DFE1F6"
-    surface-variant: "#474553"
-    on-surface-variant: "#C9C4D5"
-    outline: "#928F9E"
-    outline-variant: "#474553"
-    inverse-surface: "#DFE1F6"
-    inverse-on-surface: "#2C303F"
-    inverse-primary: "#5D4DBC"
+    primary: "#D4AF63"
+    on-primary: "#0A101D"
+    primary-container: "#3B2E16"
+    on-primary-container: "#F3DFAC"
+    secondary: "#F5B971"
+    on-secondary: "#1F1406"
+    secondary-container: "#3D2A14"
+    on-secondary-container: "#FDE2BF"
+    tertiary: "#8CB4C9"
+    on-tertiary: "#0A1E29"
+    tertiary-container: "#1B3544"
+    on-tertiary-container: "#CBE6F5"
+    error: "#F87171"
+    on-error: "#2B0909"
+    error-container: "#5C1414"
+    on-error-container: "#FECACA"
+    background: "#0A101D"
+    on-background: "#F3ECE0"
+    surface: "#0A101D"
+    surface-dim: "#070B14"
+    surface-bright: "#26334D"
+    surface-container-lowest: "#070B14"
+    surface-container-low: "#101829"
+    surface-container: "#141D2E"
+    surface-container-high: "#1D283D"
+    surface-container-highest: "#26334D"
+    on-surface: "#F3ECE0"
+    surface-variant: "#2B374E"
+    on-surface-variant: "#B8B2A6"
+    outline: "#7B8599"
+    outline-variant: "#33415C"
+    inverse-surface: "#F3ECE0"
+    inverse-on-surface: "#141D2E"
+    inverse-primary: "#8A6823"
 ```
 
 ## Typography
 
-**Instrument Serif** gives the game title and encyclopedia article headlines an authoritative, museum-grade voice. **Instrument Sans** handles all UI controls, answer choices, and rules with high legibility across desktop and mobile. **Source Code Pro** renders countdown timers, XP, scores, and private room codes in tabular figures.
+**Cinzel** gives *ENCYCLA*, destination titles, and encyclopedia headings an engraved expedition-atlas voice. **Plus Jakarta Sans** handles all UI controls, answer choices, and article copy with crisp legibility. **JetBrains Mono** renders countdowns, coordinates, XP, and room codes in tabular figures.
 
 ```yaml
 typography:
   display-lg:
-    fontFamily: "Instrument Serif"
+    fontFamily: "Cinzel"
     fontSize: 56px
-    fontWeight: 400
-    lineHeight: 64px
-    letterSpacing: -0.5px
+    fontWeight: 700
+    lineHeight: 62px
+    letterSpacing: 1.5px
   display-lg-mobile:
-    fontFamily: "Instrument Serif"
-    fontSize: 32px
-    fontWeight: 400
-    lineHeight: 38px
-    letterSpacing: -0.25px
+    fontFamily: "Cinzel"
+    fontSize: 34px
+    fontWeight: 700
+    lineHeight: 40px
+    letterSpacing: 1px
   headline-lg:
-    fontFamily: "Instrument Serif"
-    fontSize: 36px
-    fontWeight: 400
-    lineHeight: 44px
-    letterSpacing: -0.25px
+    fontFamily: "Cinzel"
+    fontSize: 34px
+    fontWeight: 700
+    lineHeight: 42px
+    letterSpacing: 0.5px
   headline-lg-mobile:
-    fontFamily: "Instrument Serif"
-    fontSize: 28px
-    fontWeight: 400
-    lineHeight: 34px
-    letterSpacing: 0px
-  headline-md:
-    fontFamily: "Instrument Sans"
-    fontSize: 24px
+    fontFamily: "Cinzel"
+    fontSize: 26px
     fontWeight: 700
     lineHeight: 32px
-    letterSpacing: -0.2px
+    letterSpacing: 0.25px
+  headline-md:
+    fontFamily: "Cinzel"
+    fontSize: 24px
+    fontWeight: 600
+    lineHeight: 32px
+    letterSpacing: 0.25px
   title-lg:
-    fontFamily: "Instrument Sans"
+    fontFamily: "Plus Jakarta Sans"
     fontSize: 20px
     fontWeight: 600
     lineHeight: 28px
     letterSpacing: 0px
   title-md:
-    fontFamily: "Instrument Sans"
+    fontFamily: "Plus Jakarta Sans"
     fontSize: 16px
     fontWeight: 600
     lineHeight: 24px
     letterSpacing: 0px
   body-lg:
-    fontFamily: "Instrument Sans"
+    fontFamily: "Plus Jakarta Sans"
     fontSize: 16px
     fontWeight: 400
     lineHeight: 24px
     letterSpacing: 0px
   body-md:
-    fontFamily: "Instrument Sans"
+    fontFamily: "Plus Jakarta Sans"
     fontSize: 14px
     fontWeight: 400
     lineHeight: 20px
     letterSpacing: 0px
   label-lg:
-    fontFamily: "Instrument Sans"
+    fontFamily: "Plus Jakarta Sans"
     fontSize: 14px
     fontWeight: 600
     lineHeight: 20px
-    letterSpacing: 0.1px
+    letterSpacing: 0.2px
   label-sm:
-    fontFamily: "Instrument Sans"
+    fontFamily: "Plus Jakarta Sans"
     fontSize: 12px
     fontWeight: 600
     lineHeight: 16px
-    letterSpacing: 0.4px
+    letterSpacing: 0.5px
   mono-lg:
-    fontFamily: "Source Code Pro"
+    fontFamily: "JetBrains Mono"
     fontSize: 24px
     fontWeight: 700
     lineHeight: 32px
     letterSpacing: 0.5px
   mono-sm:
-    fontFamily: "Source Code Pro"
-    fontSize: 13px
+    fontFamily: "JetBrains Mono"
+    fontSize: 12px
     fontWeight: 600
     lineHeight: 18px
-    letterSpacing: 0.4px
+    letterSpacing: 0.8px
 ```
 
 ## Layout & Spacing

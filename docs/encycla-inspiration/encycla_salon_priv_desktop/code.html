@@ -1,0 +1,260 @@
+<!DOCTYPE html><html lang="fr" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Encycla — Salon privé (Desktop)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'gold': '#D4AF63',
+        'success': '#4ADE80',
+        'warning': '#F5B971',
+        'light-primary': '#8A6823',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E8D5A7',
+        'light-on-primary-container': '#3B2A07',
+        'light-secondary': '#2B5B6C',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#CBE6EF',
+        'light-on-secondary-container': '#0F313D',
+        'light-tertiary': '#4B6358',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#CFE2D8',
+        'light-on-tertiary-container': '#182E24',
+        'light-error': '#B42318',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEE4E2',
+        'light-on-error-container': '#7A271A',
+        'light-background': '#F5F0E6',
+        'light-on-background': '#141D2E',
+        'light-surface': '#F5F0E6',
+        'light-surface-dim': '#E6DEC8',
+        'light-surface-bright': '#FAF7F0',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EFE9DC',
+        'light-surface-container': '#E7DFCE',
+        'light-surface-container-high': '#DED4BF',
+        'light-surface-container-highest': '#D4C8AF',
+        'light-on-surface': '#141D2E',
+        'light-surface-variant': '#DDD6C7',
+        'light-on-surface-variant': '#4A5264',
+        'light-outline': '#7A7467',
+        'light-outline-variant': '#C7BFAE',
+        'light-inverse-surface': '#141D2E',
+        'light-inverse-on-surface': '#F3ECE0',
+        'light-inverse-primary': '#D4AF63',
+        'dark-primary': '#D4AF63',
+        'dark-on-primary': '#0A101D',
+        'dark-primary-container': '#3B2E16',
+        'dark-on-primary-container': '#F3DFAC',
+        'dark-secondary': '#F5B971',
+        'dark-on-secondary': '#1F1406',
+        'dark-secondary-container': '#3D2A14',
+        'dark-on-secondary-container': '#FDE2BF',
+        'dark-tertiary': '#8CB4C9',
+        'dark-on-tertiary': '#0A1E29',
+        'dark-tertiary-container': '#1B3544',
+        'dark-on-tertiary-container': '#CBE6F5',
+        'dark-error': '#F87171',
+        'dark-on-error': '#2B0909',
+        'dark-error-container': '#5C1414',
+        'dark-on-error-container': '#FECACA',
+        'dark-background': '#0A101D',
+        'dark-on-background': '#F3ECE0',
+        'dark-surface': '#0A101D',
+        'dark-surface-dim': '#070B14',
+        'dark-surface-bright': '#26334D',
+        'dark-surface-container-lowest': '#070B14',
+        'dark-surface-container-low': '#101829',
+        'dark-surface-container': '#141D2E',
+        'dark-surface-container-high': '#1D283D',
+        'dark-surface-container-highest': '#26334D',
+        'dark-on-surface': '#F3ECE0',
+        'dark-surface-variant': '#2B374E',
+        'dark-on-surface-variant': '#B8B2A6',
+        'dark-outline': '#7B8599',
+        'dark-outline-variant': '#33415C',
+        'dark-inverse-surface': '#F3ECE0',
+        'dark-inverse-on-surface': '#141D2E',
+        'dark-inverse-primary': '#8A6823',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Cinzel"', 'sans-serif'],
+        'headline': ['"Cinzel"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['34px', { lineHeight: '40px', letterSpacing: '1px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '42px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-lg': ['24px', { lineHeight: '32px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.8px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    html, body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface antialiased selection:bg-dark-primary selection:text-dark-on-primary">
+  <div class="min-h-[1024px] w-full flex flex-col justify-between bg-dark-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Header -->
+    <header class="w-full max-w-6xl mx-auto px-10 pt-8 flex flex-wrap items-center justify-between gap-4">
+      <a href="../expedition-multijoueur/ExpeditionMultijoueur.html" class="inline-flex items-center gap-2.5 text-dark-on-surface-variant hover:text-dark-primary transition-colors">
+        <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+        <span class="font-mono text-mono-sm uppercase tracking-widest">Quitter le salon</span>
+      </a>
+
+      <div class="flex items-center gap-3 px-4 py-1.5 rounded-full bg-dark-surface-container border border-dark-primary/50">
+        <span class="font-mono text-mono-sm text-dark-on-surface-variant">CODE D’INVITATION :</span>
+        <span class="font-mono text-title-md font-bold tracking-widest text-dark-primary">MIND-482</span>
+        <button type="button" id="copy-code-btn" aria-label="Copier le code" class="text-dark-primary hover:text-dark-secondary transition-colors">
+          <span class="material-symbols-outlined text-[18px]">content_copy</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Private Room Stage -->
+    <main class="flex-1 w-full max-w-6xl mx-auto px-10 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <!-- Left: Explorers Around the Table -->
+      <section class="lg:col-span-7 flex flex-col gap-5">
+        <div class="flex flex-col gap-1.5">
+          <span class="font-mono text-mono-sm uppercase tracking-widest text-dark-primary">Salon privé • 3 / 4 explorateurs prêts</span>
+          <h1 class="font-display text-headline-lg text-dark-on-surface">La table d’expédition</h1>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div class="rounded-md bg-dark-surface-container border border-dark-primary/60 p-4 flex items-center justify-between">
+            <div class="flex items-center gap-3.5">
+              <span class="w-10 h-10 rounded-full bg-dark-primary text-dark-on-primary font-display font-bold flex items-center justify-center">CL</span>
+              <div>
+                <p class="text-title-md text-dark-on-surface">Camille Laurent</p>
+                <p class="font-mono text-mono-sm text-dark-primary">Hôte • Érudit IV</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-success text-[20px]">check_circle</span>
+          </div>
+
+          <div class="rounded-md bg-dark-surface-container border border-dark-outline-variant/70 p-4 flex items-center justify-between">
+            <div class="flex items-center gap-3.5">
+              <span class="w-10 h-10 rounded-full bg-dark-surface-container-high border border-dark-outline-variant font-display font-bold text-dark-on-surface flex items-center justify-center">MV</span>
+              <div>
+                <p class="text-title-md text-dark-on-surface">Marc Vance</p>
+                <p class="font-mono text-mono-sm text-dark-on-surface-variant">Explorateur III</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-success text-[20px]">check_circle</span>
+          </div>
+
+          <div class="rounded-md bg-dark-surface-container border border-dark-outline-variant/70 p-4 flex items-center justify-between">
+            <div class="flex items-center gap-3.5">
+              <span class="w-10 h-10 rounded-full bg-dark-surface-container-high border border-dark-outline-variant font-display font-bold text-dark-on-surface flex items-center justify-center">IM</span>
+              <div>
+                <p class="text-title-md text-dark-on-surface">Inès Moreau</p>
+                <p class="font-mono text-mono-sm text-dark-on-surface-variant">Maître II</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-success text-[20px]">check_circle</span>
+          </div>
+
+          <div class="rounded-md border border-dashed border-dark-outline-variant/70 p-4 flex items-center justify-center gap-2 text-dark-on-surface-variant">
+            <span class="material-symbols-outlined text-[19px]">hourglass_empty</span>
+            <span class="font-mono text-mono-sm">En attente d’un invité…</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Expedition Parameters (Integrated, No Form Clutter) -->
+      <aside class="lg:col-span-5 rounded-md bg-dark-surface-container border border-dark-outline-variant/70 p-6 flex flex-col gap-5">
+        <div class="border-b border-dark-outline-variant/50 pb-3 flex items-center justify-between">
+          <h2 class="font-display text-headline-md text-dark-on-surface">Parcours du salon</h2>
+          <span class="font-mono text-mono-sm text-dark-primary">10 PLANCHES</span>
+        </div>
+
+        <div class="flex flex-col gap-4">
+          <div class="flex flex-col gap-2">
+            <span class="font-mono text-mono-sm uppercase text-dark-on-surface-variant">Univers</span>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" class="px-3 py-1.5 rounded bg-dark-primary text-dark-on-primary text-label-lg">Toutes les planches</button>
+              <button type="button" class="px-3 py-1.5 rounded bg-dark-surface-container-high border border-dark-outline-variant/70 text-dark-on-surface-variant hover:text-dark-on-surface text-label-lg">Sciences</button>
+              <button type="button" class="px-3 py-1.5 rounded bg-dark-surface-container-high border border-dark-outline-variant/70 text-dark-on-surface-variant hover:text-dark-on-surface text-label-lg">Histoire</button>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <span class="font-mono text-mono-sm uppercase text-dark-on-surface-variant">Allure &amp; loupe</span>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" class="px-3 py-1.5 rounded bg-dark-surface-container-high border border-dark-primary/50 text-dark-primary text-label-lg">Érudit • 18s</button>
+              <button type="button" class="px-3 py-1.5 rounded bg-dark-surface-container-high border border-dark-outline-variant/70 text-dark-on-surface-variant hover:text-dark-on-surface text-label-lg">Maître • 12s</button>
+            </div>
+          </div>
+        </div>
+
+        <a href="../expedition-partie/ExpeditionPartie.html" class="mt-2 group w-full inline-flex items-center justify-center gap-3 px-6 py-4 rounded bg-dark-primary text-dark-on-primary font-display text-sm font-bold tracking-wider uppercase hover:bg-dark-secondary transition-colors">
+          <span>Lancer l’expédition</span>
+          <span class="material-symbols-outlined text-[19px] transition-transform group-hover:translate-x-1">arrow_forward</span>
+        </a>
+      </aside>
+    </main>
+
+    <footer class="w-full max-w-6xl mx-auto px-10 pb-7 flex items-center justify-between font-mono text-mono-sm text-dark-on-surface-variant">
+      <span>PARTAGEZ LE CODE MIND-482</span>
+      <span>ENCYCLA • SALON PRIVÉ</span>
+    </footer>
+  </div>
+
+
+</body></html>
