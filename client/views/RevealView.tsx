@@ -1,4 +1,7 @@
 import { ViewTitle } from '../components/game/Shell';
+
+const REVEAL_MAIN_CLASS =
+  'expedition-view expedition-view-reveal mx-auto w-full max-w-shell space-y-4 p-4 lg:p-8';
 import { Avatar } from '../components/ui/Avatar';
 import { CheckIcon, CrossIcon, FlameIcon, HeartIcon } from '../components/ui/Icons';
 import { ImageFrame } from '../components/ui/ImageFrame';
@@ -56,7 +59,7 @@ export function RevealView() {
   });
 
   return (
-    <main className="expedition-view expedition-view-reveal mx-auto w-full max-w-shell space-y-4 p-4 lg:p-8">
+    <main className={REVEAL_MAIN_CLASS}>
       <div className="grid gap-4 lg:grid-cols-[55fr_45fr]">
         <ImageFrame
           image={reveal.image}
