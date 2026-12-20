@@ -7,6 +7,7 @@ import { TextWithTerm } from '../components/ui/Term';
 import { contentAttributes, useTranslation } from '../i18n';
 import { useMe } from '../lib/useMe';
 import { useGameStore } from '../store/gameStore';
+import { formatResponseTime } from '../lib/format';
 
 export function RevealView() {
   const { t } = useTranslation();
