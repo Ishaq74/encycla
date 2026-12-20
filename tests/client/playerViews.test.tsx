@@ -269,7 +269,7 @@ describe('HomeView', () => {
     fireEvent.click(
       within(
         within(dialog).getByRole('group', { name: translate('setup.questionLanguage') }),
-      ).getByRole('button', { name: /العربية/ }),
+      ).getByRole('button', { name: /Arabic/ }),
     );
     await act(async () => fireEvent.click(start as HTMLElement));
     expect(session.ensureSession).toHaveBeenCalledWith('Alice', '🦊');
