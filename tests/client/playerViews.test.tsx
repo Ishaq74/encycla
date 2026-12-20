@@ -189,9 +189,12 @@ describe('LeaderboardView', () => {
         })),
       }),
     );
-    fireEvent.change(screen.getByLabelText(translate('leaderboard.mode')), {
-      target: { value: 'CONTEST' },
-    });
+    fireEvent.click(
+      within(screen.getByRole('group', { name: translate('leaderboard.mode') })).getByRole(
+        'button',
+        { name: translate('mode.CONTEST') },
+      ),
+    );
     await screen.findByText(translate('leaderboard.loadMore'));
     expect(fetchMock.mock.calls[1]?.[0]).toBe('/api/leaderboard?limit=50&mode=CONTEST');
 
@@ -201,9 +204,12 @@ describe('LeaderboardView', () => {
     expect(screen.getByText('Alice').closest('tr')?.className).toContain('font-semibold');
 
     fetchMock.mockResolvedValueOnce(jsonResponse({ generatedAt: 1, entries: [ENTRY] }));
-    fireEvent.change(screen.getByLabelText(translate('leaderboard.source')), {
-      target: { value: 'tiktok' },
-    });
+    fireEvent.click(
+      within(screen.getByRole('group', { name: translate('leaderboard.source') })).getByRole(
+        'button',
+        { name: translate('leaderboard.tiktok') },
+      ),
+    );
     await screen.findByText('900');
     expect(fetchMock.mock.calls[3]?.[0]).toBe(
       '/api/leaderboard?limit=100&mode=CONTEST&source=tiktok',
@@ -249,19 +255,24 @@ describe('HomeView', () => {
     fireEvent.change(screen.getByLabelText(translate('home.pseudo')), {
       target: { value: '  Alice  ' },
     });
-    fireEvent.click(screen.getByText(translate('home.soloSubject')));
+    fireEvent.click(screen.getAllByRole('button', { name: translate('home.soloSubject') })[0]!);
     const dialog = screen.getByRole('dialog');
     const start = within(dialog).getByText(translate('setup.startSolo')).closest('button');
     expect(start?.disabled).toBe(true);
-    fireEvent.change(within(dialog).getByLabelText(translate('setup.category')), {
-      target: { value: 'History' },
-    });
+    fireEvent.click(
+      within(within(dialog).getByRole('group', { name: translate('setup.category') })).getByRole(
+        'button',
+        { name: /History/ },
+      ),
+    );
     fireEvent.click(within(dialog).getByLabelText(labelFor('difficulty', 'Wizard')));
-    fireEvent.change(within(dialog).getByLabelText(translate('setup.questionLanguage')), {
-      target: { value: 'ar' },
-    });
+    fireEvent.click(
+      within(
+        within(dialog).getByRole('group', { name: translate('setup.questionLanguage') }),
+      ).getByRole('button', { name: /العربية/ }),
+    );
     await act(async () => fireEvent.click(start as HTMLElement));
-    expect(session.ensureSession).toHaveBeenCalledWith('Alice');
+    expect(session.ensureSession).toHaveBeenCalledWith('Alice', '🦊');
     expect(actions.startSolo).toHaveBeenCalledWith({
       mode: 'SUBJECT',
       category: 'History',
@@ -277,9 +288,7 @@ describe('HomeView', () => {
     mount();
     fireEvent.click(screen.getByText(translate('home.createPrivate')));
     let dialog = screen.getByRole('dialog');
-    fireEvent.change(within(dialog).getByLabelText(translate('setup.maxPlayers')), {
-      target: { value: '12' },
-    });
+    fireEvent.click(within(dialog).getByRole('button', { name: '8', exact: true }));
     await act(async () =>
       fireEvent.click(within(dialog).getByText(translate('setup.startPrivate'))),
     );
@@ -291,10 +300,9 @@ describe('HomeView', () => {
     actions.joinQueue.mockRejectedValueOnce(new ApiClientError('QUEUE_ALREADY_JOINED', 'x', 409));
     fireEvent.click(screen.getByText(translate('home.playOnline')));
     dialog = screen.getByRole('dialog');
-    fireEvent.click(within(dialog).getByLabelText(translate('mode.CONTEST.desc')));
     await act(async () => fireEvent.click(within(dialog).getByText(translate('setup.startQueue'))));
     expect(actions.joinQueue).toHaveBeenCalledWith({
-      mode: 'CONTEST',
+      mode: 'CLASSIC',
       category: null,
       difficulty: null,
       language: 'en',
@@ -328,7 +336,7 @@ describe('HomeView', () => {
     expect(actions.joinRoom).toHaveBeenCalledWith('QWERTY');
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 
-    fireEvent.click(screen.getByText(translate('home.leaderboard')));
+    fireEvent.click(screen.getByRole('button', { name: /Leaderboard/ }));
     expect(useUiStore.getState().screen).toBe('leaderboard');
   });
 
