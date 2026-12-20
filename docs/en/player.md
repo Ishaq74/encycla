@@ -83,7 +83,7 @@ The app exposes a **manifest** (`/manifest.webmanifest`) and icons, including a 
 ## Languages and right-to-left layout
 
 - **French** by default, **English** (`en`) and **Arabic** (`ar`, right to left).
-- Questions are in the **room language** (“Question language”); each player keeps their own interface language. Matchmaking pairs players of the same language.
+- Solo and standard rooms use the selected question language. In **CONTEST (duel)**, each player receives questions, answers, explanations and articles in their own selected language. Public and private duels can mix French, English and Arabic players; the server keeps the same question, answer order and score for everyone.
 - Translations: the Wikipedia article title or Wikidata label in that language; otherwise the scientific name (living things); otherwise the original name; otherwise the question is not offered in that language. **Never a French fallback.** Current bank: 3,329 questions in total, of which 3,320 are playable in English and 3,264 in Arabic.
 
 | Arabic, desktop | Arabic, mobile |
