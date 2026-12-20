@@ -158,14 +158,7 @@ export function selectQuestion(
   const oldestUsedId = usedQuestionIds.find((id) =>
     eligible.some((question) => question.id === id),
   );
-  if (oldestUsedId === undefined) {
-    return null;
-  }
-
-  const question = eligible.find((candidate) => candidate.id === oldestUsedId);
-  if (!question) {
-    return null;
-  }
+  const question = eligible.find((candidate) => candidate.id === oldestUsedId)!;
 
   return { runtime: withTextLanguage(question, displayLanguage, random), recycled: true };
 }
