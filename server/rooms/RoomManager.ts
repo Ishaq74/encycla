@@ -30,7 +30,11 @@ export interface RoomEmitter {
   /** Subscribe the player's live socket (if any) to the room channel. */
   attach(playerId: string, roomCode: string): void;
   detach(playerId: string, roomCode: string): void;
-  roomState(roomCode: string, state: PublicRoomState): void;
+  roomState(
+    roomCode: string,
+    state: PublicRoomState,
+    personalized?: Record<string, PublicRoomState>,
+  ): void;
   playerLocked(roomCode: string, playerId: string, questionId: string): void;
   timerSync(roomCode: string, sync: TimerSync): void;
   roomClosed(roomCode: string, reason: string): void;
@@ -251,9 +255,12 @@ export class RoomManager {
     return this.rooms.get(code)?.state ?? null;
   }
 
-  getPublicState(code: string): PublicRoomState | null {
+  getPublicState(code: string, playerId?: string): PublicRoomState | null {
     const room = this.rooms.get(code);
-    return room ? this.publicView(toPublicState(room.state, this.now())) : null;
+    if (!room) return null;
+    const player = playerId ? room.state.players[playerId] : undefined;
+    const language = player?.language ?? room.state.language;
+    return this.publicView(toPublicState(room.state, this.now(), language));
   }
 
   roomCodeOf(playerId: string): string | null {
@@ -662,10 +669,15 @@ export class RoomManager {
   }
 
   private broadcast(room: Room): void {
-    this.emitter.roomState(
-      room.state.roomCode,
-      this.publicView(toPublicState(room.state, this.now())),
+    const serverNow = this.now();
+    const state = this.publicView(toPublicState(room.state, serverNow));
+    const personalized = Object.fromEntries(
+      Object.values(room.state.players).map((player) => [
+        player.id,
+        this.publicView(toPublicState(room.state, serverNow, player.language ?? room.state.language)),
+      ]),
     );
+    this.emitter.roomState(room.state.roomCode, state, personalized);
   }
 
   private rearm(room: Room): void {
