@@ -54,13 +54,14 @@ export function createPlayer(
   identity: PlayerIdentity,
   joinedAt: number,
   lives: number,
+  fallbackLanguage: Language = DEFAULT_LANGUAGE,
 ): PlayerState {
   return {
     id: identity.id,
     pseudo: identity.pseudo,
     displayName: identity.displayName ?? identity.pseudo,
     avatar: identity.avatar ?? '?',
-    language: identity.language ?? DEFAULT_LANGUAGE,
+    language: identity.language ?? fallbackLanguage,
     score: 0,
     lives,
     streak: 0,
@@ -89,6 +90,7 @@ export function createGameState(options: CreateRoomOptions): GameState {
       options.host,
       options.now,
       options.mode === 'CONTEST' ? 0 : MAX_LIVES,
+      options.language ?? DEFAULT_LANGUAGE,
     );
   }
 
