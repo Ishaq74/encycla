@@ -1885,3 +1885,18 @@
     min-height: 68px;
   }
 }
+
+
+.expedition-answer-name {
+  max-width: 62px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(15 27 43 / 88%);
+  padding: 2px 5px;
+  color: #f3ece0;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
