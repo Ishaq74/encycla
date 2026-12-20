@@ -20,7 +20,7 @@ const selectionSchema = z
     mode: modeSchema,
     category: categorySchema.nullable().optional(),
     difficulty: difficultySchema.nullable().optional(),
-    /** Language of the questions of the room (French by default). */
+    /** Player's question/content language; in CONTEST this is individual, not a room setting. */
     language: languageSchema.optional(),
   })
   .strict();
