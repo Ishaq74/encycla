@@ -101,7 +101,8 @@ export const fr = {
   // ---- home
   'home.intro':
     'Chaque image cache une histoire. À vous de la révéler avant que le temps ne s’écoule. Jouez en solo, défiez vos amis dans un salon privé ou lancez-vous dans une partie en ligne.',
-  'home.identityTitle': 'Votre explorateur',
+  'home.identityTitle': 'Pseudo',
+  'home.onlineRequiresConnection': 'Connexion au serveur requise pour jouer en multijoueur.',
   'home.pseudoPlaceholder': 'Votre pseudo',
   'home.chooseAvatar': 'Choisir votre avatar',
   'home.duel': 'Duel',
