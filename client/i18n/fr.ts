@@ -7,11 +7,11 @@ import type { Message } from './types';
  */
 export const fr = {
   // ---- application
-  'app.title': 'Encycla MindMaze',
+  'app.title': 'Encycla',
   'app.wordmark': 'Encycla',
   'app.tagline': 'Le jeu de l’encyclopédie visuelle',
   'app.homeAria': 'Accueil Encycla',
-  'app.documentTitle': 'Encycla MindMaze — le jeu de l’encyclopédie visuelle',
+  'app.documentTitle': 'Encycla — le jeu de l’encyclopédie visuelle',
   'lang.label': 'Langue',
   'lang.switcherAria': 'Choisir la langue de l’interface',
   'audio.on': 'Son activé. Couper le son',
