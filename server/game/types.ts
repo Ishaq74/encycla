@@ -58,7 +58,7 @@ export interface QuestionRuntime {
   optionOrder: number[];
   /** Wikipedia language of the article for the runtime's base language. */
   textLanguage?: string;
-  /** Form of each displayed option (same order as `options`), `null` for room-language names. */
+  /** Form of each displayed option (same order as `options`), `null` for runtime-language names. */
   optionForms?: (LabelForm | null)[];
   /**
    * Opaque id of this round, shown to clients instead of the bank id (which is a slug of the
