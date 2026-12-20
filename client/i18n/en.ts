@@ -126,6 +126,7 @@ export const en: Record<MessageKey, Message> = {
   // ---- play setup
   'setup.solo': 'Play solo',
   'setup.queue': 'Play online',
+  'setup.duel': 'Find a duel',
   'setup.private': 'Create a private room',
   'setup.mode': 'Mode',
   'setup.duelFormat': 'Duel format',
@@ -139,6 +140,7 @@ export const en: Record<MessageKey, Message> = {
   'setup.questionLanguage': 'Question language',
   'setup.startSolo': 'Start',
   'setup.startQueue': 'Find a match',
+  'setup.startDuel': 'Start duel',
   'setup.startPrivate': 'Create room',
 
   // ---- lobby
