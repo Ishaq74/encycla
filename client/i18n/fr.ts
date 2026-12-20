@@ -191,6 +191,7 @@ export const fr = {
   'article.title': 'Article',
   'article.remaining': '{seconds} s restantes',
   'article.autoContinue': 'Suite automatique dans {seconds} s',
+  'article.continueSoon': 'Continuer dans {seconds} s',
   'article.connected': { one: '{count} connecté', other: '{count} connectés' },
   'level.complete': 'Niveau {level} terminé',
   'level.livesRestored': 'Vies rétablies.',
