@@ -104,8 +104,9 @@ jobs:
           ! docker run --rm --entrypoint sh encycla:ci -c 'ls node_modules/.pnpm | grep -q tiktok-live-connector'
       - name: Persistent volume is writable by the non-root app user
         run: |
-          volume="$(mktemp -d)"
-          trap 'rm -rf "$volume"' EXIT
+          volume="encycla-ci-$RANDOM"
+          docker volume create "$volume" >/dev/null
+          trap 'docker volume rm -f "$volume" >/dev/null' EXIT
           docker run --rm -v "$volume:/app/data" encycla:ci sh -ec '
             test "$(id -un)" = encycla
             test -w /app/data/db
