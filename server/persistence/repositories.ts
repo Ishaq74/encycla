@@ -58,6 +58,7 @@ export interface PlayerRepository {
   findById(id: string): PlayerRecord | null;
   findByProviderExternal(provider: Provider, externalId: string): PlayerRecord | null;
   updatePseudo(id: string, pseudo: string, normalized: string, now?: number): void;
+  updateAvatar(id: string, avatar: string, now?: number): void;
 }
 
 export interface SessionRepository {
