@@ -90,8 +90,6 @@ export interface PublicPlayer {
   pseudo: string;
   displayName: string;
   avatar: string;
-  /** Preferred question/content language for this player. */
-  language?: Language;
   score: number;
   lives: number;
   streak: number;
