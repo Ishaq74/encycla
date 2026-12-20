@@ -56,6 +56,33 @@ Only if TikTok LIVE is deliberately enabled later: add `TIKRELAY_API_KEY` as a s
 
 Never commit `ADMIN_TOKEN` or `TIKRELAY_API_KEY`, paste them into source code, expose them to the browser or include them in public logs. The repository's `env.render` is a variable template, not a production secret file. Generate the real `ADMIN_TOKEN` in Render.
 
+### Required: set `ADMIN_TOKEN` before the first production start
+
+`ADMIN_TOKEN` is **mandatory in production**. It protects the server-side administrative operations. Encycla validates its production configuration during startup; if this variable is missing or empty, startup is deliberately aborted with an error similar to:
+
+```text
+Invalid configuration:
+- ADMIN_TOKEN is required in production (generate one with `openssl rand -hex 32`).
+```
+
+Generate a cryptographically random value on your own computer:
+
+```bash
+openssl rand -hex 32
+```
+
+This produces a 64-character hexadecimal secret (32 random bytes). On Windows, run the command in a terminal where OpenSSL is installed, such as Git Bash or WSL. Copy the generated value directly into Render:
+
+1. Open the **encycla** Web Service in the Render dashboard.
+2. Open **Environment**.
+3. Add or edit the variable with key **`ADMIN_TOKEN`** and paste the generated value as its value. Do not include quotes or spaces.
+4. Save the changes. Render will apply the environment update and trigger/recommend a redeploy; if it does not start one automatically, manually deploy the latest commit.
+5. Check the deploy logs and confirm that the server starts successfully.
+
+Keep this value private. Do not send it in chat, add it to GitHub, put it in `env.render`, or expose it in browser/client configuration. If it has been disclosed, generate a new value and replace it in Render.
+
+**Important:** do not use the literal text `openssl rand -hex 32` as the variable value. Run the command locally and paste its generated output. An empty value is equivalent to a missing value.
+
 ## 4. Render Advanced form — exact values
 
 Open **Advanced** in the Web Service creation form. Use the following values; do not add optional configuration that Encycla does not need.
@@ -100,6 +127,8 @@ Do not call production ready until every applicable check passes:
 - [ ] No secrets appear in client assets, URLs or logs.
 
 If `/readyz` or `/api/health` fails, inspect Render logs and disk mount/permissions before changing application settings. A degraded database is a release blocker.
+
+If logs show `ADMIN_TOKEN is required in production`, return to section 3 and add a non-empty `ADMIN_TOKEN` in Render **Environment**, then redeploy. This is a missing required secret, not a Docker build failure. The Render log line `Setting WEB_CONCURRENCY=1 by default, based on available CPUs in the instance` is informational: Render is selecting one worker for the instance. It is not the cause of the startup failure and does not need changing to fix the missing token.
 
 ## 7. TikTok LIVE is a separate acceptance gate
 
