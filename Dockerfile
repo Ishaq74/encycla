@@ -17,7 +17,7 @@ RUN if [ "$WITH_TIKTOK" = "true" ]; then pnpm prune --prod; else pnpm prune --pr
 FROM node:22-alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
-RUN addgroup -S encycla && adduser -S encycla -G encycla
+RUN apk add --no-cache su-exec && addgroup -S encycla && adduser -S encycla -G encycla
 COPY --from=build /app/package.json ./
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
@@ -26,8 +26,9 @@ COPY --from=build /app/server/db/migrations ./server/db/migrations
 COPY --from=build /app/LICENSE /app/CREDITS.md ./
 RUN mkdir -p /app/data/db /app/data/image-cache \
   && chown -R encycla:encycla /app/data/db /app/data/image-cache
-USER encycla
+COPY --chmod=755 scripts/docker-entrypoint.sh /usr/local/bin/encycla-entrypoint
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
   CMD node -e "const port = Number(process.env.PORT || 3000); fetch('http://127.0.0.1:' + port + '/readyz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+ENTRYPOINT ["/usr/local/bin/encycla-entrypoint"]
 CMD ["node", "dist/server/index.js"]
