@@ -33,7 +33,9 @@ interface PendingAction {
 export function HomeView() {
   const { t, language } = useTranslation();
   const savedPseudo = useSessionStore((state) => state.savedPseudo);
+  const savedAvatar = useSessionStore((state) => state.savedAvatar);
   const setPseudoStored = useSessionStore((state) => state.setPseudo);
+  const setAvatarStored = useSessionStore((state) => state.setAvatar);
   const connection = useGameStore((state) => state.connection);
   const setScreen = useUiStore((state) => state.setScreen);
   const prefilledCode = useUiStore((state) => state.prefilledCode);
@@ -41,6 +43,7 @@ export function HomeView() {
   const { config, failed, loading, reload } = useConfig();
 
   const [pseudo, setPseudo] = useState(savedPseudo);
+  const [avatar, setAvatar] = useState(savedAvatar);
   const [pseudoError, setPseudoError] = useState<string | null>(null);
   const [pending, setPending] = useState<PendingAction | null>(null);
   const [joinOpen, setJoinOpen] = useState(prefilledCode !== '');
@@ -76,8 +79,9 @@ export function HomeView() {
     unlockAudio();
     try {
       const normalized = pseudo.normalize('NFKC').trim().replace(/\s+/g, ' ');
-      await ensureSession(normalized);
+      await ensureSession(normalized, avatar);
       setPseudoStored(normalized);
+      setAvatarStored(avatar);
       await waitForConnected();
       await action();
       return true;
@@ -145,6 +149,38 @@ export function HomeView() {
       {!loading && !failed && !classicAvailable ? <Banner variant="warning">{t('home.noQuestions')}</Banner> : null}
       {error && !pending && !joinOpen ? <p role="alert" className="mt-4 text-sm text-danger">{error}</p> : null}
 
+      <section className="expedition-player-card expedition-identity-card">
+        <div className="expedition-identity-heading">
+          <div>
+            <p className="expedition-eyebrow">{t('home.pseudo')}</p>
+            <h2>{t('home.identityTitle')}</h2>
+          </div>
+          <span className="expedition-identity-preview" aria-hidden="true">{avatar}</span>
+        </div>
+        <label className="sr-only" htmlFor="pseudo">{t('home.pseudo')}</label>
+        <input id="pseudo" ref={pseudoRef} value={pseudo} maxLength={24} dir="auto" autoComplete="nickname"
+          placeholder={t('home.pseudoPlaceholder')}
+          onChange={(event) => { setPseudo(event.target.value); if (pseudoError) setPseudoError(null); }}
+          aria-invalid={pseudoError ? true : undefined} aria-describedby={pseudoError ? 'pseudo-error' : undefined}
+          className="expedition-name-input" />
+        {pseudoError ? <p id="pseudo-error" role="alert" className="mt-1 text-sm text-danger">{pseudoError}</p> : null}
+        <div className="expedition-avatar-picker" role="group" aria-label={t('home.chooseAvatar')}>
+          {PLAYER_AVATARS.map((choice) => (
+            <button key={choice} type="button" aria-label={choice} aria-pressed={avatar === choice}
+              className={avatar === choice ? 'is-selected' : ''}
+              onClick={() => { setAvatar(choice); setAvatarStored(choice); }}>
+              {choice}
+            </button>
+          ))}
+        </div>
+        <div className="expedition-utility-actions">
+          <button type="button" onClick={() => { setError(null); setJoinOpen(true); }}>⌁ {t('home.joinWithCode')}</button>
+          <button type="button" onClick={() => setScreen('leaderboard')}>♜ {t('home.leaderboard')}</button>
+        </div>
+        <details data-testid="voice-details"><summary>{t('voice.settings')}</summary><VoiceSettingsPanel language={language} /></details>
+        <VoiceSuggestion />
+      </section>
+
       <section className="expedition-paths" aria-label="Modes de jeu">
         <div className="expedition-section-heading">
           <div><p className="expedition-eyebrow">CHOISISSEZ VOTRE PARCOURS</p><h2>{t('home.howTitle')}</h2></div>
@@ -156,10 +192,15 @@ export function HomeView() {
             <span className="mode-symbol">⌖</span>
             <strong>{t('home.soloSubject')}</strong><span>{t('mode.SUBJECT.desc')}</span><i aria-hidden="true">↗</i>
           </button>
+          <button type="button" className="expedition-mode-card mode-duel" disabled={sessionPreparing || failed}
+            onClick={() => { setError(null); setPending({ intent: 'queue', mode: 'CONTEST' }); }}>
+            <span className="mode-symbol">⚔</span>
+            <strong>{t('home.duel')}</strong><span>{t('mode.CONTEST.desc')}</span><i aria-hidden="true">↗</i>
+          </button>
           <button type="button" className="expedition-mode-card mode-online" disabled={sessionPreparing || failed}
             onClick={() => { setError(null); setPending({ intent: 'queue', mode: 'CLASSIC' }); }}>
             <span className="mode-symbol">♧</span>
-            <strong>{t('home.playOnline')}</strong><span>{t('mode.CLASSIC.desc')}</span><i aria-hidden="true">↗</i>
+            <strong>{t('home.playOnline')}</strong><span>{t('home.playOnlineDesc')}</span><i aria-hidden="true">↗</i>
           </button>
           <button type="button" className="expedition-mode-card mode-private" disabled={sessionPreparing || failed}
             onClick={() => { setError(null); setPending({ intent: 'private', mode: 'CLASSIC' }); }}>
@@ -169,29 +210,7 @@ export function HomeView() {
         </div>
       </section>
 
-      <section className="expedition-bottom-grid">
-        <div className="expedition-player-card">
-          <div><p className="expedition-eyebrow">{t('home.pseudo')}</p><h2>Votre identité</h2></div>
-          <label className="sr-only" htmlFor="pseudo">{t('home.pseudo')}</label>
-          <input id="pseudo" ref={pseudoRef} value={pseudo} maxLength={40} dir="auto" autoComplete="nickname"
-            placeholder="Votre nom d’explorateur"
-            onChange={(event) => { setPseudo(event.target.value); if (pseudoError) setPseudoError(null); }}
-            aria-invalid={pseudoError ? true : undefined} aria-describedby={pseudoError ? 'pseudo-error' : undefined}
-            className="expedition-name-input" />
-          {pseudoError ? <p id="pseudo-error" role="alert" className="mt-1 text-sm text-danger">{pseudoError}</p> : null}
-          <div className="expedition-utility-actions">
-            <button type="button" onClick={() => { setError(null); setJoinOpen(true); }}>⌁ {t('home.joinWithCode')}</button>
-            <button type="button" onClick={() => setScreen('leaderboard')}>♜ {t('home.leaderboard')}</button>
-          </div>
-        </div>
-        <div className="expedition-notes">
-          <p className="expedition-eyebrow">LE PRINCIPE</p>
-          <p>Observez. Déduisez. Découvrez.</p>
-          <span>Chaque image cache une histoire. À vous de la révéler avant que le temps ne s’écoule.</span>
-          <details data-testid="voice-details"><summary>{t('voice.settings')}</summary><VoiceSettingsPanel language={language} /></details>
-          <VoiceSuggestion />
-        </div>
-      </section>
+
 
       {pending ? <PlaySetupModal key={`${pending.intent}-${pending.mode}`} open intent={pending.intent} initialMode={pending.mode}
         config={config} busy={busy} error={error} onClose={() => { setPending(null); setError(null); }}
