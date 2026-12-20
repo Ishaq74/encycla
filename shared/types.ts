@@ -90,6 +90,8 @@ export interface PublicPlayer {
   pseudo: string;
   displayName: string;
   avatar: string;
+  /** Preferred question/content language for this player. */
+  language?: Language;
   score: number;
   lives: number;
   streak: number;
@@ -123,7 +125,7 @@ export interface PublicRoomState {
   mode: GameMode;
   difficulty: Difficulty | null;
   category: string | null;
-  /** Language of the questions of this room (the UI language of each player is their own). */
+  /** Language used to project question and reveal content for the receiving player. */
   language: Language;
   isPublic: boolean;
   isTikTok: boolean;
