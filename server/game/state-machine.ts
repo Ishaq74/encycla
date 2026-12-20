@@ -15,7 +15,7 @@ import { publicQuestionId } from './types';
 
 export const COUNTDOWN_MS = 3000;
 export const REVEAL_MS = 2500;
-export const ARTICLE_MS = 30_000; // Keep article reading time; the Continue prompt unlocks after 5 seconds.
+export const ARTICLE_MS = 30_000; // Keep article reading time; Continue unlocks after 5 seconds.
 export const TIKTOK_ARTICLE_MS = 8000;
 export const LEVEL_COMPLETE_MS = 15_000;
 export const MATCH_OVER_TTL_MS = 10 * 60_000;
