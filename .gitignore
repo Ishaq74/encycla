@@ -6,6 +6,8 @@ pnpm-debug.log*
 node_modules
 dist
 dist-ssr
+# Build-generated optimized versions of source inspiration artwork.
+docs/encycla-inspiration/**/images/*.webp
 coverage
 playwright-report
 test-results
