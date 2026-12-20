@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/brand/encycla-logo-on-light.png" alt="Encycla" width="420">
+  <img src="public/brand/encycla-logo-on-light.svg" alt="Encycla" width="420">
 </p>
 
 <p align="center">
