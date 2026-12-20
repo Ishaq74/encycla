@@ -57,7 +57,7 @@ export function LobbyView() {
     .join(' · ');
 
   return (
-    <main className="mx-auto w-full max-w-shell space-y-4 p-4 lg:p-8">
+    <main className="expedition-view expedition-view-lobby mx-auto w-full max-w-shell space-y-4 p-4 lg:p-8">
       <Panel className="space-y-2">
         <p className="label">{room.isPublic ? t('lobby.public') : t('lobby.private')}</p>
         <ViewTitle>
