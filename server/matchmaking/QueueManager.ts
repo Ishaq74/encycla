@@ -315,7 +315,7 @@ export class QueueManager {
       (id) => proposal.votes.get(id) === true && this.entries.has(id),
     );
     // Strict majority of the voters present at proposal time; silence counts as a refusal.
-    const approved = accepted.length * 2 > total && accepted.length >= 2;
+    const approved = accepted.length * 2 > total && accepted.length >= 3;
     const queue = this.queueFor(proposal.key);
     const first = queue[0];
 
