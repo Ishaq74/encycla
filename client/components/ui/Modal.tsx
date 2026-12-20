@@ -55,14 +55,14 @@ export function Modal({ title, open, onClose, children, dismissible = true }: Mo
 
   if (!open) return null;
   return (
-    <div className="anim-fade fixed inset-0 z-50 flex items-center justify-center bg-bg/80 p-4">
+    <div className="anim-fade expedition-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4" onMouseDown={(event) => { if (event.target === event.currentTarget && dismissible) onClose(); }}>
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="w-full max-w-md rounded-lg border border-line bg-surface p-6 shadow-panel"
+        className="expedition-modal-panel w-full max-w-4xl rounded-2xl border border-line bg-surface p-6 shadow-panel"
       >
         <h2 id={titleId} className="mb-3 text-2xl">
           {title}
