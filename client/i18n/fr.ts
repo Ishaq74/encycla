@@ -132,6 +132,9 @@ export const fr = {
   'setup.queue': 'Jouer en ligne',
   'setup.private': 'Créer un salon privé',
   'setup.mode': 'Mode',
+  'setup.duelFormat': 'Format du duel',
+  'setup.duelClassic': 'Classique · toutes catégories',
+  'setup.duelSubject': 'Sujet · choisir une catégorie',
   'setup.category': 'Catégorie',
   'setup.chooseCategory': 'Choisir une catégorie',
   'setup.noSubject':
