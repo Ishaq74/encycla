@@ -132,7 +132,7 @@
   input,
   select,
   textarea {
-    font-family: 'Plus Jakarta Sans', Inter, sans-serif;
+    font-family: Inter, Inter, sans-serif;
   }
   .font-mono,
   .tabular {
@@ -303,7 +303,7 @@
   border-radius: 50%;
   color: #d4af63;
   font:
-    11px 'JetBrains Mono',
+    11px ui-monospace,
     monospace;
   letter-spacing: 0.4em;
   box-shadow:
@@ -713,12 +713,12 @@
   top: 10px;
   color: #8994a7;
   font:
-    9px 'JetBrains Mono',
+    9px ui-monospace,
     monospace;
 }
 .expedition-category-tile strong {
   font:
-    600 14px 'Plus Jakarta Sans',
+    600 14px Inter,
     sans-serif;
 }
 .expedition-category-tile > span:last-child {
@@ -751,7 +751,7 @@
   background: rgb(212 175 99 / 0.16);
   color: #f3d89b;
   font:
-    600 12px 'JetBrains Mono',
+    600 12px ui-monospace,
     monospace;
 }
 @media (max-width: 520px) {
@@ -832,7 +832,7 @@
 }
 .expedition-mode-option strong {
   font:
-    600 14px Cinzel,
+    600 14px Merriweather,
     Georgia,
     serif;
   letter-spacing: 0.04em;
@@ -892,7 +892,7 @@
   min-height: 12px;
   color: #d4af63;
   font:
-    10px 'JetBrains Mono',
+    10px ui-monospace,
     monospace;
 }
 .expedition-destination-grid .expedition-category-tile:disabled {
@@ -979,7 +979,7 @@
 }
 .expedition-view .label {
   color: #d4af63;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: ui-monospace, monospace;
   font-size: 10px;
   letter-spacing: 0.13em;
 }
@@ -1147,7 +1147,7 @@
   background: #101a2b;
   color: #c6cddd;
   font:
-    600 13px 'JetBrains Mono',
+    600 13px ui-monospace,
     monospace;
 }
 .expedition-player-count button.is-selected {
@@ -1736,7 +1736,7 @@
 .expedition-identity-heading h2 {
   margin-top: 3px;
   color: #f7f2e8;
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: Inter, sans-serif;
   font-size: 19px;
   font-weight: 800;
 }
