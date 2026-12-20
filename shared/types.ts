@@ -56,7 +56,7 @@ export interface RevealView {
   options: string[];
   optionForms?: (LabelForm | null)[];
   correctIndex: number;
-  /** Always in the room language (the answer inside it may be a `subjectForm` name). */
+  /** Always in the receiving player's content language (the answer inside it may be a `subjectForm` name). */
   explanation: string;
   articleTitle: string;
   articleBody: string;
