@@ -1,6 +1,10 @@
 import { z } from 'zod';
+import { LANGUAGES } from '../../shared/languages';
 
-export const roomJoinPayload = z.object({ code: z.string().min(1).max(16) }).strict();
+export const roomJoinPayload = z.object({
+  code: z.string().min(1).max(16),
+  language: z.enum(LANGUAGES).optional(),
+}).strict();
 export const emptyPayload = z.object({}).strict().optional().default({});
 export const lobbyReadyPayload = z.object({ ready: z.boolean() }).strict();
 export const answerPayload = z
