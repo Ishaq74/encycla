@@ -259,7 +259,9 @@ export class RoomManager {
     const room = this.rooms.get(code);
     if (!room) return null;
     const player = playerId ? room.state.players[playerId] : undefined;
-    const language = player?.language ?? room.state.language;
+    const language = room.state.mode === 'CONTEST'
+      ? player?.language ?? room.state.language
+      : room.state.language;
     return this.publicView(toPublicState(room.state, this.now(), language));
   }
 
@@ -674,7 +676,13 @@ export class RoomManager {
     const personalized = Object.fromEntries(
       Object.values(room.state.players).map((player) => [
         player.id,
-        this.publicView(toPublicState(room.state, serverNow, player.language ?? room.state.language)),
+        this.publicView(
+          toPublicState(
+            room.state,
+            serverNow,
+            room.state.mode === 'CONTEST' ? player.language ?? room.state.language : room.state.language,
+          ),
+        ),
       ]),
     );
     this.emitter.roomState(room.state.roomCode, state, personalized);
