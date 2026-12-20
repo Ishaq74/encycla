@@ -265,7 +265,7 @@ describe('HomeView', () => {
         { name: /History/ },
       ),
     );
-    fireEvent.click(within(dialog).getByLabelText(labelFor('difficulty', 'Wizard')));
+    fireEvent.click(within(dialog).getByRole('button', { name: /Wizard/ }));
     fireEvent.click(
       within(
         within(dialog).getByRole('group', { name: translate('setup.questionLanguage') }),
