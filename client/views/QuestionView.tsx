@@ -134,6 +134,7 @@ export function QuestionView() {
             })}
           </p>
           <div
+            role="list"
             className="expedition-live-responders"
             aria-label={t('question.answered', {
               answered,
@@ -144,6 +145,7 @@ export function QuestionView() {
               .filter((player) => player.hasAnsweredQuestionId === question.id)
               .map((player) => (
                 <span
+                  role="listitem"
                   className="expedition-live-responder"
                   key={player.id}
                   title={player.displayName}
