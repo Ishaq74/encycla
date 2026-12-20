@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Stat } from '../components/game/Shell';
+import { Avatar } from '../components/ui/Avatar';
 import { Banner } from '../components/ui/Banner';
 import { FlameIcon, HeartIcon } from '../components/ui/Icons';
 import { ImageFrame } from '../components/ui/ImageFrame';
@@ -132,6 +133,19 @@ export function QuestionView() {
               total: room.players.filter((p) => p.status === 'CONNECTED').length,
             })}
           </p>
+          <div className="expedition-live-responders" aria-label={t('question.answered', {
+            answered,
+            total: room.players.filter((p) => p.status === 'CONNECTED').length,
+          })}>
+            {room.players
+              .filter((player) => player.hasAnsweredQuestionId === question.id)
+              .map((player) => (
+                <span className="expedition-live-responder" key={player.id} title={player.displayName}>
+                  <Avatar emoji={player.avatar} size={24} />
+                  <span aria-hidden="true">✓</span>
+                </span>
+              ))}
+          </div>
         </div>
         <div className="flex items-center gap-5">
           {showLives && me ? (
