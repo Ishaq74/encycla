@@ -56,7 +56,7 @@ export interface QuestionRuntime {
   options: string[];
   correctIndex: number;
   optionOrder: number[];
-  /** Wikipedia language of the article (another language when the room language has none). */
+  /** Wikipedia language of the article for the runtime's base language. */
   textLanguage?: string;
   /** Form of each displayed option (same order as `options`), `null` for room-language names. */
   optionForms?: (LabelForm | null)[];
