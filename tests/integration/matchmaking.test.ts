@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { startHarness, type Harness, type TestPlayer } from '../fixtures/harness';
-import { SMALL_ROOM_AFTER_MS, SMALL_ROOM_VOTE_MS } from '../../server/matchmaking/QueueManager';
 
 let harness: Harness | null = null;
 
@@ -76,10 +75,10 @@ describe('public matchmaking', () => {
     expect(h.server.queue.size()).toBe(0);
   });
 
-  it('starts a classic room with 4 players at once', async () => {
+  it('starts a classic room with 3 players at once', async () => {
     harness = await startHarness();
     const h = harness;
-    const players = await Promise.all(['A1', 'B2', 'C3', 'D4'].map((n) => h.newPlayer(n)));
+    const players = await Promise.all(['A1', 'B2', 'C3'].map((n) => h.newPlayer(n)));
     const found = players.map((p) => nextEvent<{ roomCode: string }>(p, 'MATCH_FOUND'));
     for (const player of players) {
       await queue(h, player, { mode: 'CLASSIC' });
@@ -88,64 +87,21 @@ describe('public matchmaking', () => {
     expect(new Set(codes.map((c) => c.roomCode)).size).toBe(1);
   });
 
-  it('proposes a small room after 120 s and starts it on a strict majority', async () => {
+  it('does not start an online room with fewer than three players', async () => {
     harness = await startHarness();
     const h = harness;
-    const [a, b, c] = await Promise.all(['Aa', 'Bb', 'Cc'].map((n) => h.newPlayer(n)));
-    const proposals = [a!, b!, c!].map((p) =>
-      nextEvent<{ proposalId: string; playerCount: number }>(p, 'SMALL_ROOM_PROPOSAL'),
+    const [alice, bob] = await Promise.all(['Alice', 'Bob'].map((name) => h.newPlayer(name)));
+    const found = [alice!, bob!].map((player) =>
+      nextEvent<{ roomCode: string }>(player, 'MATCH_FOUND'),
     );
-    for (const player of [a!, b!, c!]) {
-      await queue(h, player, { mode: 'CLASSIC' });
-    }
-    h.clock.advance(SMALL_ROOM_AFTER_MS - 1);
-    h.server.queue.sweep();
-    expect(h.server.queue.size()).toBe(3);
-
-    h.clock.advance(1);
-    h.server.queue.sweep();
-    const [proposal] = await Promise.all(proposals);
-    expect(proposal!.playerCount).toBe(3);
-
-    const found = [a!, b!].map((p) => nextEvent<{ roomCode: string }>(p, 'MATCH_FOUND'));
-    expect(
-      await a!.emit('SMALL_ROOM_VOTE', { proposalId: proposal!.proposalId, accept: true }),
-    ).toMatchObject({ ok: true });
-    expect(
-      await b!.emit('SMALL_ROOM_VOTE', { proposalId: proposal!.proposalId, accept: true }),
-    ).toMatchObject({ ok: true });
-    // Carol stays silent: counted as a refusal, 2 of 3 is a strict majority.
-    h.clock.advance(SMALL_ROOM_VOTE_MS);
-    h.server.queue.sweep();
-    const [roomA] = await Promise.all(found);
-    const state = await a!.waitFor(
-      (s) => s.roomCode === roomA!.roomCode && s.phase === 'COUNTDOWN',
-    );
-    expect(state.players).toHaveLength(2);
-    expect(h.server.queue.size()).toBe(1);
-    expect(h.server.queue.isQueued(c!.playerId)).toBe(true);
-  });
-
-  it('keeps everyone in the queue and resets the timer when the vote fails', async () => {
-    harness = await startHarness();
-    const h = harness;
-    const [a, b] = await Promise.all(['Aa', 'Bb'].map((n) => h.newPlayer(n)));
-    const proposal = nextEvent<{ proposalId: string }>(a!, 'SMALL_ROOM_PROPOSAL');
-    await queue(h, a!, { mode: 'SUBJECT', category: 'Fauna', difficulty: 'Novice' });
-    await queue(h, b!, { mode: 'SUBJECT', category: 'Fauna', difficulty: 'Novice' });
-    h.clock.advance(SMALL_ROOM_AFTER_MS);
-    h.server.queue.sweep();
-    const { proposalId } = await proposal;
-    await a!.emit('SMALL_ROOM_VOTE', { proposalId, accept: true });
-    expect(await b!.emit('SMALL_ROOM_VOTE', { proposalId: 'nope', accept: true })).toMatchObject({
-      ok: false,
-      error: { code: 'PROPOSAL_NOT_FOUND' },
-    });
-    await b!.emit('SMALL_ROOM_VOTE', { proposalId, accept: false });
-    expect(h.server.queue.size()).toBe(2);
-    // timer was reset: no new proposal until another 120 s elapsed
-    h.clock.advance(SMALL_ROOM_AFTER_MS - 1);
+    await queue(h, alice!, { mode: 'CLASSIC' });
+    await queue(h, bob!, { mode: 'CLASSIC' });
+    h.clock.advance(180_000);
     h.server.queue.sweep();
     expect(h.server.queue.size()).toBe(2);
+    expect(h.server.queue.isQueued(alice!.playerId)).toBe(true);
+    expect(h.server.queue.isQueued(bob!.playerId)).toBe(true);
+    expect(h.server.queue.isQueued(alice!.playerId)).toBe(true);
+    expect(found).toHaveLength(2);
   });
 });
