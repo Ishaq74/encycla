@@ -122,7 +122,7 @@ export function PlaySetupModal({
                       className={`expedition-category-tile ${selected ? 'is-selected' : ''}`}>
                       <span className="expedition-category-symbol" aria-hidden="true">{CATEGORY_SYMBOLS[entry.value] ?? '✧'}</span>
                       <strong>{labelFor('category', entry.value)}</strong>
-                      <span className="expedition-category-state">{enabled ? (selected ? '✓' : ' ') : t('common.comingSoon')}</span>
+                      <span className="expedition-category-state">{enabled ? t('home.questionsCount', { count: entry.questionCount }) : t('common.comingSoon')}{selected ? ' · ✓' : ''}</span>
                     </button>
                   );
                 })}
@@ -144,20 +144,14 @@ export function PlaySetupModal({
 
         {intent === 'private' && effectiveMode !== 'CONTEST' ? (
           <div>
-            <label htmlFor="maxPlayers" className="label mb-1 block">
-              {t('setup.maxPlayers')}
-            </label>
-            <input
-              id="maxPlayers"
-              type="number"
-              min={2}
-              max={8}
-              value={maxPlayers}
-              onChange={(event) =>
-                setMaxPlayers(Math.min(8, Math.max(2, Number(event.target.value) || 2)))
-              }
-              className="min-h-[44px] w-24 rounded-md border border-line-strong bg-bg px-3 text-ink"
-            />
+            <p className="expedition-setup-heading mb-2">{t('setup.maxPlayers')}</p>
+            <div className="expedition-player-count" role="group" aria-label={t('setup.maxPlayers')}>
+              {[2,3,4,5,6,7,8].map((count) => (
+                <button key={count} type="button" aria-pressed={maxPlayers === count}
+                  className={maxPlayers === count ? 'is-selected' : ''}
+                  onClick={() => setMaxPlayers(count)}>{count}</button>
+              ))}
+            </div>
           </div>
         ) : null}
 
