@@ -138,6 +138,7 @@ interface PublicPlayer {
   pseudo: string;
   displayName: string;
   avatar: string;
+  language?: Language;
   score: number;
   lives: number;
   streak: number;
@@ -209,8 +210,8 @@ Règles :
 - `phaseEndsAt` est nul pour les phases non minutées.
 - `remainingMs` est non nul en `PAUSED`.
 - `level` est 1-based ; `questionIndex` est 0-based et représente l'index dans le level courant. L'UI affiche `questionIndex + 1`.
-- `reveal.textLanguage` est la langue réelle de `articleTitle` et `articleBody` : la langue de la room, ou celle d'une autre Wikipédia quand l'article n'existe pas dans cette langue (D-108, DATA-MODEL §6.2 bis). Le client affiche alors l'article dans sa langue et sa direction, avec un avis et `reveal.articleUrl` (permalien de la révision). `explanation` est toujours dans la langue de la room.
-- `question.optionForms` et `reveal.optionForms` (facultatifs, dans l'ordre affiché) : `null` pour un nom de la langue de la room, `{ "lang": "la", "scientific": true }` pour un nom scientifique, `{ "lang": "<code>" }` pour un nom d'origine. `reveal.subjectForm` décrit la bonne réponse. Le client les isole dans `<bdi lang dir>` (latin : italique, `dir="ltr"`).
+- `reveal.textLanguage` est la langue réelle de `articleTitle` et `articleBody` : la langue de contenu du destinataire, ou celle d'une autre Wikipédia quand l'article n'existe pas dans cette langue (D-108, DATA-MODEL §6.2 bis). Le client affiche alors l'article dans sa langue et sa direction, avec un avis et `reveal.articleUrl` (permalien de la révision). `explanation` suit la langue de contenu du destinataire.
+- `question.optionForms` et `reveal.optionForms` (facultatifs, dans l'ordre affiché) : `null` pour un nom dans la langue de contenu du destinataire, `{ "lang": "la", "scientific": true }` pour un nom scientifique, `{ "lang": "<code>" }` pour un nom d'origine. `reveal.subjectForm` décrit la bonne réponse. Le client les isole dans `<bdi lang dir>` (latin : italique, `dir="ltr"`).
 - `question.image` ne contient que `url`, `alt` et `widths` ; crédit, licence et `sourceUrl` n'arrivent qu'avec `reveal.image`, sous la même `url` (D-107). Les images se chargent avec `GET /img/<jeton>?w=330|500|960` (jeton par manche, 2 h).
 - `language` est la langue de contenu du destinataire : en solo et dans les salons ordinaires, elle correspond à la langue choisie pour la partie ; en `CONTEST`, le serveur envoie à chaque joueur sa propre projection linguistique. Le duel ne sélectionne que des questions disponibles dans toutes les langues des participants ; l'identifiant de question, l'ordre sémantique des options, `correctIndex`, le chrono et le score sont communs.
 - `difficulty` est `null` pour CLASSIC et CONTEST ; il porte la difficulté choisie en SUBJECT. CONTEST applique `Adventurer` comme preset fixe.
