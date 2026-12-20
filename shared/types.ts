@@ -42,7 +42,7 @@ export interface QuestionView {
   id: string;
   questionText: string;
   options: string[];
-  /** Same order as `options`; `null` for a name in the room language. Absent when all are. */
+  /** Same order as `options`; `null` for a name in the receiving player's content language. Absent when all are. */
   optionForms?: (LabelForm | null)[];
   image: ImageView | null;
 }
