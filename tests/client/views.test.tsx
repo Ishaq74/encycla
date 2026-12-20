@@ -181,6 +181,9 @@ describe('player views by phase', () => {
     const correct = await screen.findByRole('button', { name: /Stonehenge.*Correct/ });
     expect(correct).toBeTruthy();
     expect(screen.getByRole('button', { name: /Carnac.*Incorrect/ })).toBeTruthy();
+    expect(container.querySelector('.expedition-answer-verdict')).toBeNull();
+    expect(container.querySelector('.expedition-answer-points')?.textContent).toBe('+300');
+    expect(container.querySelector('.expedition-answer-fastest')).toBeTruthy();
     expect(await a11yViolations(container)).toEqual([]);
   });
 
