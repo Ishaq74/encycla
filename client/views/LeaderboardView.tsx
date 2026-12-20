@@ -52,7 +52,7 @@ export function LeaderboardView() {
   }, [mode, source, limit, attempt, language]);
 
   return (
-    <main className="mx-auto w-full max-w-shell space-y-4 p-4 lg:p-8">
+    <main className="expedition-view expedition-view-leaderboard mx-auto w-full max-w-shell space-y-4 p-4 lg:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <ViewTitle>{t('leaderboard.title')}</ViewTitle>
         <Button variant="secondary" onClick={() => setScreen('home')}>
@@ -60,38 +60,18 @@ export function LeaderboardView() {
         </Button>
       </div>
 
-      <Panel className="flex flex-wrap gap-4">
+      <Panel className="expedition-filter-panel flex flex-wrap gap-4">
         <div>
-          <label htmlFor="lb-mode" className="label mb-1 block">
-            {t('leaderboard.mode')}
-          </label>
-          <select
-            id="lb-mode"
-            value={mode}
-            onChange={(event) => setMode(event.target.value as GameMode | 'ALL')}
-            className="min-h-[44px] rounded-md border border-line-strong bg-bg px-3 text-ink"
-          >
-            {MODES.map((value) => (
-              <option key={value} value={value}>
-                {value === 'ALL' ? t('leaderboard.all') : labelFor('mode', value)}
-              </option>
-            ))}
-          </select>
+          <span className="expedition-setup-heading block">{t('leaderboard.mode')}</span>
+          <div className="expedition-filter-pills" role="group" aria-label={t('leaderboard.mode')}>
+            {MODES.map((value) => <button key={value} type="button" aria-pressed={mode === value} className={mode === value ? 'is-selected' : ''} onClick={() => setMode(value)}>{value === 'ALL' ? t('leaderboard.all') : labelFor('mode', value)}</button>)}
+          </div>
         </div>
         <div>
-          <label htmlFor="lb-source" className="label mb-1 block">
-            {t('leaderboard.source')}
-          </label>
-          <select
-            id="lb-source"
-            value={source}
-            onChange={(event) => setSource(event.target.value as Source)}
-            className="min-h-[44px] rounded-md border border-line-strong bg-bg px-3 text-ink"
-          >
-            <option value="all">{t('leaderboard.all')}</option>
-            <option value="web">{t('leaderboard.web')}</option>
-            <option value="tiktok">{t('leaderboard.tiktok')}</option>
-          </select>
+          <span className="expedition-setup-heading block">{t('leaderboard.source')}</span>
+          <div className="expedition-filter-pills" role="group" aria-label={t('leaderboard.source')}>
+            {(['all','web','tiktok'] as Source[]).map((value) => <button key={value} type="button" aria-pressed={source === value} className={source === value ? 'is-selected' : ''} onClick={() => setSource(value)}>{t(value === 'all' ? 'leaderboard.all' : value === 'web' ? 'leaderboard.web' : 'leaderboard.tiktok')}</button>)}
+          </div>
         </div>
       </Panel>
 
