@@ -44,7 +44,9 @@ export function HomeView() {
   const setPrefilledCode = useUiStore((state) => state.setPrefilledCode);
   const { config, failed, loading, reload } = useConfig();
 
-  const [pseudo, setPseudo] = useState(() => savedPseudo || `Joueur-${Math.floor(1000 + Math.random() * 9000)}`);
+  const [pseudo, setPseudo] = useState(
+    () => savedPseudo || `Joueur-${Math.floor(1000 + Math.random() * 9000)}`,
+  );
   const [avatar, setAvatar] = useState(savedAvatar);
   const [pseudoError, setPseudoError] = useState<string | null>(null);
   const [pending, setPending] = useState<PendingAction | null>(null);
@@ -69,7 +71,9 @@ export function HomeView() {
 
   /** Validates the pseudo, creates the session, waits for the socket, then runs the action. */
   async function withSession(action: () => Promise<void>): Promise<boolean> {
-    const effectivePseudo = pseudo.trim() ? pseudo : `Joueur-${Math.floor(1000 + Math.random() * 9000)}`;
+    const effectivePseudo = pseudo.trim()
+      ? pseudo
+      : `Joueur-${Math.floor(1000 + Math.random() * 9000)}`;
     const problem = validatePseudoInput(effectivePseudo);
     if (problem) {
       setPseudoError(problem);

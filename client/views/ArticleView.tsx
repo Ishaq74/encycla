@@ -31,7 +31,7 @@ export function ArticleView() {
     sentToken.current = null;
     setAutoCountdown(5);
     autoCountdownInterval.current = setInterval(() => {
-      setAutoCountdown((current) => current === null ? null : Math.max(0, current - 1));
+      setAutoCountdown((current) => (current === null ? null : Math.max(0, current - 1)));
     }, 1_000);
     autoContinueTimer.current = setTimeout(() => {
       if (autoCountdownInterval.current) clearInterval(autoCountdownInterval.current);
@@ -59,12 +59,7 @@ export function ArticleView() {
   }, [phaseToken, room?.isTikTok, paused, me?.status]);
 
   const canContinue = Boolean(
-    room &&
-    me &&
-    me.status === 'CONNECTED' &&
-    !room.isTikTok &&
-    !paused &&
-    phaseToken,
+    room && me && me.status === 'CONNECTED' && !room.isTikTok && !paused && phaseToken,
   );
 
   useEffect(() => {

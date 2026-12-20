@@ -5,7 +5,13 @@ import { useTranslation } from './index';
 function CircleFlag({ code }: { code: 'fr' | 'en' | 'ar' }) {
   const clipId = useId();
   return (
-    <svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true" className="language-circle-flag">
+    <svg
+      viewBox="0 0 32 32"
+      width="24"
+      height="24"
+      aria-hidden="true"
+      className="language-circle-flag"
+    >
       <defs>
         <clipPath id={clipId}>
           <circle cx="16" cy="16" r="15" />

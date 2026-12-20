@@ -1902,16 +1902,15 @@
   white-space: nowrap;
 }
 
-
 /* Compact circular language flags and a header that never wraps into a second row. */
 .language-switcher {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   padding: 4px;
-  border: 1px solid rgb(var(--border-rgb) / .7);
+  border: 1px solid rgb(var(--border-rgb) / 0.7);
   border-radius: 999px;
-  background: rgb(var(--surface-raised-rgb) / .72);
+  background: rgb(var(--surface-raised-rgb) / 0.72);
 }
 .language-switcher button {
   display: grid;
@@ -1920,27 +1919,56 @@
   place-items: center;
   border: 2px solid transparent;
   border-radius: 50%;
-  opacity: .72;
-  transition: opacity .16s ease, border-color .16s ease, transform .16s ease;
+  opacity: 0.72;
+  transition:
+    opacity 0.16s ease,
+    border-color 0.16s ease,
+    transform 0.16s ease;
 }
-.language-switcher button:hover { opacity: 1; transform: scale(1.06); }
+.language-switcher button:hover {
+  opacity: 1;
+  transform: scale(1.06);
+}
 .language-switcher button.is-selected {
   border-color: #d4af63;
   opacity: 1;
-  box-shadow: 0 0 0 2px rgb(212 175 99 / .14);
+  box-shadow: 0 0 0 2px rgb(212 175 99 / 0.14);
 }
-.language-circle-flag { display: block; border-radius: 50%; overflow: hidden; }
-.encycla-app-header { min-height: 64px; }
-.encycla-header-actions { flex-shrink: 0; }
+.language-circle-flag {
+  display: block;
+  border-radius: 50%;
+  overflow: hidden;
+}
+.encycla-app-header {
+  min-height: 64px;
+}
+.encycla-header-actions {
+  flex-shrink: 0;
+}
 @media (max-width: 520px) {
-  .encycla-app-header { padding: 8px 12px; gap: 8px; }
-  .encycla-app-header > button { min-width: 0; }
-  .encycla-app-header > button svg { width: 112px; max-width: 30vw; }
-  .encycla-header-actions { gap: 4px; }
-  .language-switcher { gap: 1px; padding: 2px; }
-  .language-switcher button { width: 30px; height: 30px; }
+  .encycla-app-header {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  .encycla-app-header > button {
+    min-width: 0;
+  }
+  .encycla-app-header > button svg {
+    width: 112px;
+    max-width: 30vw;
+  }
+  .encycla-header-actions {
+    gap: 4px;
+  }
+  .language-switcher {
+    gap: 1px;
+    padding: 2px;
+  }
+  .language-switcher button {
+    width: 30px;
+    height: 30px;
+  }
 }
-
 
 /* Consistent touch targets and text padding for setup controls. */
 .expedition-duel-format button {
@@ -1964,7 +1992,14 @@
   padding: 14px 18px;
 }
 @media (max-width: 520px) {
-  .expedition-setup-actions { gap: 8px; }
-  .expedition-setup-actions button { min-width: 0; }
-  .expedition-launch-button { min-width: 0; padding-inline: 16px; }
+  .expedition-setup-actions {
+    gap: 8px;
+  }
+  .expedition-setup-actions button {
+    min-width: 0;
+  }
+  .expedition-launch-button {
+    min-width: 0;
+    padding-inline: 16px;
+  }
 }
