@@ -810,7 +810,12 @@ function handleJoin(
     return unchanged(state);
   }
 
-  const player = createPlayer(event.player, now, state.mode === 'CONTEST' ? 0 : MAX_LIVES);
+  const player = createPlayer(
+    event.player,
+    now,
+    state.mode === 'CONTEST' ? 0 : MAX_LIVES,
+    state.language,
+  );
   let next = withPlayer(state, player);
   next = {
     ...next,
