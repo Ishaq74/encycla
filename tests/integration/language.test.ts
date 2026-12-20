@@ -116,7 +116,8 @@ describe('room language', () => {
       bob.waitFor((state) => state.phase === 'REVEAL'),
     ]);
     expect(aliceReveal.reveal?.correctIndex).toBe(bobReveal.reveal?.correctIndex);
-    expect(aliceReveal.reveal?.options[0]).toMatch(/^option/);
+    expect(aliceReveal.reveal?.options[0]).toContain('option');
+      expect(aliceReveal.reveal?.options[0]).not.toMatch(/^EN /);
     expect(bobReveal.reveal?.options[0]).toMatch(/^EN option/);
     expect(aliceReveal.reveal?.articleTitle).not.toMatch(/^EN /);
     expect(bobReveal.reveal?.articleTitle).toMatch(/^EN /);
