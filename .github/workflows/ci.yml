@@ -35,7 +35,7 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-      - run: sudo apt-get update && sudo apt-get install -y imagemagick
+      - run: sudo apt-get update && sudo apt-get install -y webp
       - run: pnpm install --frozen-lockfile
       - run: pnpm run format:check
       - run: pnpm run docs:links
@@ -60,7 +60,7 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-      - run: sudo apt-get update && sudo apt-get install -y imagemagick
+      - run: sudo apt-get update && sudo apt-get install -y webp
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
       # Desktop web game (TikTok off) and TikTok mode (simulated chat) against built servers.
@@ -84,7 +84,7 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-      - run: sudo apt-get update && sudo apt-get install -y imagemagick
+      - run: sudo apt-get update && sudo apt-get install -y webp
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
       # Solo, private room, matchmaking, and phone-first TikTok live on Pixel 7 and iPhone 14 (touch), fr/en/ar.
