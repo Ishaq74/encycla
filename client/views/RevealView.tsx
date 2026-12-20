@@ -30,12 +30,18 @@ export function RevealView() {
         : { text: t('verdict.incorrect'), tone: 'border-danger text-danger', icon: 'cross' };
   }
 
+  const fastestCorrectMs = results.reduce<number | null>((fastest, result) => {
+    if (!result.correct || result.responseTimeMs === null) return fastest;
+    return fastest === null ? result.responseTimeMs : Math.min(fastest, result.responseTimeMs);
+  }, null);
   const playersByOption = reveal.options.map((_, index) =>
-    results.flatMap((result) => {
-      if (result.choiceIndex !== index) return [];
-      const player = room.players.find((entry) => entry.id === result.playerId);
-      return player ? [{ player, result }] : [];
-    }),
+    results
+      .filter((result) => result.choiceIndex === index)
+      .flatMap((result) => {
+        const player = room.players.find((entry) => entry.id === result.playerId);
+        return player ? [{ player, result }] : [];
+      })
+      .sort((a, b) => (a.result.responseTimeMs ?? Number.MAX_SAFE_INTEGER) - (b.result.responseTimeMs ?? Number.MAX_SAFE_INTEGER)),
   );
   const timedOutPlayers = results.flatMap((result) => {
     if (!result.timedOut) return [];
@@ -90,36 +96,43 @@ export function RevealView() {
                       className="expedition-answer-markers"
                       aria-label={markers.map(({ player }) => player.displayName).join(', ')}
                     >
-                      {markers.map(({ player, result }) => (
-                        <span
-                          className={`expedition-answer-player ${result.correct ? 'is-correct' : 'is-wrong'}`}
-                          key={player.id}
-                          title={`${player.displayName}: ${result.correct ? t('verdict.correct') : t('verdict.incorrect')}`}
-                        >
-                          <Avatar emoji={player.avatar} size={32} />
-                          <bdi className="expedition-answer-name">
-                            {player.displayName.length > 9
-                              ? `${player.displayName.slice(0, 8)}…`
-                              : player.displayName}
-                          </bdi>
-                          <span className="expedition-answer-verdict" aria-hidden="true">
-                            {result.correct ? '✅' : '❌'}
+                      {markers.map(({ player, result }) => {
+                        const isFastest =
+                          result.correct &&
+                          result.responseTimeMs !== null &&
+                          result.responseTimeMs === fastestCorrectMs;
+                        return (
+                          <span
+                            className={`expedition-answer-player ${result.correct ? 'is-correct' : 'is-wrong'}`}
+                            key={player.id}
+                            title={`${player.displayName} · ${result.responseTimeMs === null ? t('verdict.timeout') : formatResponseTime(result.responseTimeMs)}`}
+                          >
+                            <span className="expedition-answer-avatar">
+                              <Avatar emoji={player.avatar} size={36} />
+                              {isFastest ? (
+                                <span className="expedition-answer-fastest" aria-label={t('common.fastest')}>⚡</span>
+                              ) : null}
+                            </span>
+                            <bdi className="expedition-answer-name" title={player.displayName}>
+                              {player.displayName}
+                            </bdi>
+                            <span className="expedition-answer-meta">
+                              {result.pointsAwarded > 0 ? (
+                                <span className="expedition-answer-points">+{result.pointsAwarded}</span>
+                              ) : null}
+                              {result.correct && player.streak > 1 ? (
+                                <span
+                                  className="expedition-answer-flame"
+                                  aria-label={t('reveal.streak', { count: player.streak })}
+                                  title={t('reveal.streak', { count: player.streak })}
+                                >
+                                  🔥{player.streak}
+                                </span>
+                              ) : null}
+                            </span>
                           </span>
-                          {result.correct && player.streak > 1 ? (
-                            <span
-                              className="expedition-answer-flame"
-                              aria-label={t('reveal.streak', { count: player.streak })}
-                            >
-                              🔥{player.streak}
-                            </span>
-                          ) : null}
-                          {result.pointsAwarded > 0 ? (
-                            <span className="expedition-answer-points">
-                              +{result.pointsAwarded}
-                            </span>
-                          ) : null}
-                        </span>
-                      ))}
+                        );
+                      })}
                     </div>
                   ) : null}
                 </div>
