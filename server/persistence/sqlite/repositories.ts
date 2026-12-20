@@ -202,6 +202,10 @@ export class SqlitePlayerRepository implements PlayerRepository {
       .prepare('UPDATE players SET pseudo = ?, pseudo_normalized = ?, updated_at = ? WHERE id = ?')
       .run(pseudo, normalized, now, id);
   }
+
+  updateAvatar(id: string, avatar: string, now = Date.now()): void {
+    this.db.prepare('UPDATE players SET avatar = ?, updated_at = ? WHERE id = ?').run(avatar, now, id);
+  }
 }
 
 export class SqliteSessionRepository implements SessionRepository {
