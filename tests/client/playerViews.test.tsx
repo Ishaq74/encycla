@@ -247,9 +247,11 @@ describe('HomeView', () => {
     mount();
     await screen.findByText(/120|124/);
     fireEvent.click(screen.getByText(translate('home.soloClassic')));
+    const pseudoInput = screen.getByLabelText(translate('home.pseudo')) as HTMLInputElement;
+    expect(pseudoInput.value).toMatch(/^Joueur-\d{4}$/);
     const first = screen.getByRole('dialog');
     await act(async () => fireEvent.click(within(first).getByText(translate('setup.startSolo'))));
-    expect(document.getElementById('pseudo-error')?.textContent).toBe(translate('pseudo.length'));
+    expect(document.getElementById('pseudo-error')).toBeNull();
     fireEvent.click(within(first).getByText(translate('common.cancel')));
 
     fireEvent.change(screen.getByLabelText(translate('home.pseudo')), {
