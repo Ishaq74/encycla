@@ -1,7 +1,4 @@
 import { ViewTitle } from '../components/game/Shell';
-
-const REVEAL_MAIN_CLASS =
-  'expedition-view expedition-view-reveal mx-auto w-full max-w-shell space-y-4 p-4 lg:p-8';
 import { Avatar } from '../components/ui/Avatar';
 import { CheckIcon, CrossIcon, FlameIcon, HeartIcon } from '../components/ui/Icons';
 import { ImageFrame } from '../components/ui/ImageFrame';
@@ -10,6 +7,9 @@ import { TextWithTerm } from '../components/ui/Term';
 import { contentAttributes, useTranslation } from '../i18n';
 import { useMe } from '../lib/useMe';
 import { useGameStore } from '../store/gameStore';
+
+const REVEAL_MAIN_CLASS =
+  'expedition-view expedition-view-reveal mx-auto w-full max-w-shell space-y-4 p-4 lg:p-8';
 
 export function RevealView() {
   const { t } = useTranslation();
