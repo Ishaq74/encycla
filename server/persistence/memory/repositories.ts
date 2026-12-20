@@ -120,6 +120,12 @@ export class MemoryPlayerRepository implements PlayerRepository {
       updatedAt: now,
     });
   }
+
+  updateAvatar(id: string, avatar: string, now = Date.now()): void {
+    const player = this.players.get(id);
+    if (!player) return;
+    this.players.set(id, { ...player, avatar, updatedAt: now });
+  }
 }
 
 export class MemorySessionRepository implements SessionRepository {
