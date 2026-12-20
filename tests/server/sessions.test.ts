@@ -85,6 +85,8 @@ describe('SessionService', () => {
       pseudo: 'Ada Lovelace',
       pseudoNormalized: 'ada lovelace',
     });
+    expect(service.updateAvatar(created.playerId, '🦊').avatar).toBe('🦊');
+    expectSessionError(() => service.updateAvatar(created.playerId, '🤖'), 'VALIDATION_ERROR');
 
     setNow(created.expiresAt + 1);
     expect(service.purgeExpired()).toBe(4);
@@ -169,6 +171,17 @@ describe('session HTTP routes', () => {
     });
     expect(updatedResponse.status).toBe(200);
     expect(await updatedResponse.json()).toMatchObject({ pseudo: 'Grace Hopper' });
+
+    const avatarResponse = await fetch(`${baseUrl}/api/me`, {
+      method: 'PATCH',
+      headers: {
+        authorization: `Bearer ${created.token}`,
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({ avatar: '🦊' }),
+    });
+    expect(avatarResponse.status).toBe(200);
+    expect(await avatarResponse.json()).toMatchObject({ avatar: '🦊' });
   });
 
   it('rejects invalid requests and authentication', async () => {
