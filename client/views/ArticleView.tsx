@@ -3,7 +3,6 @@ import { ArticleBody } from '../components/ui/ArticleBody';
 import { Banner } from '../components/ui/Banner';
 import { Button } from '../components/ui/Button';
 import { ImageCredit, ImageFrame } from '../components/ui/ImageFrame';
-import { LeaveButton } from '../components/game/LeaveControls';
 import { errorMessage, languageName, useTranslation } from '../i18n';
 import { ApiClientError } from '../lib/api';
 import { formatSeconds } from '../lib/format';
@@ -26,7 +25,7 @@ export function ArticleView() {
 
   const phaseToken = room?.phaseToken ?? null;
   useEffect(() => {
-    if (!phaseToken) return undefined;
+    if (!phaseToken || room?.isTikTok || paused || me?.status !== 'CONNECTED') return undefined;
     sentToken.current = null;
     autoContinueTimer.current = setTimeout(() => {
       if (sentToken.current === phaseToken) return;
@@ -48,7 +47,7 @@ export function ArticleView() {
     return () => {
       if (autoContinueTimer.current) clearTimeout(autoContinueTimer.current);
     };
-  }, [phaseToken]);
+  }, [phaseToken, room?.isTikTok, paused, me?.status]);
 
   const canContinue = Boolean(
     room &&
@@ -108,7 +107,6 @@ export function ArticleView() {
             ? ''
             : ` · ${t('article.remaining', { seconds: formatSeconds(remaining) })}`}
         </p>
-        <LeaveButton />
       </div>
       <div className="grid gap-6 md:grid-cols-[2fr_3fr]">
         <div className="space-y-2">
