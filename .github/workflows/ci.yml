@@ -102,6 +102,17 @@ jobs:
       - name: The optional AGPL connector is not in the default image
         run: |
           ! docker run --rm --entrypoint sh encycla:ci -c 'ls node_modules/.pnpm | grep -q tiktok-live-connector'
+      - name: Persistent volume is writable by the non-root app user
+        run: |
+          volume="$(mktemp -d)"
+          trap 'rm -rf "$volume"' EXIT
+          docker run --rm -v "$volume:/app/data" encycla:ci sh -ec '
+            test "$(id -un)" = encycla
+            test -w /app/data/db
+            test -w /app/data/db/backups
+            test -w /app/data/image-cache
+            touch /app/data/db/.permission-check
+          '
       - name: Production refuses to start without a strong ADMIN_TOKEN
         run: |
           set +e
