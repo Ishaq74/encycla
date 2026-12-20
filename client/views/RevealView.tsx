@@ -33,7 +33,9 @@ export function RevealView() {
 
   const fastestCorrectMs = results.reduce<number | null>((fastest, result) => {
     if (!result.correct || result.responseTimeMs === null) return fastest;
-    return fastest === null ? result.responseTimeMs : Math.min(fastest, result.responseTimeMs);
+    return fastest === null
+      ? result.responseTimeMs
+      : Math.min(fastest, result.responseTimeMs);
   }, null);
   const playersByOption = reveal.options.map((_, index) =>
     results
@@ -42,7 +44,11 @@ export function RevealView() {
         const player = room.players.find((entry) => entry.id === result.playerId);
         return player ? [{ player, result }] : [];
       })
-      .sort((a, b) => (a.result.responseTimeMs ?? Number.MAX_SAFE_INTEGER) - (b.result.responseTimeMs ?? Number.MAX_SAFE_INTEGER)),
+      .sort(
+        (a, b) =>
+          (a.result.responseTimeMs ?? Number.MAX_SAFE_INTEGER) -
+          (b.result.responseTimeMs ?? Number.MAX_SAFE_INTEGER),
+      ),
   );
   const timedOutPlayers = results.flatMap((result) => {
     if (!result.timedOut) return [];
@@ -111,7 +117,12 @@ export function RevealView() {
                             <span className="expedition-answer-avatar">
                               <Avatar emoji={player.avatar} size={36} />
                               {isFastest ? (
-                                <span className="expedition-answer-fastest" aria-label={t('common.fastest')}>⚡</span>
+                                <span
+                                  className="expedition-answer-fastest"
+                                  aria-label={t('common.fastest')}
+                                >
+                                  ⚡
+                                </span>
                               ) : null}
                             </span>
                             <bdi className="expedition-answer-name" title={player.displayName}>
