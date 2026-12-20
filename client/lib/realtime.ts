@@ -160,20 +160,22 @@ function token(): string {
 }
 
 /** Creates the anonymous server session when the player picks a pseudo. */
-export async function ensureSession(pseudo: string): Promise<void> {
+export async function ensureSession(pseudo: string, avatar?: string): Promise<void> {
   const store = useSessionStore.getState();
   if (store.session && store.session.pseudo === pseudo) {
+    if (avatar) await api.updatePseudo(store.session.token, pseudo, avatar);
     return;
   }
   store.setStatus('creating');
   try {
     if (store.session) {
-      await api.updatePseudo(store.session.token, pseudo);
+      await api.updatePseudo(store.session.token, pseudo, avatar);
       store.setSession({ ...store.session, pseudo });
       return;
     }
     const created = await api.createSession(pseudo);
     store.setSession(created);
+    if (avatar) await api.updatePseudo(created.token, pseudo, avatar);
   } catch (error) {
     const code = error instanceof ApiClientError ? error.code : 'INTERNAL_ERROR';
     store.setStatus('error', code);
