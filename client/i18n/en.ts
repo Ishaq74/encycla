@@ -96,7 +96,12 @@ export const en: Record<MessageKey, Message> = {
 
   // ---- home
   'home.intro':
-    'Identify the subject, answer before the timer runs out, then read the story behind the image. Play solo, challenge friends in a private room, or find a match online.',
+    'Every image hides a story. Reveal it before time runs out. Play solo, challenge friends in a private room, or jump into an online match.',
+  'home.identityTitle': 'Your explorer',
+  'home.pseudoPlaceholder': 'Your nickname',
+  'home.chooseAvatar': 'Choose your avatar',
+  'home.duel': 'Duel',
+  'home.playOnlineDesc': 'Online match · 3 players minimum',
   'home.howTitle': 'How to play',
   'home.how1': 'Pick the right option before the clock hits zero.',
   'home.how2': 'Faster answers and streaks earn bonus points.',
