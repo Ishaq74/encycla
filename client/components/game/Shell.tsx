@@ -13,7 +13,6 @@ export function AppHeader() {
   const muted = useUiStore((state) => state.muted);
   const toggleMuted = useUiStore((state) => state.toggleMuted);
   const connection = useGameStore((state) => state.connection);
-  const room = useGameStore((state) => state.room);
   const setScreen = useUiStore((state) => state.setScreen);
   const dot =
     connection === 'connected'
