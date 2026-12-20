@@ -69,7 +69,8 @@ export function HomeView() {
 
   /** Validates the pseudo, creates the session, waits for the socket, then runs the action. */
   async function withSession(action: () => Promise<void>): Promise<boolean> {
-    const problem = validatePseudoInput(pseudo);
+    const effectivePseudo = pseudo.trim() ? pseudo : `Joueur-${Math.floor(1000 + Math.random() * 9000)}`;
+    const problem = validatePseudoInput(effectivePseudo);
     if (problem) {
       setPseudoError(problem);
       pseudoRef.current?.focus();
@@ -80,7 +81,8 @@ export function HomeView() {
     setError(null);
     unlockAudio();
     try {
-      const normalized = pseudo.normalize('NFKC').trim().replace(/\s+/g, ' ');
+      const normalized = effectivePseudo.normalize('NFKC').trim().replace(/\s+/g, ' ');
+      setPseudo(normalized);
       await ensureSession(normalized, avatar);
       setPseudoStored(normalized);
       setAvatarStored(avatar);
@@ -176,11 +178,6 @@ export function HomeView() {
               </span>
             ) : null}
           </div>
-        </div>
-        <div className="expedition-hero-seal" aria-hidden="true">
-          <span>ENCYCLA</span>
-          <b>✧</b>
-          <small>EXPLORER · EST. MMXXIV</small>
         </div>
       </section>
 
