@@ -276,12 +276,6 @@ export function HomeView() {
       </section>
 
       <section className="expedition-paths" aria-label="Modes de jeu">
-        <div className="expedition-section-heading">
-          <div>
-            <p className="expedition-eyebrow">CHOISISSEZ VOTRE PARCOURS</p>
-            <h2>{t('home.howTitle')}</h2>
-          </div>
-        </div>
         <div className="expedition-mode-grid">
           <button
             type="button"
