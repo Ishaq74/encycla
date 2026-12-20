@@ -2148,3 +2148,21 @@
 @media (prefers-reduced-motion: reduce) {
   .expedition-answer-player { animation: none; }
 }
+
+
+/* Persistent room exit: visible during every phase, including question and reveal. */
+.expedition-room-actions {
+  position: relative;
+  z-index: 20;
+  min-height: 48px;
+}
+.expedition-room-actions > button {
+  min-height: 40px;
+  padding-inline: 16px;
+}
+@media (max-width: 520px) {
+  .expedition-room-actions {
+    min-height: 44px;
+    padding-top: 8px;
+  }
+}
