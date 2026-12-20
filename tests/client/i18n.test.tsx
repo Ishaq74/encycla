@@ -260,15 +260,16 @@ describe('rendered application', () => {
   it('is French by default and switches language from the header', async () => {
     render(<App />);
     expect(document.documentElement.lang).toBe('fr');
-    const switcher = (await screen.findByTestId('language-switcher')) as HTMLSelectElement;
-    expect(switcher.value).toBe('fr');
+    await screen.findByTestId('language-switcher');
+    expect(screen.getByTestId('language-fr').getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByLabelText(translate('home.pseudo', {}, 'fr'))).toBeTruthy();
 
-    fireEvent.change(switcher, { target: { value: 'ar' } });
+    fireEvent.click(screen.getByTestId('language-ar'));
     expect(document.documentElement.dir).toBe('rtl');
+    expect(screen.getByTestId('language-ar').getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByLabelText(translate('home.pseudo', {}, 'ar'))).toBeTruthy();
 
-    fireEvent.change(switcher, { target: { value: 'en' } });
+    fireEvent.click(screen.getByTestId('language-en'));
     expect(document.documentElement.dir).toBe('ltr');
     expect(screen.getByLabelText(translate('home.pseudo', {}, 'en'))).toBeTruthy();
   });
