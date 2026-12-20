@@ -2,9 +2,11 @@
 
 > Canonical production repository: **Ishaq74/encycla**  
 > Production branch: **`main` only**  
-> Render configuration source of truth: [`render.yaml`](render.yaml)
+> Render setup: **manual creation in the Render dashboard** — do not use **New → Blueprint** for this procedure.
 
-This file is the short production entry point. The detailed operator guide is [`docs/fr/render.md`](docs/fr/render.md), and the platform-independent runbook is [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
+This file is the production setup checklist. The detailed French operator guide is [`docs/fr/render.md`](docs/fr/render.md), and the platform-independent runbook is [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
+
+The repository also contains `render.yaml` for reference/automation, but it is **not required** for this manual setup and must not be imported as a Blueprint.
 
 ## 1. Production architecture
 
@@ -18,16 +20,19 @@ This file is the short production entry point. The detailed operator guide is [`
 
 **Do not scale horizontally.** Encycla v1 keeps live rooms and rate limits in process memory, and its SQLite disk is attached to one instance. A persistent disk also means deploys can cause a short interruption. Render's current plan and persistent-disk pricing/availability must be checked in the dashboard before creating resources; the free plan is not suitable for this persistent-disk setup.
 
-## 2. Create the Render service
+## 2. Create the Render service manually
 
 1. Confirm that `Ishaq74/encycla` is the canonical repository and that `main` is the only production branch.
 2. Connect GitHub to Render and grant access to **Ishaq74/encycla**.
-3. In Render, choose **New → Blueprint** and select this repository.
-4. Confirm the Blueprint file is the root `render.yaml` and the selected branch is `main`.
-5. Review the service plan, region, disk size and projected cost shown by Render.
-6. Create the Blueprint resources. Do not create a second manually configured web service; keep `render.yaml` as the single source of truth.
+3. In Render, choose **New → Web Service** (not **Blueprint**) and select `Ishaq74/encycla`.
+4. Set the branch to **`main`**, runtime to **Docker**, Dockerfile path to **`./Dockerfile`**, and Docker context to **`.`**.
+5. Name the service `encycla`, choose Frankfurt, and select the paid compute plan appropriate to the app (the repository's reference configuration is 0.5 CPU / 512 MB).
+6. Set **one instance only**. Do not enable horizontal scaling.
+7. Set health check path to **`/readyz`** and automatic deploys to **After CI Checks Pass** (or the equivalent checks-pass setting).
+8. Add the persistent disk named `encycla-data`, mount path `/app/data`, size **3 GB**.
+9. Add the environment variables from section 3, then create the Web Service.
 
-The Blueprint defines the Docker service, one instance, the persistent disk, the health check and the environment defaults.
+Review the plan and disk cost in Render before confirming. A persistent disk requires a paid Web Service. Creating the service manually does **not** bypass Render's billing or payment-method requirements for paid resources; it simply avoids the Blueprint flow. Do not create a Blueprint-managed duplicate.
 
 ## 3. Secrets and environment
 
