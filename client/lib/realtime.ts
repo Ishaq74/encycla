@@ -186,13 +186,21 @@ export async function ensureSession(pseudo: string, avatar?: string): Promise<vo
 
 export const gameActions = {
   async startSolo(selection: Selection): Promise<void> {
-    await api.solo(token(), selection);
+    const localizedSelection = {
+      ...selection,
+      language: selection.language ?? useLanguageStore.getState().language,
+    };
+    await api.solo(token(), localizedSelection);
   },
   async createRoom(selection: Selection, maxPlayers?: number): Promise<string> {
-    const { roomCode } = await api.createRoom(token(), selection, maxPlayers);
+    const localizedSelection = {
+      ...selection,
+      language: selection.language ?? useLanguageStore.getState().language,
+    };
+    const { roomCode } = await api.createRoom(token(), localizedSelection, maxPlayers);
     await emitAck('ROOM_JOIN', {
       code: roomCode,
-      language: selection.language ?? useLanguageStore.getState().language,
+      language: localizedSelection.language,
     });
     return roomCode;
   },
@@ -203,7 +211,11 @@ export const gameActions = {
     });
   },
   async joinQueue(selection: Selection): Promise<void> {
-    const queued = await api.joinQueue(token(), selection);
+    const localizedSelection = {
+      ...selection,
+      language: selection.language ?? useLanguageStore.getState().language,
+    };
+    const queued = await api.joinQueue(token(), localizedSelection);
     useGameStore.getState().setQueue({
       position: queued.position,
       targetPlayers: queued.targetPlayers,
