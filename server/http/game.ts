@@ -163,7 +163,11 @@ export function createGameRouter(options: GameRouterOptions): Router {
       if (selection.mode === 'CONTEST' && body.maxPlayers !== undefined && body.maxPlayers !== 2) {
         throw new AppError('VALIDATION_ERROR', 'CONTEST rooms always have exactly two players.');
       }
-      const state = manager.createRoom({ ...selection, host: identityOf(player), maxPlayers });
+      const state = manager.createRoom({
+        ...selection,
+        host: { ...identityOf(player), language: selection.language },
+        maxPlayers,
+      });
       response.status(201).json({ roomCode: state.roomCode });
     }),
   );
@@ -179,7 +183,10 @@ export function createGameRouter(options: GameRouterOptions): Router {
       if (!presence.isConnected(player.id)) {
         throw new AppError('NOT_CONNECTED', 'Open the game socket before starting a solo match.');
       }
-      const state = manager.createSolo({ ...selection, host: identityOf(player) });
+      const state = manager.createSolo({
+        ...selection,
+        host: { ...identityOf(player), language: selection.language },
+      });
       response.status(201).json({ roomCode: state.roomCode, isSolo: true });
     }),
   );
@@ -196,7 +203,7 @@ export function createGameRouter(options: GameRouterOptions): Router {
       if (!queue) {
         throw new AppError('INTERNAL_ERROR', 'Matchmaking is not available.');
       }
-      queue.join(identityOf(player), selection);
+      queue.join({ ...identityOf(player), language: selection.language }, selection);
       const state = queue.snapshot(player.id);
       response.status(202).json({
         queued: true,
