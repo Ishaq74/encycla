@@ -64,11 +64,12 @@ export function createSessionsRouter(sessions: SessionService): Router {
 
   router.patch('/me', (request: Request, response: Response) => {
     try {
-      const body = request.body as { pseudo?: unknown } | undefined;
-      const player = sessions.updatePseudo(
-        (response.locals.player as PlayerRecord).id,
-        body?.pseudo,
-      );
+      const body = request.body as { pseudo?: unknown; avatar?: unknown } | undefined;
+      const playerId = (response.locals.player as PlayerRecord).id;
+      let player = body?.pseudo === undefined
+        ? (response.locals.player as PlayerRecord)
+        : sessions.updatePseudo(playerId, body.pseudo);
+      if (body?.avatar !== undefined) player = sessions.updateAvatar(playerId, body.avatar);
       response.status(200).json(meResponse(player));
     } catch (error) {
       if (!handleSessionError(response, error)) {
