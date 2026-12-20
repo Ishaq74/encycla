@@ -44,7 +44,7 @@ export interface Selection {
   mode: GameMode;
   category: string | null;
   difficulty: Difficulty | null;
-  /** Language of the questions of the room; French when omitted. */
+  /** Player's question/content language; for CONTEST each player keeps their own language. */
   language?: Language;
 }
 
