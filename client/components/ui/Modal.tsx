@@ -62,7 +62,7 @@ export function Modal({ title, open, onClose, children, dismissible = true }: Mo
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="expedition-modal-panel w-full max-w-4xl rounded-2xl border border-line bg-surface p-6 shadow-panel"
+        className="expedition-modal-panel w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-panel"
       >
         <h2 id={titleId} className="mb-3 text-2xl">
           {title}
