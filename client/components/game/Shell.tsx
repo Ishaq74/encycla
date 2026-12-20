@@ -7,7 +7,6 @@ import { unlockAudio } from '../../lib/audio';
 import { SoundOffIcon, SoundOnIcon } from '../ui/Icons';
 import { Logo } from '../ui/Logo';
 import { VoiceToggleButton } from './Voice';
-import { LeaveButton } from './LeaveControls';
 
 export function AppHeader() {
   const { t } = useTranslation();
@@ -41,7 +40,6 @@ export function AppHeader() {
         <Logo height={36} tagline={false} />
       </button>
       <div className="encycla-header-actions flex items-center gap-2 sm:gap-3">
-        {room ? <LeaveButton /> : null}
         <LanguageSwitcher />
         <button
           type="button"
