@@ -170,7 +170,7 @@ interface PublicRoomState {
   mode: GameMode;
   difficulty: Difficulty | null;
   category: string | null;
-  /** Langue des questions de la room : 'fr' | 'en' | 'ar'. */
+  /** Langue du contenu envoyé à ce joueur ; individuelle en CONTEST. */
   language: Language;
   isPublic: boolean;
   isTikTok: boolean;
