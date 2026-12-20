@@ -8,7 +8,6 @@ import type {
 } from '../../shared/types';
 import type { PlayerIdentity } from './events';
 import {
-  DIFFICULTY_TIMERS,
   MAX_LIVES,
   difficultyForClassicLevel,
 } from './scoring';
@@ -82,11 +81,7 @@ export function createGameState(options: CreateRoomOptions): GameState {
   const shape = modeShape(options.mode);
   const isTikTok = options.isTikTok;
   const maxPlayers = options.maxPlayers ?? (isTikTok ? 100 : options.mode === 'CONTEST' ? 2 : 8);
-  const timerMs =
-    options.timerMs ??
-    (isTikTok
-      ? 15_000
-      : 15_000);
+  const timerMs = options.timerMs ?? 15_000;
   const players: Record<string, PlayerState> = {};
 
   if (options.host) {
