@@ -100,8 +100,18 @@ export function resolveSelection(
     if (!rules.allowContest) {
       throw new AppError('VALIDATION_ERROR', 'CONTEST is not available here.');
     }
-    if (category !== null || difficulty !== null) {
-      throw new AppError('VALIDATION_ERROR', 'CONTEST does not accept a category or difficulty.');
+    if ((category === null) !== (difficulty === null)) {
+      throw new AppError('VALIDATION_ERROR', 'A subject duel requires both a category and difficulty.');
+    }
+    if (category !== null) {
+      const count = categoryCounts(questions, language).get(category) ?? 0;
+      if (count < MIN_QUESTIONS_PER_CATEGORY) {
+        throw new AppError(
+          'CATEGORY_INSUFFICIENT_QUESTIONS',
+          `Category ${category} needs at least ${MIN_QUESTIONS_PER_CATEGORY} questions in ${language}.`,
+          { category, questionCount: count, language },
+        );
+      }
     }
   } else if (input.mode === 'CLASSIC') {
     if (category !== null || difficulty !== null) {
