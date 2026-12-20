@@ -16,7 +16,7 @@ Encycla doit évoquer une encyclopédie multimédia de salon, mais rester un jeu
 - **accessible** : contraste AA, focus visible, aucun signal uniquement coloré ;
 - **scène TikTok** : overlay lisible à 1080p, sans contrôles, sans son ; live téléphone 9:16 lisible une fois l’écran enregistré, commandes masquables (D-125).
 
-Aucune référence à la marque encyclopédique historique dans l'interface, les assets, les textes ou les métadonnées. Le nom du jeu est **Encycla MindMaze**.
+Aucune référence à la marque encyclopédique historique dans l'interface, les assets, les textes ou les métadonnées. Le nom du jeu est **Encycla**.
 
 ## 2. Rôles et routes
 
