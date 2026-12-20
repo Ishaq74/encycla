@@ -87,7 +87,7 @@ export function createGameServer(options: GameServerOptions): GameServer {
   const emitter: RoomEmitter = {
     attach: (playerId, code) => gateway?.attach(playerId, code),
     detach: (playerId, code) => gateway?.detach(playerId, code),
-    roomState: (code, state) => gateway?.roomState(code, state),
+    roomState: (code, state, personalized) => gateway?.roomState(code, state, personalized),
     playerLocked: (code, playerId, questionId) => gateway?.playerLocked(code, playerId, questionId),
     timerSync: (code, sync) => gateway?.timerSync(code, sync),
     roomClosed: (code, reason) => {
@@ -104,7 +104,8 @@ export function createGameServer(options: GameServerOptions): GameServer {
     logger,
     now,
     publicView: images.publicView,
-    onRequeue: (playerIds, _code, selection) => queue?.requeue(playerIds, selection),
+    onRequeue: (playerIds, _code, selection, languages) =>
+      queue?.requeue(playerIds, selection, languages),
     deps: {
       now,
       random: options.random ?? Math.random,
