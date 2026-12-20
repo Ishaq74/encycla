@@ -183,6 +183,7 @@ export const en: Record<MessageKey, Message> = {
   'article.title': 'Article',
   'article.remaining': '{seconds} s remaining',
   'article.autoContinue': 'Auto-continue in {seconds}s',
+  'article.continueSoon': 'Continue in {seconds}s',
   'article.connected': { one: '{count} connected', other: '{count} connected' },
   'level.complete': 'Level complete: level {level}',
   'level.livesRestored': 'Lives restored.',
