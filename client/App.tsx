@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { Announcer, ClosedView, ConnectionBanner, PausedBanner } from './components/game/Banners';
-import { LeaveModal } from './components/game/LeaveControls';
+import { LeaveButton, LeaveModal } from './components/game/LeaveControls';
 import { AppHeader } from './components/game/Shell';
 import { connectPlayerSocket, disconnectPlayerSocket } from './lib/realtime';
 import { parseRoute } from './lib/route';
@@ -138,6 +138,11 @@ function PlayerApp({
         <PausedBanner />
         {room ? <VoiceNotice language={room.language} /> : null}
       </div>
+      {room ? (
+        <div className="expedition-room-actions mx-auto flex w-full max-w-shell justify-end px-4 pt-3">
+          <LeaveButton />
+        </div>
+      ) : null}
       {content}
       <LeaveModal started={room !== null && room.phase !== 'LOBBY'} />
       <Announcer />
