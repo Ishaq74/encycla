@@ -4,12 +4,12 @@ import { LANGUAGES, LANGUAGE_NAMES, isLanguage, type Language } from '../../../s
 import type { Difficulty, GameMode } from '../../../shared/types';
 import { labelFor, useTranslation, type MessageKey } from '../../i18n';
 import type { Selection } from '../../lib/api';
-import { Button } from '../ui/Button';
 import { Modal } from '../ui/Modal';
 
 export type PlayIntent = 'solo' | 'queue' | 'private';
 
 const DIFFICULTIES: Difficulty[] = ['Novice', 'Adventurer', 'Wizard'];
+const CATEGORY_SYMBOLS: Record<string, string> = { Fauna: '🦋', Flora: '🌿', Flags: '🚩', Birds: '🪶', Trees: '🌳', Insects: '🪲', Mushrooms: '🍄', Architecture: '🏛️', Inventions: '⚙️', 'Arts & Literature': '🎨', Geography: '🌍', 'Space & Astronomy': '🌌', History: '⌛', Mythology: '⚡', Gastronomy: '🍽️', Music: '🎼', Sports: '🏅', Science: '⚗️', 'Dogs & Cats': '🐾', 'Arab & Islamic Monuments': '🕌', 'World Dishes': '🥘', Cities: '🌆', Painters: '🖼️' };
 
 export interface PlaySetupModalProps {
   open: boolean;
@@ -76,7 +76,7 @@ export function PlaySetupModal({
   }
 
   return (
-    <Modal title={t(TITLES[intent])} open={open} onClose={onClose}><div className="expedition-setup">
+    <Modal title={t(TITLES[intent])} open={open} onClose={onClose}><div className="expedition-setup expedition-setup-atlas">
       <form
         className="space-y-4"
         onSubmit={(event) => {
@@ -84,37 +84,25 @@ export function PlaySetupModal({
           if (canConfirm && !busy) submit();
         }}
       >
-        <fieldset className="space-y-2">
-          <legend className="label mb-1">{t('setup.mode')}</legend>
+        <fieldset className="expedition-mode-picker">
+          <legend className="expedition-setup-heading">{t('setup.mode')}</legend>
           {modes.map((value) => (
-            <label
-              key={value}
-              className="expedition-choice flex min-h-[44px] cursor-pointer items-center gap-3 rounded-md border border-line px-3 py-2 has-[:checked]:border-accent"
-            >
-              <input
-                type="radio"
-                name="mode"
-                value={value}
-                checked={effectiveMode === value}
-                onChange={() => setMode(value)}
-                className="h-4 w-4 accent-[var(--accent)]"
-              />
-              <span>{t(`mode.${value}.desc` as MessageKey)}</span>
-            </label>
+            <button key={value} type="button" aria-pressed={effectiveMode === value} onClick={() => setMode(value)} className={`expedition-mode-option ${effectiveMode === value ? 'is-selected' : ''}`}>
+              <span className="expedition-mode-glyph" aria-hidden="true">{value === 'CLASSIC' ? '✦' : value === 'SUBJECT' ? '⌖' : '♧'}</span>
+              <span><strong>{t(`mode.${value}` as MessageKey)}</strong><small>{t(`mode.${value}.desc` as MessageKey)}</small></span><span className="expedition-option-check" aria-hidden="true">{effectiveMode === value ? '✓' : '＋'}</span>
+            </button>
           ))}
         </fieldset>
 
         <div>
-          <label htmlFor="question-language" className="label mb-1 block">
-            {t('setup.questionLanguage')}
-          </label>
+          <label htmlFor="question-language" className="expedition-setup-heading block">{t('setup.questionLanguage')}</label>
           <select
             id="question-language"
             value={questionLanguage}
             onChange={(event) => {
               if (isLanguage(event.target.value)) setQuestionLanguage(event.target.value);
             }}
-            className="expedition-select min-h-[44px] w-full rounded-md border border-line-strong bg-bg px-3 text-ink"
+            className="expedition-select min-h-[48px] w-full rounded-xl border border-line-strong bg-bg px-4 text-ink"
           >
             {LANGUAGES.map((code) => (
               <option key={code} value={code} lang={code}>
@@ -127,20 +115,18 @@ export function PlaySetupModal({
         {effectiveMode === 'SUBJECT' ? (
           <div className="space-y-3">
             <div>
-              <label htmlFor="category" className="label mb-1 block">
-                {t('setup.category')}
-              </label>
-              <div id="category" className="expedition-category-grid" role="group" aria-label={t('setup.category')}>
-                {categories.map((entry, index) => {
+              <p className="expedition-setup-heading mb-3">{t('setup.category')}</p>
+              <div id="category" className="expedition-category-grid expedition-destination-grid" role="group" aria-label={t('setup.category')}>
+                {categories.map((entry) => {
                   const enabled = enabledIn(entry);
                   const selected = category === entry.value;
                   return (
                     <button key={entry.value} type="button" disabled={!enabled}
                       aria-pressed={selected} onClick={() => setCategory(entry.value)}
                       className={`expedition-category-tile ${selected ? 'is-selected' : ''}`}>
-                      <span className="expedition-category-index">{String(index + 1).padStart(2, '0')}</span>
+                      <span className="expedition-category-symbol" aria-hidden="true">{CATEGORY_SYMBOLS[entry.value] ?? '✧'}</span>
                       <strong>{labelFor('category', entry.value)}</strong>
-                      <span>{enabled ? t('setup.chooseCategory') : t('common.comingSoon')}</span>
+                      <span className="expedition-category-state">{enabled ? (selected ? '✓' : ' ') : t('common.comingSoon')}</span>
                     </button>
                   );
                 })}
@@ -149,24 +135,11 @@ export function PlaySetupModal({
                 <p className="mt-2 text-sm text-ink-2">{t('setup.noSubject')}</p>
               ) : null}
             </div>
-            <fieldset>
-              <legend className="label mb-1">{t('setup.difficulty')}</legend>
-              <div className="flex flex-wrap gap-2">
+            <fieldset className="expedition-difficulty-picker">
+              <legend className="expedition-setup-heading mb-3">{t('setup.difficulty')}</legend>
+              <div className="grid grid-cols-3 gap-2">
                 {DIFFICULTIES.map((value) => (
-                  <label
-                    key={value}
-                    className="expedition-choice flex min-h-[44px] cursor-pointer items-center gap-2 rounded-md border border-line px-3 has-[:checked]:border-accent"
-                  >
-                    <input
-                      type="radio"
-                      name="difficulty"
-                      value={value}
-                      checked={difficulty === value}
-                      onChange={() => setDifficulty(value)}
-                      className="h-4 w-4 accent-[var(--accent)]"
-                    />
-                    {labelFor('difficulty', value)}
-                  </label>
+                  <button key={value} type="button" aria-pressed={difficulty === value} onClick={() => setDifficulty(value)} className={`expedition-difficulty-option ${difficulty === value ? 'is-selected' : ''}`}>{labelFor('difficulty', value)}</button>
                 ))}
               </div>
             </fieldset>
@@ -198,13 +171,9 @@ export function PlaySetupModal({
           </p>
         ) : null}
 
-        <div className="flex justify-end gap-2 pt-2">
-          <Button variant="ghost" onClick={onClose}>
-            {t('common.cancel')}
-          </Button>
-          <Button type="submit" loading={busy} disabled={!canConfirm}>
-            {t(CONFIRM_LABELS[intent])}
-          </Button>
+        <div className="expedition-setup-actions">
+          <button type="button" className="expedition-back-link" onClick={onClose}>{t('common.cancel')}</button>
+          <button type="submit" className="expedition-launch-button" disabled={!canConfirm || busy}>{busy ? t('common.preparing') : t(CONFIRM_LABELS[intent])}<span aria-hidden="true"> ↗</span></button>
         </div>
       </form></div>
     </Modal>
