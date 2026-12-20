@@ -128,6 +128,26 @@ describe('question language', () => {
     expect(en?.runtime.options[0]).toMatch(/^EN /);
   });
 
+  it('selects from the shared translation set for a mixed-language duel', () => {
+    const question = TEST_QUESTIONS[0] as (typeof TEST_QUESTIONS)[number];
+    const selected = selectQuestion(
+      [question],
+      null,
+      [],
+      sequence([0.3, 0.7, 0.1, 0.9]),
+      ['fr', 'en'],
+    );
+    expect(selected?.runtime.question.id).toBe(question.id);
+    expect(selected?.runtime.question.translations?.en).toBeDefined();
+    expect(selected?.runtime.textLanguage).toBe('fr');
+
+    const { translations, ...base } = question;
+    const frenchOnly = { ...base, translations: { ar: translations?.ar } };
+    expect(
+      selectQuestion([frenchOnly], null, [], sequence([0.5]), ['fr', 'en']),
+    ).toBeNull();
+  });
+
   it('reports the language of the article text, which may be another Wikipedia (D-108)', () => {
     expect(textLanguageOf(question, 'fr')).toBe('fr');
     expect(textLanguageOf(question, 'ar')).toBe('ar');
