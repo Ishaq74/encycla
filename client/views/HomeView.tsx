@@ -35,6 +35,7 @@ export function HomeView() {
   const { t, language } = useTranslation();
   const savedPseudo = useSessionStore((state) => state.savedPseudo);
   const savedAvatar = useSessionStore((state) => state.savedAvatar);
+  const existingSession = useSessionStore((state) => state.session);
   const setPseudoStored = useSessionStore((state) => state.setPseudo);
   const setAvatarStored = useSessionStore((state) => state.setAvatar);
   const connection = useGameStore((state) => state.connection);
@@ -43,7 +44,7 @@ export function HomeView() {
   const setPrefilledCode = useUiStore((state) => state.setPrefilledCode);
   const { config, failed, loading, reload } = useConfig();
 
-  const [pseudo, setPseudo] = useState(savedPseudo);
+  const [pseudo, setPseudo] = useState(() => savedPseudo || `Joueur-${Math.floor(1000 + Math.random() * 9000)}`);
   const [avatar, setAvatar] = useState(savedAvatar);
   const [pseudoError, setPseudoError] = useState<string | null>(null);
   const [pending, setPending] = useState<PendingAction | null>(null);
@@ -114,6 +115,7 @@ export function HomeView() {
   }
 
   const sessionPreparing = busy || connection === 'connecting';
+  const multiplayerUnavailable = Boolean(existingSession && connection !== 'connected');
 
   return (
     <main className="expedition-home mx-auto w-full max-w-[1320px] px-4 pb-12 pt-5 sm:px-6 lg:px-10 lg:pt-8">
@@ -206,8 +208,7 @@ export function HomeView() {
       <section className="expedition-player-card expedition-identity-card">
         <div className="expedition-identity-heading">
           <div>
-            <p className="expedition-eyebrow">{t('home.pseudo')}</p>
-            <h2>{t('home.identityTitle')}</h2>
+            <h2>{t('home.pseudo')}</h2>
           </div>
           <span className="expedition-identity-preview" aria-hidden="true">
             {avatar}
@@ -294,7 +295,8 @@ export function HomeView() {
           <button
             type="button"
             className="expedition-mode-card mode-duel"
-            disabled={sessionPreparing || failed}
+            disabled={sessionPreparing || failed || multiplayerUnavailable}
+            title={multiplayerUnavailable ? t('home.onlineRequiresConnection') : undefined}
             onClick={() => {
               setError(null);
               setPending({ intent: 'duel', mode: 'CONTEST' });
@@ -308,7 +310,8 @@ export function HomeView() {
           <button
             type="button"
             className="expedition-mode-card mode-online"
-            disabled={sessionPreparing || failed}
+            disabled={sessionPreparing || failed || multiplayerUnavailable}
+            title={multiplayerUnavailable ? t('home.onlineRequiresConnection') : undefined}
             onClick={() => {
               setError(null);
               setPending({ intent: 'queue', mode: 'CLASSIC' });
@@ -322,7 +325,8 @@ export function HomeView() {
           <button
             type="button"
             className="expedition-mode-card mode-private"
-            disabled={sessionPreparing || failed}
+            disabled={sessionPreparing || failed || multiplayerUnavailable}
+            title={multiplayerUnavailable ? t('home.onlineRequiresConnection') : undefined}
             onClick={() => {
               setError(null);
               setPending({ intent: 'private', mode: 'CLASSIC' });
