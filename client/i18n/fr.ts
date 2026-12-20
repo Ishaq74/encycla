@@ -145,6 +145,7 @@ export const fr = {
   'setup.difficulty': 'Difficulté',
   'setup.maxPlayers': 'Nombre maximal de joueurs',
   'setup.questionLanguage': 'Langue des questions',
+  'setup.duelLanguageHint': 'Chaque joueur voit les questions, les réponses et les articles dans sa propre langue.',
   'setup.startSolo': 'Commencer',
   'setup.startQueue': 'Trouver une partie',
   'setup.startDuel': 'Lancer le duel',
