@@ -650,12 +650,11 @@ export class RoomManager {
           const ids = effect.playerIds;
           const code = effect.roomCode;
           const { mode, category, difficulty } = room.state;
-          const languages = Object.fromEntries(
-            ids.flatMap((id) => {
-              const player = room.state.players[id];
-              return player ? [[id, player.language ?? room.state.language]] : [];
-            }),
-          );
+          const languages: Record<string, Language> = {};
+          for (const id of ids) {
+            const player = room.state.players[id];
+            if (player) languages[id] = player.language ?? room.state.language;
+          }
           queueMicrotask(() =>
             this.onRequeue?.(ids, code, { mode, category, difficulty }, languages),
           );
