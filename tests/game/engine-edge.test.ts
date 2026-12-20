@@ -931,7 +931,7 @@ describe('additional reachable branches', () => {
           },
         },
       },
-    };
+    } as typeof base;
     const h = harness([question]);
     let state = startContest(h);
     state = toQuestion(h, state);
