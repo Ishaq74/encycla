@@ -35,6 +35,7 @@ export interface PlayerState {
   pseudo: string;
   displayName: string;
   avatar: string;
+  language?: Language;
   score: number;
   lives: number;
   streak: number;
@@ -106,6 +107,8 @@ export interface GameState {
   questionParticipantIds: string[];
   continueReady: string[];
   lastReveal: RevealView | null;
+  /** Original question runtime retained so each player can receive a localized reveal. */
+  lastQuestion?: QuestionRuntime | null;
   lastResults: PlayerResult[] | null;
   matchId: string | null;
   matchStartedAt: number | null;
