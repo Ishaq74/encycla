@@ -888,16 +888,14 @@ Si la condition d'annulation du `COUNTDOWN` est remplie, la room est fermée (`R
 5. Si la room a avancé pendant la coupure, le snapshot contient l'état courant.
 6. Si la fenêtre est dépassée en lobby, le joueur est retiré et reçoit `NOT_IN_ROOM`. En partie, il passe `FORFEITED` et reste membre en lecture seule ; une reconnexion restaure le snapshot sans capacités de jeu. Si la room est terminée, `ROOM_CLOSED`.
 
-### 6.4 File publique et small room
+### 6.4 File publique
 
-1. N clients → `POST /api/queue`.
+1. N clients → `POST /api/queue` avec un mode et, pour un duel SUJET, une catégorie.
 2. Serveur → `202 { position, targetPlayers }`.
 3. Serveur → `QUEUE_STATE` à chaque changement.
-4. À 120 s avec 2-3 joueurs → `SMALL_ROOM_PROPOSAL`.
-5. Clients → `SMALL_ROOM_VOTE`.
-6. Majorité stricte → création de room, `MATCH_FOUND`.
-7. Serveur → `ROOM_STATE` (COUNTDOWN) après auto-join.
-8. Minorité → reste en file avec timer réinitialisé.
+4. CLASSIC/SUBJECT : la room est créée à partir de 3 joueurs au minimum.
+5. CONTEST (duel) : la room est créée dès que 2 joueurs compatibles sont présents.
+6. Serveur → `ROOM_STATE` (COUNTDOWN) après auto-join.
 
 ### 6.5 TikTok
 
