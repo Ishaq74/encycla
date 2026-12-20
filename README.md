@@ -100,34 +100,7 @@ cp .env.example .env
 docker compose --profile proxy up -d --build
 ```
 
-#### Créer le Web Service sur Render (configuration manuelle)
-
-Dans Render, choisir **New → Web Service** (pas Blueprint), connecter `Ishaq74/encycla`, puis sélectionner la branche `main`. Dans les réglages principaux : runtime **Docker**, région **Frankfurt**, une seule instance, et disque persistant `encycla-data` monté sur `/app/data` (3 Go). Laisser **Root Directory** vide : le dépôt et le Dockerfile sont à la racine.
-
-Renseigner les variables d'environnement dans Render, dans **Environment**, à partir du fichier [env.render](env.render). Ne pas téléverser ce fichier comme secret : c'est un modèle de configuration, pas un fichier de secrets de production. Générer une vraie valeur aléatoire et privée pour `ADMIN_TOKEN` directement dans Render.
-
-#### Formulaire Advanced de Render
-
-Voici quoi mettre dans chaque champ. Les champs non utiles doivent rester vides ou à leur valeur par défaut.
-
-| Champ Render | Valeur à mettre | Pourquoi |
-| --- | --- | --- |
-| **Secret Files** | **Ne rien ajouter** | Inutile ici : les variables sont saisies dans **Environment**. Ne pas ajouter `.env` ni `env.render` comme Secret File. |
-| **Health Check Path** | `/readyz` | **À modifier** si Render affiche `/healthz` par défaut. Encycla expose sa vérification de disponibilité sur `/readyz`. |
-| **Registry Credential** | `No credential` | L'image Docker est construite depuis le dépôt public ; aucun registre privé à authentifier. |
-| **Docker Build Context Directory** | `.` | Le contexte doit être la racine du dépôt. |
-| **Dockerfile Path** | `./Dockerfile` | Le Dockerfile est à la racine. |
-| **Docker Command** | **Laisser vide** | Le Dockerfile définit déjà la commande et son entrypoint. Ne pas les remplacer. |
-| **Pre-Deploy Command** | **Laisser vide** | Aucune commande de migration préalable n'est nécessaire : SQLite est initialisée par l'application. |
-| **Auto-Deploy** | **On Commit** | Déployer automatiquement les changements poussés sur `main`. |
-| **Build Filters – Included Paths** | **Ne rien ajouter** | Garder le comportement par défaut : les changements du dépôt peuvent déclencher un build. |
-| **Build Filters – Ignored Paths** | **Ne rien ajouter** | Ne pas risquer d'ignorer un fichier nécessaire au build ou au déploiement. |
-
-**En résumé :** le seul champ Advanced à corriger s'il affiche une autre valeur est **Health Check Path**, qui doit être exactement `/readyz`. Le contexte Docker et le chemin du Dockerfile doivent aussi être confirmés comme ci-dessus. Tout le reste reste vide ou par défaut.
-
-Après création, attendre le déploiement puis vérifier que `https://<ton-domaine>/readyz` répond HTTP 200. Garder une seule instance : les salons et certaines limites sont en mémoire. Le disque persistant est indispensable pour conserver la base SQLite et le cache d'images entre les redémarrages.
-
-Guide détaillé : [docs/fr/render.md](docs/fr/render.md). Guide général : [docs/fr/hebergement.md](docs/fr/hebergement.md). Variables : [docs/fr/configuration.md](docs/fr/configuration.md).
+Guide : [docs/fr/hebergement.md](docs/fr/hebergement.md). Variables : [docs/fr/configuration.md](docs/fr/configuration.md).
 
 ### Développer
 
