@@ -309,3 +309,71 @@
 .expedition-player-count { display:flex; flex-wrap:wrap; gap:8px; }
 .expedition-player-count button { display:grid; place-items:center; width:42px; height:42px; border:1px solid rgb(160 174 196 / .2); border-radius:50%; background:#101a2b; color:#c6cddd; font:600 13px 'JetBrains Mono',monospace; }
 .expedition-player-count button.is-selected { border-color:#d4af63; background:rgb(212 175 99 / .16); color:#f0d99f; box-shadow:inset 0 0 0 1px rgb(212 175 99 / .12); }
+
+
+/* Desktop dialogs: fit the viewport, use a two-column expedition layout, never a scrolling form. */
+.expedition-modal-backdrop { padding:clamp(12px,2.4vh,24px); background:rgb(8 15 26 / .52); backdrop-filter:blur(8px) saturate(.9); }
+.expedition-modal-panel { max-width:min(1080px, calc(100vw - 48px)); max-height:calc(100dvh - 40px); overflow-y:auto; overscroll-behavior:contain; border-color:rgb(130 151 180 / .34); background:linear-gradient(145deg,#263953 0%,#1d2e46 56%,#19283e 100%); box-shadow:0 28px 90px rgb(3 9 18 / .34),inset 0 1px rgb(255 255 255 / .08); }
+.expedition-modal-panel:has(.expedition-setup) { max-width:min(1080px, calc(100vw - 48px)); overflow:visible; }
+.expedition-modal-panel:has(.expedition-setup) > h2 { margin-bottom:18px; color:#f7f2e8; font-size:clamp(22px,2.3vw,30px); }
+.expedition-setup-atlas { max-height:none; overflow:visible; padding:0; }
+.expedition-setup-atlas form { display:grid; grid-template-columns:minmax(245px,.82fr) minmax(0,1.35fr); grid-template-rows:auto 1fr auto; align-items:start; column-gap:clamp(20px,3vw,38px); row-gap:15px; }
+.expedition-setup-atlas form > .expedition-mode-picker { grid-column:1; grid-row:1; }
+.expedition-setup-atlas form > div:nth-child(2) { grid-column:1; grid-row:2; align-self:start; }
+.expedition-setup-atlas form > div:nth-child(3) { grid-column:2; grid-row:1 / span 2; min-width:0; }
+.expedition-setup-atlas form > div:nth-child(4) { grid-column:1; grid-row:3; }
+.expedition-setup-atlas form > div:nth-last-child(2) { grid-column:1 / -1; grid-row:4; }
+.expedition-setup-atlas .expedition-mode-option { min-height:68px; padding:10px 13px; border-radius:12px; background:linear-gradient(115deg,rgb(62 82 110 / .8),rgb(35 53 77 / .88)); }
+.expedition-setup-atlas .expedition-mode-option.is-selected { background:linear-gradient(115deg,rgb(139 111 62 / .48),rgb(43 63 87 / .96)); }
+.expedition-setup-atlas .expedition-mode-glyph { flex-basis:36px; width:36px; height:36px; color:#f1d28e; }
+.expedition-setup-atlas .expedition-setup-heading { color:#f0d18a; margin-bottom:9px; }
+.expedition-setup-atlas .expedition-language-pills button,
+.expedition-setup-atlas .expedition-difficulty-option,
+.expedition-setup-atlas .expedition-player-count button { background:#30445f; border-color:rgb(177 194 216 / .3); color:#e7edf5; }
+.expedition-setup-atlas .expedition-language-pills button.is-selected,
+.expedition-setup-atlas .expedition-difficulty-option.is-selected,
+.expedition-setup-atlas .expedition-player-count button.is-selected { background:rgb(212 175 99 / .24); border-color:#e4bf70; color:#fff1cf; }
+.expedition-destination-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+.expedition-destination-grid .expedition-category-tile { min-height:94px; padding:11px; overflow:hidden; background-color:#2a3e59; background-size:cover; background-position:center; }
+.expedition-destination-grid .expedition-category-tile strong { position:relative; z-index:1; color:#fff; font-size:12px; text-shadow:0 1px 5px rgb(0 0 0 / .8); }
+.expedition-destination-grid .expedition-category-tile>span:last-child { position:relative; z-index:1; color:#e2e8f0; text-shadow:0 1px 5px rgb(0 0 0 / .8); }
+.expedition-destination-grid .expedition-category-tile:before { content:''; position:absolute; inset:0; background:linear-gradient(0deg,rgb(10 20 34 / .9),rgb(15 27 43 / .12) 90%); transition:background .2s; }
+.expedition-destination-grid .expedition-category-tile:hover:not(:disabled):before { background:linear-gradient(0deg,rgb(10 20 34 / .72),rgb(212 175 99 / .14)); }
+.expedition-destination-grid .expedition-category-tile.is-selected { outline:2px solid #e8c879; outline-offset:1px; }
+.expedition-destination-grid .expedition-category-tile:nth-child(5n+1) { background-image:url('https://raw.githubusercontent.com/Ishaq74/encycla/main/docs/encycla-inspiration/encycla_carte_des_destinations/images/image_1.png'); }
+.expedition-destination-grid .expedition-category-tile:nth-child(5n+2) { background-image:url('https://raw.githubusercontent.com/Ishaq74/encycla/main/docs/encycla-inspiration/encycla_carte_des_destinations/images/image_2.png'); }
+.expedition-destination-grid .expedition-category-tile:nth-child(5n+3) { background-image:url('https://raw.githubusercontent.com/Ishaq74/encycla/main/docs/encycla-inspiration/encycla_carte_des_destinations/images/image_3.png'); }
+.expedition-destination-grid .expedition-category-tile:nth-child(5n+4) { background-image:url('https://raw.githubusercontent.com/Ishaq74/encycla/main/docs/encycla-inspiration/encycla_carte_des_destinations/images/image_4.png'); }
+.expedition-destination-grid .expedition-category-tile:nth-child(5n) { background-image:url('https://raw.githubusercontent.com/Ishaq74/encycla/main/docs/encycla-inspiration/encycla_carte_des_destinations/images/image_5.png'); }
+.expedition-setup-actions { grid-column:1 / -1; grid-row:5; margin-top:0; padding-top:12px; border-color:rgb(177 194 216 / .22); }
+.expedition-launch-button { background:linear-gradient(135deg,#f0d38f,#d5a94e); box-shadow:0 8px 26px rgb(212 175 99 / .24); }
+.expedition-back-link { color:#d5deea; }
+.expedition-hero { background:linear-gradient(110deg,#182b43 0%,#263d5a 55%,#314965 100%); }
+.expedition-hero-copy { text-shadow:0 1px 12px rgb(5 12 22 / .25); }
+.expedition-hero-art { background-image:linear-gradient(90deg,#172b43 0%,rgb(23 43 67 / .24) 48%,rgb(23 43 67 / .08)),linear-gradient(0deg,#172b43 0%,transparent 42%),url('https://raw.githubusercontent.com/Ishaq74/encycla/main/docs/encycla-inspiration/encycla_d_part_de_l_exp_dition/images/image_1.png'); background-position:center,center,center; background-size:cover; opacity:.96; }
+.expedition-hero-art:after { background:linear-gradient(90deg,#172b43 0%,rgb(23 43 67 / .1) 40%,transparent 78%),linear-gradient(0deg,#172b43 0%,transparent 38%); }
+.expedition-mode-card { background-color:#293e59; border-color:rgb(173 191 215 / .28); }
+.expedition-mode-card.mode-subject { background-image:linear-gradient(90deg,rgb(16 30 48 / .78),rgb(16 30 48 / .38)),url('https://raw.githubusercontent.com/Ishaq74/encycla/main/docs/encycla-inspiration/encycla_carte_des_destinations/images/image_1.png'); }
+.expedition-mode-card.mode-online { background-image:linear-gradient(90deg,rgb(16 30 48 / .78),rgb(16 30 48 / .38)),url('https://raw.githubusercontent.com/Ishaq74/encycla/main/docs/encycla-inspiration/encycla_carte_des_destinations/images/image_2.png'); }
+.expedition-mode-card.mode-private { background-image:linear-gradient(90deg,rgb(16 30 48 / .78),rgb(16 30 48 / .38)),url('https://raw.githubusercontent.com/Ishaq74/encycla/main/docs/encycla-inspiration/encycla_carte_des_destinations/images/image_3.png'); }
+.expedition-mode-card:hover:not(:disabled) { background-color:#38516e; }
+.expedition-player-card,.expedition-notes { background:rgb(38 57 81 / .84); border-color:rgb(173 191 215 / .25); }
+.expedition-setup .expedition-select { background:#30445f; color:#f5f7fb; }
+.expedition-view > section,.expedition-view > .rounded-lg,.expedition-view > .overflow-x-auto { background:linear-gradient(145deg,#293e59,#1d3049); border-color:rgb(173 191 215 / .25); }
+.expedition-filter-pills button { background:#30445f; color:#e3eaf3; border-color:rgb(173 191 215 / .25); }
+@media(max-width:760px) {
+ .expedition-modal-backdrop { align-items:flex-end; padding:8px; }
+ .expedition-modal-panel,.expedition-modal-panel:has(.expedition-setup) { width:100%; max-width:100%; max-height:calc(100dvh - 16px); overflow-y:auto; border-radius:20px 20px 12px 12px; padding:20px; }
+ .expedition-setup-atlas { max-height:none; overflow:visible; }
+ .expedition-setup-atlas form { display:flex; flex-direction:column; gap:16px; }
+ .expedition-setup-atlas form>* { width:100%; }
+ .expedition-destination-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .expedition-destination-grid .expedition-category-tile { min-height:86px; }
+}
+@media(min-width:761px) and (max-height:700px) {
+ .expedition-modal-panel:has(.expedition-setup) { padding:18px 22px; }
+ .expedition-modal-panel:has(.expedition-setup)>h2 { margin-bottom:10px; font-size:22px; }
+ .expedition-setup-atlas form { row-gap:9px; column-gap:20px; }
+ .expedition-setup-atlas .expedition-mode-option { min-height:55px; }
+ .expedition-destination-grid .expedition-category-tile { min-height:76px; }
+}
