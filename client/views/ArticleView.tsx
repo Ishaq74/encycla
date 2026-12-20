@@ -19,34 +19,36 @@ export function ArticleView() {
   const clockOffset = useGameStore((state) => state.clockOffset);
   const remaining = useRemaining(room, clockOffset);
   const [continuedToken, setContinuedToken] = useState<string | null>(null);
-  const [continueArmed, setContinueArmed] = useState(false);
-  const alertedToken = useRef<string | null>(null);
+  const autoContinueTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const sentToken = useRef<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const articleRef = useRef<HTMLElement>(null);
 
   const phaseToken = room?.phaseToken ?? null;
-  const elapsedMs =
-    room?.phaseStartedAt === null || room?.phaseStartedAt === undefined || remaining === null
-      ? 0
-      : Math.max(0, room.settings.autoAdvanceMs === null ? 30_000 - remaining : 8_000 - remaining);
   useEffect(() => {
-    articleRef.current?.focus({ preventScroll: true });
+    if (!phaseToken) return undefined;
+    sentToken.current = null;
+    autoContinueTimer.current = setTimeout(() => {
+      if (sentToken.current === phaseToken) return;
+      playCue('countdown-tick');
+      if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+        navigator.vibrate?.([90, 50, 90, 50, 180]);
+      }
+      sentToken.current = phaseToken;
+      void gameActions.continueArticle(phaseToken).catch((caught: unknown) => {
+        const code = caught instanceof ApiClientError ? caught.code : undefined;
+        if (code !== 'STALE_PHASE_TOKEN') {
+          setContinuedToken(null);
+          setError(errorMessage(code));
+          sentToken.current = null;
+        }
+      });
+      setContinuedToken(phaseToken);
+    }, 5_000);
+    return () => {
+      if (autoContinueTimer.current) clearTimeout(autoContinueTimer.current);
+    };
   }, [phaseToken]);
-
-  useEffect(() => {
-    if (!phaseToken) return;
-    if (alertedToken.current !== phaseToken) {
-      alertedToken.current = null;
-      setContinueArmed(false);
-    }
-    if (elapsedMs < 5_000 || alertedToken.current === phaseToken) return;
-    alertedToken.current = phaseToken;
-    setContinueArmed(true);
-    playCue('countdown-tick');
-    if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-      navigator.vibrate?.([70, 45, 70]);
-    }
-  }, [phaseToken, elapsedMs]);
 
   const canContinue = Boolean(
     room &&
@@ -54,8 +56,7 @@ export function ArticleView() {
     me.status === 'CONNECTED' &&
     !room.isTikTok &&
     !paused &&
-    phaseToken &&
-    continueArmed,
+    phaseToken,
   );
 
   useEffect(() => {
@@ -76,6 +77,8 @@ export function ArticleView() {
   }, [canContinue, phaseToken, continuedToken]);
 
   async function send(token: string): Promise<void> {
+    if (sentToken.current === token) return;
+    sentToken.current = token;
     setError(null);
     setContinuedToken(token);
     try {
@@ -83,6 +86,7 @@ export function ArticleView() {
     } catch (caught) {
       const code = caught instanceof ApiClientError ? caught.code : undefined;
       if (code !== 'STALE_PHASE_TOKEN') {
+        sentToken.current = null;
         setContinuedToken(null);
         setError(errorMessage(code));
       }
