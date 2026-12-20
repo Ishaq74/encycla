@@ -39,7 +39,7 @@ export interface AuthenticatedSession {
   session: SessionRecord;
 }
 
-const AVATARS = ['🦁', '🦊', '🐼', '🦉', '🐙', '🦄', '🐸', '🐝', '🦋', '🐢', '🦜', '🐬'] as const;
+export const PLAYER_AVATARS = ['🦁', '🦊', '🐼', '🦉', '🐙', '🦄', '🐸', '🐝', '🦋', '🐢', '🦜', '🐬'] as const;
 
 const graphemeSegmenter =
   typeof Intl.Segmenter === 'function'
@@ -85,7 +85,7 @@ export function validatePseudo(value: unknown): string {
 
 export function avatarFor(playerId: string): string {
   const total = [...playerId].reduce((sum, character) => sum + character.codePointAt(0)!, 0);
-  return AVATARS[total % AVATARS.length] as string;
+  return PLAYER_AVATARS[total % PLAYER_AVATARS.length] as string;
 }
 
 export class SessionService {
@@ -193,6 +193,16 @@ export class SessionService {
     if (!player) {
       throw new SessionError('AUTH_INVALID', 'The session player no longer exists.');
     }
+    return player;
+  }
+
+  updateAvatar(playerId: string, avatarInput: unknown): PlayerRecord {
+    if (typeof avatarInput !== 'string' || !PLAYER_AVATARS.includes(avatarInput as (typeof PLAYER_AVATARS)[number])) {
+      throw new SessionError('VALIDATION_ERROR', 'Avatar is not available.');
+    }
+    this.options.persistence.players.updateAvatar(playerId, avatarInput, this.now());
+    const player = this.options.persistence.players.findById(playerId);
+    if (!player) throw new SessionError('AUTH_INVALID', 'The session player no longer exists.');
     return player;
   }
 
