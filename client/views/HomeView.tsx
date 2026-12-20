@@ -17,6 +17,8 @@ import type { GameMode } from '../../shared/types';
 
 const PSEUDO_PATTERN = /^[\p{L}\p{M}\p{N} _-]+$/u;
 
+const PLAYER_AVATARS = ['🦁', '🦊', '🐼', '🦉', '🐙', '🦄', '🐸', '🐝', '🦋', '🐢', '🦜', '🐬'];
+
 export function validatePseudoInput(value: string): string | null {
   const trimmed = value.normalize('NFKC').trim().replace(/\s+/g, ' ');
   const length = [...trimmed].length;
