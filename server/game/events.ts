@@ -1,8 +1,11 @@
+import type { Language } from '../../shared/languages';
+
 export interface PlayerIdentity {
   id: string;
   pseudo: string;
   displayName?: string;
   avatar?: string;
+  language?: Language;
 }
 
 export type GameEvent =
