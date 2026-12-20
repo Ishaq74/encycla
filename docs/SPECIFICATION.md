@@ -103,7 +103,7 @@ Le produit doit être :
 | Politique de vies solo | recharge à chaque level | recharge (sans effet) | n/a |
 | Politique de vies room/TikTok | persistante | persistante | n/a |
 | Difficulté | progressive : 1-3 Novice, 4-7 Adventurer, 8-10 Wizard | fixe, choisie | Adventurer fixe |
-| Timer | 25 / 20 / 15 s selon le level en web ; 15 s par défaut sur TikTok | 25 / 20 / 15 s selon la difficulté en web ; 15 s par défaut sur TikTok | 20 s |
+| Timer | 15 s en web ; 15 s par défaut sur TikTok | 15 s en web ; 15 s par défaut sur TikTok | 15 s |
 | Score | formule CLASSIC | formule CLASSIC | formule CONTEST |
 | Article | après chaque question | après chaque question | après chaque question |
 | Fin | 10 levels ; en web ≤ 1 actif | 1 level ; en web ≤ 1 actif | 10 questions ou ≤ 1 actif |
@@ -127,8 +127,8 @@ Le produit doit être :
 ### 4.4 Room publique
 
 - Créée par le matchmaking.
-- CLASSIC/SUBJECT : cible 4, minimum 2 après small-room.
-- CONTEST : cible 2, lancement immédiat.
+- CLASSIC/SUBJECT : lancement à 3 joueurs minimum.
+- CONTEST (duel) : cible 2, lancement immédiat ; format classique ou catégorie SUJET au choix.
 - Auto-start après `MATCH_FOUND` et connexion de tous les joueurs.
 - Host = plus ancien joueur, purement informatif : aucun contrôle de pause, skip ou fermeture.
 - Une room publique n'est jamais rejoignable par code ; elle est remplie uniquement par le matchmaking.
