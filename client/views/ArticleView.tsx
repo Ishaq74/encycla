@@ -8,6 +8,7 @@ import { errorMessage, languageName, useTranslation } from '../i18n';
 import { ApiClientError } from '../lib/api';
 import { formatSeconds } from '../lib/format';
 import { gameActions } from '../lib/realtime';
+import { playCue } from '../lib/audio';
 import { useMe } from '../lib/useMe';
 import { useRemaining } from '../lib/useRemaining';
 import { useGameStore } from '../store/gameStore';
@@ -18,16 +19,36 @@ export function ArticleView() {
   const clockOffset = useGameStore((state) => state.clockOffset);
   const remaining = useRemaining(room, clockOffset);
   const [continuedToken, setContinuedToken] = useState<string | null>(null);
+  const [continueArmed, setContinueArmed] = useState(false);
+  const alertedToken = useRef<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const articleRef = useRef<HTMLElement>(null);
 
   const phaseToken = room?.phaseToken ?? null;
+  const elapsedMs = room?.phaseStartedAt === null || room?.phaseStartedAt === undefined || remaining === null
+    ? 0
+    : Math.max(0, room.settings.autoAdvanceMs === null ? 30_000 - remaining : 8_000 - remaining);
   useEffect(() => {
     articleRef.current?.focus({ preventScroll: true });
   }, [phaseToken]);
 
+  useEffect(() => {
+    if (!phaseToken) return;
+    if (alertedToken.current !== phaseToken) {
+      alertedToken.current = null;
+      setContinueArmed(false);
+    }
+    if (elapsedMs < 5_000 || alertedToken.current === phaseToken) return;
+    alertedToken.current = phaseToken;
+    setContinueArmed(true);
+    playCue('countdown-tick');
+    if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+      navigator.vibrate?.([70, 45, 70]);
+    }
+  }, [phaseToken, elapsedMs]);
+
   const canContinue = Boolean(
-    room && me && me.status === 'CONNECTED' && !room.isTikTok && !paused && phaseToken,
+    room && me && me.status === 'CONNECTED' && !room.isTikTok && !paused && phaseToken && continueArmed,
   );
 
   useEffect(() => {
@@ -115,7 +136,7 @@ export function ArticleView() {
         </div>
       </div>
       {error ? <Banner variant="error">{error}</Banner> : null}
-      {nextInSeconds !== null && nextInSeconds <= 3 ? (
+      {nextInSeconds !== null && nextInSeconds <= 5 ? (
         <div className="expedition-advance" role="status" aria-live="off">
           <span className="expedition-advance-mark">✧</span>
           <span>{t('article.autoContinue', { seconds: nextInSeconds })}</span>
@@ -136,7 +157,7 @@ export function ArticleView() {
               disabled={!canContinue || waiting}
               onClick={() => phaseToken && void send(phaseToken)}
             >
-              {waiting ? t('common.waitingOthers') : t('common.continue')}
+              {waiting ? t('common.waitingOthers') : continueArmed ? t('common.continue') : t('article.continueSoon', { seconds: Math.max(0, 5 - Math.floor(elapsedMs / 1000)) })}
             </Button>
             <span className="text-sm text-ink-2">
               {t('article.connected', { count: connectedPlayers })}
