@@ -901,8 +901,9 @@ Lecture à voix haute par la synthèse vocale du navigateur (`speechSynthesis`),
 
 ### 20.4 Langue du contenu
 
-- La question est dans la langue de la **room** ; l'interface reste dans la langue du joueur. Le bloc de question, la révélation et l'article portent `lang` et `dir` de la room, de sorte qu'une question arabe soit en RTL dans une interface française (et inversement).
-- Si l'article n'existe pas dans la langue de la room, l'article d'une autre Wikipédia (en arabe : l'anglais d'abord) est affiché dans sa langue (`reveal.textLanguage`, `lang`/`dir` de cette langue) avec un avis nommant la langue et un lien vers l'article ; l'explication reste dans la langue de la room ; rien n'est traduit automatiquement (D-108).
+- En solo et dans les salons ordinaires, le contenu suit la langue choisie pour la partie ; l'interface suit la langue du joueur.
+- En **DUEL**, chaque joueur reçoit une projection individuelle : question, réponses, révélation, explication, article et textes alternatifs dans sa langue. Le serveur choisit une question traduite dans toutes les langues des participants ; l'identifiant, l'ordre sémantique des réponses, le bon index, le chronomètre et le score restent communs.
+- Si l'article n'existe pas dans la langue d'un joueur, l'article d'une autre Wikipédia (en arabe : l'anglais d'abord) est affiché dans sa langue réelle (`reveal.textLanguage`, `lang`/`dir`) avec un avis et un lien ; l'explication suit la langue du joueur quand une traduction existe (D-108).
 - Un nom scientifique est en italique, isolé `<bdi lang="la" dir="ltr">` ; un nom d'origine est isolé `<bdi lang="<code>">` dans sa direction.
 - La fenêtre de création de partie propose « Langue des questions » (par défaut la langue de l'interface).
 - L'overlay TikTok et la console suivent `?lang=` comme le reste de l'application.
