@@ -993,3 +993,20 @@
   font-size: 13px;
   font-weight: 700;
 }
+
+
+@media (min-width: 761px) {
+  .expedition-destination-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .expedition-destination-grid .expedition-category-tile {
+    min-height: 78px;
+  }
+}
+
+@media (min-width: 761px) and (max-height: 760px) {
+  .expedition-destination-grid .expedition-category-tile {
+    min-height: 68px;
+  }
+}
