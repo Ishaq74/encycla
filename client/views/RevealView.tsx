@@ -30,7 +30,7 @@ export function RevealView() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-shell space-y-4 p-4 lg:p-8">
+    <main className="expedition-view expedition-view-reveal mx-auto w-full max-w-shell space-y-4 p-4 lg:p-8">
       <div className="grid gap-4 lg:grid-cols-[55fr_45fr]">
         <ImageFrame
           image={reveal.image}
