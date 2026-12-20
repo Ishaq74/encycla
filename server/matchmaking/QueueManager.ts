@@ -73,7 +73,7 @@ interface Proposal {
 export function queueKey(selection: QueueSelection): string {
   const languageKey =
     selection.mode === 'CONTEST' ? '' : (selection.language ?? DEFAULT_LANGUAGE);
-  return `${selection.mode}|${selection.difficulty ?? ''}|${selection.category ?? ''}|${languageKey}`;
+  return [selection.mode, selection.difficulty ?? '', selection.category ?? '', languageKey].join('|');
 }
 
 export function targetFor(mode: GameMode): number {
@@ -133,7 +133,10 @@ export class QueueManager {
     const now = this.now();
     const key = queueKey(selection);
     this.entries.set(identity.id, {
-      identity: { ...identity, language: selection.language ?? identity.language ?? DEFAULT_LANGUAGE },
+      identity: {
+        ...identity,
+        language: selection.language ?? identity.language ?? DEFAULT_LANGUAGE,
+      },
       key,
       selection,
       queuedAt: now,
