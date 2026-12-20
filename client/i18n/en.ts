@@ -97,7 +97,8 @@ export const en: Record<MessageKey, Message> = {
   // ---- home
   'home.intro':
     'Every image hides a story. Reveal it before time runs out. Play solo, challenge friends in a private room, or jump into an online match.',
-  'home.identityTitle': 'Your explorer',
+  'home.identityTitle': 'Nickname',
+  'home.onlineRequiresConnection': 'A server connection is required for multiplayer.',
   'home.pseudoPlaceholder': 'Your nickname',
   'home.chooseAvatar': 'Choose your avatar',
   'home.duel': 'Duel',
