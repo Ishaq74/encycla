@@ -508,7 +508,7 @@ La charge n'est pas un critère de release v1, mais un test de non-régression n
 - Un même libellé français est traduit de la même façon partout (< 1 % d'exceptions dues aux collisions).
 - Alt et crédit d'image traduits ; l'alt ne contient jamais la réponse (mot entier, Unicode).
 - Chaque question et chaque alt des seeds a une traduction anglaise et arabe.
-- Serveur : `localizeQuestion`, même permutation des options dans les trois langues, `textLanguage` de l'article d'une autre langue, questions non proposées exclues du tirage et des décomptes (`config.categories[].languages`), `optionForms` dans l'ordre affiché, `language` sur solo/rooms/queue, files de matchmaking par langue.
+- Serveur : `localizeQuestion`, même permutation des options dans les trois langues, `textLanguage` de l'article d'une autre langue, questions non proposées exclues du tirage et des décomptes (`config.categories[].languages`), `optionForms` dans l'ordre affiché, `language` sur solo/rooms/queue ; les duels mélangent les langues, tirent dans l'intersection des traductions et projettent question/révélation par joueur.
 - Client : parité des trois dictionnaires (clés, variables, formes de pluriel CLDR), pluriels fr/en/ar, ordre de priorité `?lang=` > `localStorage` > fr, `<html lang dir>`, axe dans les trois langues, `lang`/`dir` du contenu, article d'une autre langue (avis, lien), noms latins en `<bdi lang="la" dir="ltr">` italique, noms d'origine isolés.
 - E2E : défaut français, persistance, miroir RTL, 360 px sans défilement horizontal, partie solo en arabe.
 
