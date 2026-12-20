@@ -471,23 +471,23 @@
 
 /* Source artwork is bundled by Vite from the repository; no runtime third-party image host. */
 .expedition-destination-grid .expedition-category-tile:nth-child(5n + 1) {
-  background-image: url("../../docs/encycla-inspiration/encycla_carte_des_destinations/images/image_1.png");
+  background-image: url("../../docs/encycla-inspiration/encycla_carte_des_destinations/images/image_1.webp");
 }
 
 .expedition-destination-grid .expedition-category-tile:nth-child(5n + 2) {
-  background-image: url("../../docs/encycla-inspiration/encycla_carte_des_destinations/images/image_2.png");
+  background-image: url("../../docs/encycla-inspiration/encycla_carte_des_destinations/images/image_2.webp");
 }
 
 .expedition-destination-grid .expedition-category-tile:nth-child(5n + 3) {
-  background-image: url("../../docs/encycla-inspiration/encycla_carte_des_destinations/images/image_3.png");
+  background-image: url("../../docs/encycla-inspiration/encycla_carte_des_destinations/images/image_3.webp");
 }
 
 .expedition-destination-grid .expedition-category-tile:nth-child(5n + 4) {
-  background-image: url("../../docs/encycla-inspiration/encycla_carte_des_destinations/images/image_4.png");
+  background-image: url("../../docs/encycla-inspiration/encycla_carte_des_destinations/images/image_4.webp");
 }
 
 .expedition-destination-grid .expedition-category-tile:nth-child(5n) {
-  background-image: url("../../docs/encycla-inspiration/encycla_carte_des_destinations/images/image_5.png");
+  background-image: url("../../docs/encycla-inspiration/encycla_carte_des_destinations/images/image_5.webp");
 }
 
 .expedition-launch-button {
@@ -511,7 +511,7 @@
   background-image:
     linear-gradient(90deg, #172b43 0%, rgb(23 43 67 / 24%) 48%, rgb(23 43 67 / 8%)),
     linear-gradient(0deg, #172b43 0%, transparent 42%),
-    url("../../docs/encycla-inspiration/encycla_d_part_de_l_exp_dition/images/image_1.png");
+    url("../../docs/encycla-inspiration/encycla_d_part_de_l_exp_dition/images/image_1.webp");
   background-position: center;
   background-size: cover;
   opacity: 0.96;
@@ -531,19 +531,19 @@
 .expedition-mode-card.mode-subject {
   background-image:
     linear-gradient(90deg, rgb(16 30 48 / 78%), rgb(16 30 48 / 38%)),
-    url("../../docs/encycla-inspiration/encycla_carte_des_destinations/images/image_1.png");
+    url("../../docs/encycla-inspiration/encycla_carte_des_destinations/images/image_1.webp");
 }
 
 .expedition-mode-card.mode-online {
   background-image:
     linear-gradient(90deg, rgb(16 30 48 / 78%), rgb(16 30 48 / 38%)),
-    url("../../docs/encycla-inspiration/encycla_carte_des_destinations/images/image_2.png");
+    url("../../docs/encycla-inspiration/encycla_carte_des_destinations/images/image_2.webp");
 }
 
 .expedition-mode-card.mode-private {
   background-image:
     linear-gradient(90deg, rgb(16 30 48 / 78%), rgb(16 30 48 / 38%)),
-    url("../../docs/encycla-inspiration/encycla_carte_des_destinations/images/image_3.png");
+    url("../../docs/encycla-inspiration/encycla_carte_des_destinations/images/image_3.webp");
 }
 
 .expedition-mode-card:hover:not(:disabled) {
@@ -910,7 +910,7 @@
 .expedition-mode-card.mode-duel {
   background-image:
     linear-gradient(90deg, rgb(16 30 48 / 82%), rgb(16 30 48 / 38%)),
-    url("../../docs/encycla-inspiration/encycla_multijoueur_desktop/images/image_1.png");
+    url("../../docs/encycla-inspiration/encycla_multijoueur_desktop/images/image_1.webp");
 }
 
 .expedition-duel-format button {
