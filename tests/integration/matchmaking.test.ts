@@ -59,7 +59,7 @@ describe('public matchmaking', () => {
       await queue(h, player, {
         mode: 'CONTEST',
         category: 'Dogs & Cats',
-        difficulty: 'Novice',
+        difficulty: null,
         language: 'fr',
       });
     }
@@ -69,7 +69,7 @@ describe('public matchmaking', () => {
     expect(state).toMatchObject({
       mode: 'CONTEST',
       category: 'Dogs & Cats',
-      difficulty: 'Novice',
+      difficulty: null,
     });
   });
 
