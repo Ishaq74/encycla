@@ -25,7 +25,7 @@ let saved = 0;
 
 for (const source of sources) {
   if (!existsSync(source)) throw new Error(`Missing inspiration image: ${source}`);
-  const output = source.replace(/\\.png$/i, '.webp');
+  const output = source.replace(/\.png$/i, '.webp');
   if (existsSync(output) && statSync(output).mtimeMs >= statSync(source).mtimeMs) continue;
 
   mkdirSync(dirname(output), { recursive: true });
@@ -42,5 +42,5 @@ for (const source of sources) {
 }
 
 process.stdout.write(
-  `optimize-inspiration: ${converted} images converted, ${Math.round(saved / 1024)} KiB saved\\n`,
+  `optimize-inspiration: ${converted} images converted, ${Math.round(saved / 1024)} KiB saved\n`,
 );
