@@ -947,3 +947,49 @@
     height: 40px;
   }
 }
+
+
+.expedition-live-responders {
+  display: flex;
+  min-height: 28px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding-top: 4px;
+}
+
+.expedition-live-responder {
+  position: relative;
+  display: inline-flex;
+  border-radius: 999px;
+  animation: answer-pop 320ms cubic-bezier(.2, 1.5, .4, 1) both;
+  filter: drop-shadow(0 0 5px rgb(74 222 128 / 45%));
+}
+
+.expedition-live-responder > span:last-child {
+  position: absolute;
+  inset-inline-end: -2px;
+  top: -3px;
+  display: grid;
+  width: 12px;
+  height: 12px;
+  place-items: center;
+  border: 1px solid var(--surface);
+  border-radius: 50%;
+  background: #16a34a;
+  color: white;
+  font-size: 8px;
+  font-weight: 900;
+}
+
+.expedition-identity-card details {
+  border-top: 1px solid rgb(173 191 215 / 20%);
+  padding-top: 10px;
+}
+
+.expedition-identity-card details summary {
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 700;
+}
