@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { Panel, ViewTitle } from '../components/game/Shell';
 import { PlaySetupModal, type PlayIntent } from '../components/game/PlaySetupModal';
 import { Banner } from '../components/ui/Banner';
 import { Button } from '../components/ui/Button';
