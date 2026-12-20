@@ -121,7 +121,7 @@ export function HomeView() {
         </div>
         <div className="expedition-hero-copy">
           <p className="expedition-eyebrow"><span className="expedition-live-dot" /> {t('app.tagline')}</p>
-          <p className="expedition-kicker">ATLAS VISUEL <span>·</span> CHAPITRE I</p>
+
           <h1 className="expedition-title"><span lang="en" dir="ltr">{t('app.title')}</span></h1>
           <p className="expedition-intro">{t('home.intro')}</p>
           <div className="expedition-hero-actions">
@@ -148,22 +148,22 @@ export function HomeView() {
       <section className="expedition-paths" aria-label="Modes de jeu">
         <div className="expedition-section-heading">
           <div><p className="expedition-eyebrow">CHOISISSEZ VOTRE PARCOURS</p><h2>{t('home.howTitle')}</h2></div>
-          <span className="expedition-section-index">01 <i>—</i> 03</span>
+
         </div>
         <div className="expedition-mode-grid">
           <button type="button" className="expedition-mode-card mode-subject" disabled={sessionPreparing || failed}
             onClick={() => { setError(null); setPending({ intent: 'solo', mode: 'SUBJECT' }); }}>
-            <span className="mode-number">01 / EXPLORATION</span><span className="mode-symbol">⌖</span>
+            <span className="mode-symbol">⌖</span>
             <strong>{t('home.soloSubject')}</strong><span>{t('mode.SUBJECT.desc')}</span><i aria-hidden="true">↗</i>
           </button>
           <button type="button" className="expedition-mode-card mode-online" disabled={sessionPreparing || failed}
             onClick={() => { setError(null); setPending({ intent: 'queue', mode: 'CLASSIC' }); }}>
-            <span className="mode-number">02 / DUEL</span><span className="mode-symbol">♧</span>
+            <span className="mode-symbol">♧</span>
             <strong>{t('home.playOnline')}</strong><span>{t('mode.CLASSIC.desc')}</span><i aria-hidden="true">↗</i>
           </button>
           <button type="button" className="expedition-mode-card mode-private" disabled={sessionPreparing || failed}
             onClick={() => { setError(null); setPending({ intent: 'private', mode: 'CLASSIC' }); }}>
-            <span className="mode-number">03 / CERCLE PRIVÉ</span><span className="mode-symbol">⌘</span>
+            <span className="mode-symbol">⌘</span>
             <strong>{t('home.createPrivate')}</strong><span>{t('home.joinWithCode')}</span><i aria-hidden="true">↗</i>
           </button>
         </div>
