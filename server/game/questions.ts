@@ -132,8 +132,7 @@ export function selectQuestion(
 ): QuestionSelection | null {
   const requestedLanguages: readonly Language[] =
     typeof language === 'string' ? [language] : language;
-  const displayLanguage: Language =
-    typeof language === 'string' ? language : DEFAULT_LANGUAGE;
+  const displayLanguage: Language = typeof language === 'string' ? language : DEFAULT_LANGUAGE;
   const playable =
     typeof language === 'string'
       ? offeredIn(questions, language)
