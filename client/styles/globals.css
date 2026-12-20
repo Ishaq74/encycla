@@ -41,7 +41,8 @@
 
   /* Arabic letters join: a drop cap would break the word, so no initial there. */
   .article-body[lang='ar'] p:first-of-type::first-letter {
-    @apply float-none p-0 font-[inherit] text-[length:inherit] font-normal leading-[inherit] text-[color:inherit];
+    @apply float-none p-0 font-[inherit] text-[length:inherit] font-normal leading-[inherit]
+      text-[color:inherit];
   }
 
   /* Arabic: a naskh face for reading, the sans face for the interface. */
@@ -88,7 +89,8 @@
   background: var(--bg);
 }
 
-/* Phone-first 9:16 live page (D-125): fill the screen, honour notches, stay readable when recorded. */
+/* Phone-first 9:16 live page (D-125): fill the screen, honour notches, stay readable when
+   recorded. */
 .mobile-live {
   display: flex;
   flex-direction: column;
@@ -1323,23 +1325,28 @@
 
 /* Source artwork is bundled by Vite from the repository; no runtime third-party image host. */
 .expedition-destination-grid .expedition-category-tile:nth-child(5n + 1) {
-  background-image: url('../../docs/encycla-inspiration/encycla_carte_des_destinations/images/image_1.webp');
+  background-image:
+    url('../../docs/encycla-inspiration/encycla_carte_des_destinations/images/image_1.webp');
 }
 
 .expedition-destination-grid .expedition-category-tile:nth-child(5n + 2) {
-  background-image: url('../../docs/encycla-inspiration/encycla_carte_des_destinations/images/image_2.webp');
+  background-image:
+    url('../../docs/encycla-inspiration/encycla_carte_des_destinations/images/image_2.webp');
 }
 
 .expedition-destination-grid .expedition-category-tile:nth-child(5n + 3) {
-  background-image: url('../../docs/encycla-inspiration/encycla_carte_des_destinations/images/image_3.webp');
+  background-image:
+    url('../../docs/encycla-inspiration/encycla_carte_des_destinations/images/image_3.webp');
 }
 
 .expedition-destination-grid .expedition-category-tile:nth-child(5n + 4) {
-  background-image: url('../../docs/encycla-inspiration/encycla_carte_des_destinations/images/image_4.webp');
+  background-image:
+    url('../../docs/encycla-inspiration/encycla_carte_des_destinations/images/image_4.webp');
 }
 
 .expedition-destination-grid .expedition-category-tile:nth-child(5n) {
-  background-image: url('../../docs/encycla-inspiration/encycla_carte_des_destinations/images/image_5.webp');
+  background-image:
+    url('../../docs/encycla-inspiration/encycla_carte_des_destinations/images/image_5.webp');
 }
 
 .expedition-launch-button {
