@@ -91,9 +91,6 @@ describe('public matchmaking', () => {
     harness = await startHarness();
     const h = harness;
     const [alice, bob] = await Promise.all(['Alice', 'Bob'].map((name) => h.newPlayer(name)));
-    const found = [alice!, bob!].map((player) =>
-      nextEvent<{ roomCode: string }>(player, 'MATCH_FOUND'),
-    );
     await queue(h, alice!, { mode: 'CLASSIC' });
     await queue(h, bob!, { mode: 'CLASSIC' });
     h.clock.advance(180_000);
@@ -101,7 +98,5 @@ describe('public matchmaking', () => {
     expect(h.server.queue.size()).toBe(2);
     expect(h.server.queue.isQueued(alice!.playerId)).toBe(true);
     expect(h.server.queue.isQueued(bob!.playerId)).toBe(true);
-    expect(h.server.queue.isQueued(alice!.playerId)).toBe(true);
-    expect(found).toHaveLength(2);
   });
 });
