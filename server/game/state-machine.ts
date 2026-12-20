@@ -231,11 +231,11 @@ export function phaseShowsReveal(phase: RoomPhase): boolean {
 /** What players see during QUESTION: nothing that names the answer (no subject, no bank id). */
 function publicQuestion(question: QuestionRuntime, language: Language) {
   const localized = localizeQuestion(question.question, language);
-  const forms = optionFormsOf(question.question, language) ?? question.optionForms;
+  const translatedForms = optionFormsOf(question.question, language);
   const options = question.optionOrder.map((index) => localized.options[index] as string);
-  const optionForms = forms?.length
-    ? question.optionOrder.map((index) => forms[index] ?? null)
-    : undefined;
+  const optionForms = translatedForms
+    ? question.optionOrder.map((index) => translatedForms[index] ?? null)
+    : question.optionForms;
   return {
     id: publicQuestionId(question),
     questionText: localized.questionText,
@@ -251,10 +251,10 @@ function publicQuestion(question: QuestionRuntime, language: Language) {
 
 function publicReveal(question: QuestionRuntime, language: Language) {
   const localized = localizeQuestion(question.question, language);
-  const forms = optionFormsOf(question.question, language) ?? question.optionForms;
-  const optionForms = forms?.length
-    ? question.optionOrder.map((index) => forms[index] ?? null)
-    : undefined;
+  const translatedForms = optionFormsOf(question.question, language);
+  const optionForms = translatedForms
+    ? question.optionOrder.map((index) => translatedForms[index] ?? null)
+    : question.optionForms;
   const image = localized.image;
   const sourceLanguage = question.question.translations
     ? textLanguageOf(question.question, language)
