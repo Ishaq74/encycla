@@ -56,6 +56,7 @@ export const fr = {
   'common.loading': 'Chargement…',
   'common.unknown': 'Inconnu',
   'common.all': 'Tous',
+  'common.fastest': 'Plus rapide',
   'common.score': 'Score',
   'common.lives': 'Vies',
   'common.streak': 'Série',
