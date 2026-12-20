@@ -212,13 +212,9 @@
 .expedition-setup button[type=submit] { border-radius:9px; }
 
 /* Atlas imagery and tactile destination selection */
-.expedition-hero-art { background-image:linear-gradient(90deg,#0b1424 0%,rgb(11 20 36 / .42) 48%,rgb(11 20 36 / .14)),linear-gradient(0deg,#0b1424 0%,transparent 42%),url('https://raw.githubusercontent.com/Ishaq74/encycla/main/docs/encycla-inspiration/encycla_d_part_de_l_exp_dition/images/image_1.png'); background-position:center,center,center; background-size:cover; opacity:.92; }
 .expedition-hero-art:after { background:linear-gradient(90deg,#0b1424 0%,rgb(11 20 36 / .25) 40%,transparent 78%),linear-gradient(0deg,#0b1424 0%,transparent 38%); }
 .expedition-hero-art .expedition-orbit,.expedition-hero-art .expedition-compass,.expedition-hero-art .expedition-horizon { display:none; }
 .expedition-hero-art:before { content:'✧'; position:absolute; z-index:1; right:12%; top:13%; color:rgb(224 194 129 / .65); font-size:42px; text-shadow:0 0 30px rgb(212 175 99 / .55); }
-.expedition-mode-card.mode-subject { background-image:linear-gradient(90deg,rgb(10 16 29 / .96),rgb(10 16 29 / .74)),url('https://raw.githubusercontent.com/Ishaq74/encycla/main/docs/encycla-inspiration/encycla_carte_des_destinations/images/image_1.png'); background-position:center;background-size:cover; }
-.expedition-mode-card.mode-online { background-image:linear-gradient(90deg,rgb(10 16 29 / .96),rgb(10 16 29 / .78)),url('https://raw.githubusercontent.com/Ishaq74/encycla/main/docs/encycla-inspiration/encycla_carte_des_destinations/images/image_2.png');background-position:center;background-size:cover; }
-.expedition-mode-card.mode-private { background-image:linear-gradient(90deg,rgb(10 16 29 / .96),rgb(10 16 29 / .78)),url('https://raw.githubusercontent.com/Ishaq74/encycla/main/docs/encycla-inspiration/encycla_exploration_en_jeu/images/image_1.png');background-position:center;background-size:cover; }
 .expedition-category-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px; }
 .expedition-category-tile { position:relative;display:flex;min-height:88px;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;padding:12px 14px;border:1px solid rgb(160 174 196 / .22);border-radius:10px;background:linear-gradient(145deg,#17243a,#101a2b);color:#f3ece0;text-align:start;transition:border-color .15s,background .15s,transform .15s; }
 .expedition-category-tile:hover:not(:disabled) { border-color:rgb(212 175 99 / .65);transform:translateY(-1px); }
