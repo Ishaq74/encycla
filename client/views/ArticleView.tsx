@@ -18,7 +18,9 @@ export function ArticleView() {
   const clockOffset = useGameStore((state) => state.clockOffset);
   const remaining = useRemaining(room, clockOffset);
   const [continuedToken, setContinuedToken] = useState<string | null>(null);
+  const [autoCountdown, setAutoCountdown] = useState<number | null>(null);
   const autoContinueTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const autoCountdownInterval = useRef<ReturnType<typeof setInterval> | null>(null);
   const sentToken = useRef<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const articleRef = useRef<HTMLElement>(null);
@@ -27,7 +29,13 @@ export function ArticleView() {
   useEffect(() => {
     if (!phaseToken || room?.isTikTok || paused || me?.status !== 'CONNECTED') return undefined;
     sentToken.current = null;
+    setAutoCountdown(5);
+    autoCountdownInterval.current = setInterval(() => {
+      setAutoCountdown((current) => current === null ? null : Math.max(0, current - 1));
+    }, 1_000);
     autoContinueTimer.current = setTimeout(() => {
+      if (autoCountdownInterval.current) clearInterval(autoCountdownInterval.current);
+      setAutoCountdown(0);
       if (sentToken.current === phaseToken) return;
       playCue('countdown-tick');
       if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
@@ -46,6 +54,7 @@ export function ArticleView() {
     }, 5_000);
     return () => {
       if (autoContinueTimer.current) clearTimeout(autoContinueTimer.current);
+      if (autoCountdownInterval.current) clearInterval(autoCountdownInterval.current);
     };
   }, [phaseToken, room?.isTikTok, paused, me?.status]);
 
@@ -78,6 +87,9 @@ export function ArticleView() {
   async function send(token: string): Promise<void> {
     if (sentToken.current === token) return;
     sentToken.current = token;
+    if (autoContinueTimer.current) clearTimeout(autoContinueTimer.current);
+    if (autoCountdownInterval.current) clearInterval(autoCountdownInterval.current);
+    setAutoCountdown(null);
     setError(null);
     setContinuedToken(token);
     try {
@@ -96,7 +108,6 @@ export function ArticleView() {
   if (!room || !reveal) return null;
   const waiting = continuedToken !== null && continuedToken === phaseToken;
   const connectedPlayers = room.players.filter((player) => player.status === 'CONNECTED').length;
-  const nextInSeconds = remaining === null ? null : Math.ceil(remaining / 1000);
 
   return (
     <main className="mx-auto w-full max-w-shell space-y-4 p-4 lg:p-8">
@@ -145,11 +156,11 @@ export function ArticleView() {
         </div>
       </div>
       {error ? <Banner variant="error">{error}</Banner> : null}
-      {nextInSeconds !== null && nextInSeconds <= 5 ? (
+      {autoCountdown !== null && !waiting ? (
         <div className="expedition-advance" role="status" aria-live="off">
           <span className="expedition-advance-mark">✧</span>
-          <span>{t('article.autoContinue', { seconds: nextInSeconds })}</span>
-          <b className="expedition-advance-count">{nextInSeconds}</b>
+          <span>{t('article.autoContinue', { seconds: autoCountdown })}</span>
+          <b className="expedition-advance-count">{autoCountdown}</b>
         </div>
       ) : null}
       <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
