@@ -838,3 +838,112 @@
     animation: none;
   }
 }
+
+
+/* Home identity is the first interaction, not a footer detail. */
+.expedition-identity-card {
+  display: grid;
+  gap: 12px;
+  max-width: 760px;
+  margin: 18px auto 24px;
+  padding: clamp(16px, 2.4vw, 24px);
+  border: 1px solid rgb(173 191 215 / 28%);
+  border-radius: 20px;
+  background: linear-gradient(135deg, rgb(41 62 89 / 96%), rgb(28 43 64 / 96%));
+  box-shadow: 0 16px 42px rgb(3 9 18 / 20%);
+}
+
+.expedition-identity-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.expedition-identity-heading h2 {
+  margin-top: 3px;
+  color: #f7f2e8;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.expedition-identity-preview {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border: 1px solid rgb(240 211 143 / 65%);
+  border-radius: 50%;
+  background: rgb(212 175 99 / 16%);
+  font-size: 29px;
+  box-shadow: 0 0 22px rgb(212 175 99 / 18%);
+}
+
+.expedition-avatar-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.expedition-avatar-picker button {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid rgb(173 191 215 / 30%);
+  border-radius: 50%;
+  background: #30445f;
+  font-size: 23px;
+  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.expedition-avatar-picker button:hover {
+  transform: translateY(-2px);
+}
+
+.expedition-avatar-picker button.is-selected {
+  border-color: #f0d38f;
+  background: rgb(212 175 99 / 20%);
+  box-shadow: 0 0 0 3px rgb(212 175 99 / 13%), 0 0 18px rgb(212 175 99 / 25%);
+}
+
+.expedition-mode-card.mode-duel {
+  background-image:
+    linear-gradient(90deg, rgb(16 30 48 / 82%), rgb(16 30 48 / 38%)),
+    url("../../docs/encycla-inspiration/encycla_multijoueur_desktop/images/image_1.png");
+}
+
+.expedition-duel-format button {
+  min-height: 44px;
+  border: 1px solid rgb(177 194 216 / 30%);
+  border-radius: 12px;
+  background: #30445f;
+  color: #e7edf5;
+  font-weight: 700;
+}
+
+.expedition-duel-format button.is-selected {
+  border-color: #e4bf70;
+  background: rgb(212 175 99 / 24%);
+  color: #fff1cf;
+  box-shadow: 0 0 0 2px rgb(212 175 99 / 12%);
+}
+
+.expedition-mode-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+
+@media (max-width: 760px) {
+  .expedition-identity-card {
+    margin: 14px 0 18px;
+  }
+
+  .expedition-avatar-picker {
+    justify-content: space-between;
+  }
+
+  .expedition-avatar-picker button {
+    width: 40px;
+    height: 40px;
+  }
+}
