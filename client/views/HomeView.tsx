@@ -102,7 +102,7 @@ export function HomeView() {
     const intent = pending.intent;
     const ok = await withSession(async () => {
       if (intent === 'solo') await gameActions.startSolo(selection);
-      else if (intent === 'queue') await gameActions.joinQueue(selection);
+      else if (intent === 'queue' || intent === 'duel') await gameActions.joinQueue(selection);
       else await gameActions.createRoom(selection, maxPlayers);
     });
     if (ok) setPending(null);
@@ -297,7 +297,7 @@ export function HomeView() {
             disabled={sessionPreparing || failed}
             onClick={() => {
               setError(null);
-              setPending({ intent: 'queue', mode: 'CONTEST' });
+              setPending({ intent: 'duel', mode: 'CONTEST' });
             }}
           >
             <span className="mode-symbol">⚔</span>
