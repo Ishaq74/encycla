@@ -1,301 +1,158 @@
-# Encycla
+<p align="center">
+  <img src="public/brand/encycla-logo-on-light.png" alt="Encycla MindMaze" width="420">
+</p>
 
-**The visual encyclopedia game.** Identify the subject, answer before the timer, and read the story behind the image.
+<p align="center">
+  <strong>Le jeu de l'encyclopédie visuelle.</strong> Identifiez le sujet de la photo, répondez avant la fin du temps, puis lisez l'histoire derrière l'image.
+</p>
 
-Encycla est un quiz visuel multijoueur en temps réel : solo, rooms privées, matchmaking public et live TikTok. La spécification est gelée et l'implémentation a démarré ; le dépôt contient encore le prototype client v1, qui ne doit pas être considéré comme l'implémentation cible.
+<p align="center">
+  <a href="https://github.com/Ishaq74/encycla/actions/workflows/ci.yml"><img src="https://github.com/Ishaq74/encycla/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <img src="https://img.shields.io/badge/licence-MIT-blue" alt="Licence MIT">
+  <img src="https://img.shields.io/badge/node-22-339933" alt="Node 22">
+  <img src="https://img.shields.io/badge/TypeScript-strict-3178c6" alt="TypeScript strict">
+  <img src="https://img.shields.io/badge/langues-fr%20%7C%20en%20%7C%20ar-8b5cf6" alt="fr, en, ar">
+</p>
 
-- **Produit** : Encycla
-- **Jeu** : Encycla MindMaze
-- **Langue de l'UI** : anglais
-- **Langue de la documentation** : français
-- **Statut** : documentation d'architecture gelée, implémentation en cours (phases 0 à 3 en place : outillage, données, moteur de jeu)
-- **Gel de la documentation** : 2026-10-23
-- **Version documentaire** : 2.0
-- **Date** : 2026-10-22
+<p align="center"><a href="README.en.md">English version</a> · <a href="docs/README.md">Index de la documentation</a></p>
 
-## Sommaire
+![Accueil sur ordinateur](docs/screenshots/desktop-fr-home.png)
 
-- [Pourquoi ce projet](#pourquoi-ce-projet)
-- [Modes de jeu](#modes-de-jeu)
-- [Architecture en un coup d'œil](#architecture-en-un-coup-dœil)
-- [Documentation](#documentation)
-- [État du dépôt](#état-du-dépôt)
-- [Démarrage cible](#démarrage-cible)
-- [Structure cible](#structure-cible)
-- [Configuration](#configuration)
-- [Qualité et sécurité](#qualité-et-sécurité)
-- [Déploiement](#déploiement)
-- [Contenu](#contenu)
-- [Non-objectifs v1](#non-objectifs-v1)
-- [Feuille de route](#feuille-de-route)
-- [Contribuer](#contribuer)
-- [Licence et crédits](#licence-et-crédits)
+---
 
-## Pourquoi ce projet
+## Qu'est-ce qu'Encycla ?
 
-Le prototype initial concentre toutes les règles dans un composant React : score, vies, timer, progression, gagnant. Cette architecture ne peut pas garantir l'équité, la reconnexion, l'anti-triche ou le multi-joueurs.
+**Encycla MindMaze** est un quiz visuel multijoueur en temps réel. Chaque question montre une vraie photo de Wikimedia Commons (un animal, un drapeau, un monument, une planète, un plat…) et propose quatre réponses. Après chaque question, l'article Wikipédia correspondant s'affiche : on joue, puis on apprend.
 
-Encycla v2 applique quatre principes :
+- **3 329 questions** dans **23 catégories** (dont Chiens et chats, Monuments arabes et islamiques, Plats du monde, Villes, Peintres), toutes générées depuis Wikipédia, Wikidata et Wikimedia Commons, avec auteur, licence et permalien de révision ; **aucun contenu inventé**.
+- **Trois langues** : français (par défaut), anglais et arabe (mise en page de droite à gauche).
+- **Sans TikTok** : solo, salon privé, matchmaking public, sur ordinateur et sur mobile.
+- **Avec TikTok Live** : les spectateurs de **n'importe quel live** répondent `A`, `B`, `C` ou `D` dans le chat — depuis un PC avec OBS, ou depuis un téléphone seulement. Le connecteur hébergé recommandé utilise une clé API TikRelay côté serveur, sans cookie de session TikTok.
+- **Le serveur fait foi** : score, temps, vies et bonne réponse sont calculés côté serveur. La bonne réponse n'est jamais envoyée avant la révélation.
 
-1. **Le serveur est la seule source de vérité.** Le client émet des intentions et affiche des snapshots.
-2. **Toute partie est une room.** Le solo est une room à un joueur ; le duel CONTEST est une room à deux.
-3. **Chaque règle est déterministe et testable.** Le moteur est un réducteur pur, avec horloge, aléatoire et banque de questions injectés.
-4. **Aucun secret ni réponse dans le client.** La bonne réponse n'est diffusée qu'à la phase `REVEAL`.
-
-## Modes de jeu
+Le jeu fonctionne **avec et sans TikTok**. TikTok est désactivé par défaut (`TIKTOK_ENABLED=false`) et n'apparaît alors nulle part.
 
 | | CLASSIC | SUBJECT | CONTEST |
 | --- | --- | --- | --- |
 | Niveaux | 10 | 1 | 1 |
 | Questions | 20 par niveau | 20 | 10 |
-| Joueurs | 1-8 web, 0 au départ puis jusqu'à 100 TikTok | 1-8 web, 0 au départ puis jusqu'à 100 TikTok | exactement 2 |
-| Catégories | toutes | une catégorie fixe | toutes |
-| Vies | 3 | 3 | aucune |
-| Difficulté | progressive | choisie | Adventurer |
-| Article | après chaque question | après chaque question | après chaque question |
+| Joueurs web | 1 à 8 | 1 à 8 | exactement 2 |
+| Joueurs TikTok | jusqu'à 100 | jusqu'à 100 | non proposé |
+| Catégories | toutes | une seule, choisie | toutes |
+| Vies | 3 (rechargées à chaque niveau en solo) | 3 | aucune |
+| Difficulté | progressive (Novice → Adventurer → Wizard) | choisie | Adventurer |
 
-- **Solo** : campagne CLASSIC ou SUBJECT, vies rechargées à chaque niveau.
-- **Room privée** : code à 6 caractères, 2 à 8 joueurs, démarrage par le host.
-- **Room publique** : matchmaking par mode, catégorie et difficulté ; small room après 2 minutes.
-- **TikTok** : les viewers répondent `A`, `B`, `C` ou `D` dans le chat ; overlay OBS et console host.
-- Une fin naturelle affiche l'article final avant le classement ; une fin anticipée web/solo (élimination, moins de 2 actifs) passe directement de `REVEAL` à `MATCH_OVER`. Une room TikTok ne s'arrête pas sur `< 2` actifs.
+---
 
-## Architecture en un coup d'œil
+## Sommaire de la documentation
 
-```text
-Navigateur joueur ─┐
-Overlay OBS ───────┼── HTTP / Socket.io ──► Express + Socket.io
-Console host ──────┘                              │
-                                                  ▼
-                                         RoomManager (mémoire)
-                                                  │
-                                                  ▼
-                                         Moteur pur (reduce/tick)
-                                                  │
-                        ┌─────────────────────────┼─────────────────────┐
-                        ▼                         ▼                     ▼
-                   SQLite (scores)          JSON (questions)      TikTok adapter
-```
+Guides complets (chaque mode a son fichier). Français par défaut, anglais en regard.
 
-- **HTTP** : sessions, rooms, file, leaderboard, santé, administration.
-- **Socket.io** : entrée de room, ready, start, réponses, continuation, pause, votes, snapshots.
-- **SQLite** : sessions, matchs, scores, questions approuvées ; fallback mémoire si indisponible.
-- **Moteur** : aucune I/O, aucun accès réseau, aucune dépendance au transport.
-- **Client** : React + Zustand, aucune règle de jeu.
-
-## Documentation
-
-La documentation est la référence d'implémentation. Aucune décision ouverte n'est laissée au développeur.
-
-| Document | Contenu |
-| --- | --- |
-| [docs/ADR.md](docs/ADR.md) | 18 décisions d'architecture binding. |
-| [docs/DECISIONS.md](docs/DECISIONS.md) | 78 décisions explicites et dettes assumées. |
-| [docs/SPECIFICATION.md](docs/SPECIFICATION.md) | Règles, modes, phases, scores, matchmaking, TikTok. |
-| [docs/PROTOCOL.md](docs/PROTOCOL.md) | Contrat HTTP, Socket.io, payloads, erreurs. |
-| [docs/DATA-MODEL.md](docs/DATA-MODEL.md) | Schéma SQLite, JSON des questions, leaderboard. |
-| [docs/SECURITY.md](docs/SECURITY.md) | Menace, authentification, CSP, secrets, vie privée. |
-| [docs/TESTING.md](docs/TESTING.md) | Pyramide, cas obligatoires, couverture, CI. |
-| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Local, Docker, TLS, migrations, runbook. |
-| [docs/UI-UX.md](docs/UI-UX.md) | Écrans, tokens, accessibilité, overlay, control. |
-| [docs/IMPLEMENTATION-PLAN.md](docs/IMPLEMENTATION-PLAN.md) | Phases, dépendances, estimation, critères de sortie. |
-
-Ordre de lecture recommandé :
-
-1. ce README ;
-2. `ADR.md` puis `DECISIONS.md` ;
-3. `SPECIFICATION.md` ;
-4. `PROTOCOL.md` et `DATA-MODEL.md` ;
-5. `SECURITY.md`, `TESTING.md`, `UI-UX.md` ;
-6. `IMPLEMENTATION-PLAN.md` et `DEPLOYMENT.md`.
-
-## État du dépôt
-
-La documentation est gelée ; les phases 0 à 3 sont en place côté outillage, données et moteur :
-
-- `vite.config.ts` n'expose plus `GEMINI_API_KEY` et `@google/genai` a été retiré du runtime ;
-- Tailwind est compilé localement ; plus aucun CDN, importmap ni Google Fonts ;
-- pnpm est le gestionnaire de paquets du dépôt ; `pnpm-lock.yaml` est présent et à jour ;
-- `pnpm install --frozen-lockfile`, `pnpm run lint`, `pnpm run typecheck`, `pnpm test` et `pnpm run build` passent ;
-- la CI vérifie les secrets, le lint, les types, les données, les tests et le build ;
-- un serveur Express minimal expose `/api/health` et le proxy Vite est en place ;
-- `data/questions.json` contient 244 questions legacy uniques, validées par `pnpm run data:validate` ;
-- `scripts/extract-legacy-questions.ts`, `scripts/validate-questions.ts` et `scripts/import-questions.ts` sont en place ; l'import SQLite est atomique et testé ;
-- `server/game` fournit un moteur pur (reducer + tick, effets injectables), le scoring, la state machine et la sélection des questions ; `pnpm test` couvre 86 tests ;
-- 234 articles restent sous la cible éditoriale de 200 caractères et les licences d'images legacy restent à revoir.
-
-Le dépôt contient encore le prototype v1 côté client :
-
-- `components/EncyclaGame.tsx` calcule le jeu côté client ;
-- `services/geminiService.ts` reste la source d'extraction legacy ;
-- `components/ArticleViewer.tsx` utilise `dangerouslySetInnerHTML` ;
-- le serveur Express et le harnais Vitest sont en place, mais la persistance SQLite, l'orchestration Socket.io et le client cible restent à écrire.
-
-Ces points sont traités dans les phases 4 à 6 de `IMPLEMENTATION-PLAN.md`. Tant que l'implémentation n'est pas terminée, le prototype ne doit pas être déployé publiquement.
-
-## Démarrage cible
-
-Prérequis : Node.js 22 et pnpm 10.28 (ou `corepack enable`). Après les phases 0 à 5 :
-
-```bash
-git clone <repo>
-cd encycla
-pnpm install --frozen-lockfile
-cp .env.example .env
-pnpm run db:migrate
-pnpm run data:import
-pnpm run dev
-```
-
-- Client : `http://localhost:5173`
-- Serveur : `http://localhost:3000`
-- Le client Vite proxy `/api` et `/socket.io` vers le serveur.
-
-### Prototype actuel
-
-Le prototype se lance encore avec :
-
-```bash
-pnpm install --frozen-lockfile
-pnpm run dev
-```
-
-Il ne représente pas l'architecture cible. Ne pas l'utiliser comme base de déploiement.
-
-## Structure cible
-
-```text
-client/          React, Zustand, vues, styles, assets
-server/          Express, Socket.io, moteur, rooms, persistance, TikTok
-shared/          types, schémas Zod, constantes, protocole
-data/            questions.json, base SQLite non versionnée
-scripts/         extraction, validation, import, génération de contenu, charge
-tests/           unitaires, intégration, e2e, fixtures
-docs/            documentation de référence
-```
-
-Détail complet dans [docs/IMPLEMENTATION-PLAN.md](docs/IMPLEMENTATION-PLAN.md).
-
-## Configuration
-
-| Variable | Défaut | Rôle |
+| Guide | Français | English |
 | --- | --- | --- |
-| `NODE_ENV` | `development` | Environnement. |
-| `PORT` | `3000` | Port HTTP/Socket.io. |
-| `PUBLIC_ORIGIN` | — | Origin public en production. |
-| `DATABASE_PATH` | `data/encycla.db` | Base SQLite. |
-| `ADMIN_TOKEN` | — | Routes admin et création TikTok. |
-| `TIKTOK_ENABLED` | `false` | Active le connecteur. |
-| `TIKTOK_USERNAME` | — | Compte TikTok du live. |
-| `TIKTOK_SESSION_COOKIE` | — | Cookie de session TikTok. |
-| `GEMINI_API_KEY` | — | Scripts de contenu hors ligne uniquement. |
-| `LOG_LEVEL` | `info` | Verbosité des logs. |
+| Joueur (web, mobile, PWA, solo, salon, en ligne, langues, voix) | [docs/fr/joueur.md](docs/fr/joueur.md) | [docs/en/player.md](docs/en/player.md) |
+| Live TikTok depuis un PC, avec OBS | [docs/fr/tiktok-obs.md](docs/fr/tiktok-obs.md) | [docs/en/tiktok-obs.md](docs/en/tiktok-obs.md) |
+| Live TikTok depuis un téléphone | [docs/fr/tiktok-telephone.md](docs/fr/tiktok-telephone.md) | [docs/en/tiktok-phone.md](docs/en/tiktok-phone.md) |
+| Console streamer et console de jeu | [docs/fr/console-streamer.md](docs/fr/console-streamer.md) | [docs/en/streamer-console.md](docs/en/streamer-console.md) |
+| Auto-hébergement et déploiement | [docs/fr/hebergement.md](docs/fr/hebergement.md) | [docs/en/hosting.md](docs/en/hosting.md) |
+| Configuration (variables d'environnement) | [docs/fr/configuration.md](docs/fr/configuration.md) | [docs/en/configuration.md](docs/en/configuration.md) |
+| Guide du développeur | [docs/fr/developpeur.md](docs/fr/developpeur.md) | [docs/en/developer.md](docs/en/developer.md) |
+| Pipeline éditorial (questions) | [docs/fr/contenu.md](docs/fr/contenu.md) | [docs/en/content.md](docs/en/content.md) |
+| Dépannage et FAQ | [docs/fr/depannage.md](docs/fr/depannage.md) | [docs/en/troubleshooting.md](docs/en/troubleshooting.md) |
+| Sécurité | [docs/fr/securite.md](docs/fr/securite.md) | [docs/en/security.md](docs/en/security.md) |
+| Contribuer | [CONTRIBUTING.md](CONTRIBUTING.md) | [CONTRIBUTING.en.md](CONTRIBUTING.en.md) |
+| Journal des changements | [CHANGELOG.md](CHANGELOG.md) | [CHANGELOG.en.md](CHANGELOG.en.md) |
+| Index de `docs/` | [docs/README.md](docs/README.md) | [docs/README.en.md](docs/README.en.md) |
 
-Règles :
+Références techniques : [spécification](docs/SPECIFICATION.md), [protocole](docs/PROTOCOL.md), [modèle de données](docs/DATA-MODEL.md), [TikTok](docs/TIKTOK.md), [déploiement](docs/DEPLOYMENT.md), [sécurité](docs/SECURITY.md), [tests](docs/TESTING.md), [UI/UX](docs/UI-UX.md), [ADR](docs/ADR.md), [126 décisions](docs/DECISIONS.md), [licences](docs/LICENSES.md).
 
-- `.env` n'est jamais commité.
-- Aucune variable secrète n'est préfixée `VITE_`.
-- `GEMINI_API_KEY` n'est jamais montée dans le runtime de jeu.
-- `TIKTOK_USERNAME` et `TIKTOK_SESSION_COOKIE` sont obligatoires si `TIKTOK_ENABLED=true`.
-- Le serveur refuse de démarrer en production sans `ADMIN_TOKEN` et `PUBLIC_ORIGIN`.
+---
 
-## Qualité et sécurité
+## Démarrage rapide
 
-### Qualité
+### Jouer
 
-- TypeScript strict.
-- ESLint + Prettier.
-- Vitest pour le moteur, le serveur et le client.
-- Playwright pour les parcours multi-joueurs.
-- Couverture minimale : 95 % branches sur `server/game`, 80 % sur `server`, 70 % sur `client`.
-- CI : lint, typecheck, données, tests, build, e2e, audit, secrets.
+Ouvrez l'adresse du serveur, choisissez la langue, saisissez un pseudo (aucun compte). Puis **Solo CLASSIC** / **Solo SUJET**, **Créer un salon privé**, **Rejoindre avec un code**, ou **Jouer en ligne**.
 
-### Sécurité
+Guide : [docs/fr/joueur.md](docs/fr/joueur.md).
 
-- Aucun secret dans le bundle client.
-- Tokens de session hachés en base.
-- Tokens overlay/control scoped à une room, dans le fragment d'URL.
-- CSP stricte, pas de `unsafe-inline`, pas de `unsafe-eval`.
-- Aucun `dangerouslySetInnerHTML`.
-- Validation Zod de toutes les entrées.
-- Rate limiting HTTP et Socket.io.
-- La bonne réponse n'est jamais envoyée avant `REVEAL`.
-- Images limitées à une allowlist HTTPS.
+### Animer un live TikTok depuis un PC
 
-Détail dans [docs/SECURITY.md](docs/SECURITY.md).
+1. `TIKTOK_ENABLED=true` et un `ADMIN_TOKEN` (voir [configuration](docs/fr/configuration.md)).
+2. Ouvrir `/?mode=admin`, déverrouiller, créer le salon pour le `@` du live.
+3. Coller le lien de l'overlay dans une source Navigateur OBS (1080×1920 ou 1920×1080).
+4. Piloter depuis la console de jeu (`/?mode=control…`). Les spectateurs commentent `A`–`D`.
 
-## Déploiement
+Guide : [docs/fr/tiktok-obs.md](docs/fr/tiktok-obs.md).
 
-- Une seule instance Node et SQLite local en v1.
-- Docker multi-stage, runtime non-root.
-- Reverse proxy TLS (Caddy ou Nginx).
-- Migrations et synchronisation JSON → SQLite au démarrage ; `pnpm run data:import` reste disponible pour un import manuel.
-- Sauvegarde SQLite par `VACUUM INTO`.
-- Un redémarrage perd les rooms ; les matchs en cours deviennent `abandoned`.
+### Animer un live TikTok depuis un téléphone
 
-Procédure complète dans [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+Ouvrir `/?mode=mobile-live` dans le navigateur du téléphone, déverrouiller avec l'`ADMIN_TOKEN`, connecter le `@` du live, puis partager cet écran dans un live TikTok (si le compte le permet).
 
-## Contenu
+Guide : [docs/fr/tiktok-telephone.md](docs/fr/tiktok-telephone.md).
 
-- La banque actuelle contient **244 questions uniques**.
-- CLASSIC nécessite **200 questions approuvées**.
-- SUBJECT nécessite **20 questions par catégorie** ; les catégories actuelles en contiennent 12 à 16.
-- En conséquence, SUBJECT est désactivé par catégorie tant que le seuil n'est pas atteint.
-- La bonne réponse est en position B dans 155 cas sur 257 : les options sont mélangées à chaque tirage.
-- Les articles sont du texte brut, sans HTML.
-- Les images sont des URLs Wikimedia créditées.
-- Aucune génération Gemini au runtime ; la génération est hors ligne, avec revue humaine.
+### Héberger
 
-Voir [docs/DATA-MODEL.md](docs/DATA-MODEL.md).
+```bash
+git clone https://github.com/Ishaq74/encycla.git && cd encycla
+cp .env.example .env
+# NODE_ENV=production, PUBLIC_ORIGIN=https://<domaine>, ADMIN_TOKEN, DOMAIN, TRUST_PROXY=true
+docker compose --profile proxy up -d --build
+```
 
-## Non-objectifs v1
+Guide : [docs/fr/hebergement.md](docs/fr/hebergement.md). Variables : [docs/fr/configuration.md](docs/fr/configuration.md).
 
-- Multi-instance et scaling horizontal.
-- Mode hors-ligne.
-- Génération Gemini en direct.
-- Comptes email/mot de passe.
-- Matchmaking classé ou ELO.
-- Chat entre joueurs.
-- Modération du contenu TikTok.
-- Replay, historique de partie, rematch.
-- Spectateurs web.
-- Upload d'avatar.
+### Développer
 
-## Feuille de route
+```bash
+pnpm install --frozen-lockfile && cp .env.example .env
+pnpm run dev            # client http://localhost:5173 + serveur http://localhost:3000
+```
 
-| Phase | Contenu |
+Prérequis : Node.js 22, pnpm 10.28 (`corepack enable`). Guide : [docs/fr/developpeur.md](docs/fr/developpeur.md). Contribution : [CONTRIBUTING.md](CONTRIBUTING.md).
+
+### Ajouter des questions
+
+Seuls les **titres** d'articles de Wikipédia en français sont choisis (`scripts/wikimedia/seeds/`). Tout le reste vient de Wikipédia, Wikidata et Commons : `pnpm data:wikipedia`, puis `pnpm data:validate`.
+
+Guide : [docs/fr/contenu.md](docs/fr/contenu.md).
+
+---
+
+## Captures d'écran
+
+| Accueil | Question | Article | Résultats |
+| --- | --- | --- | --- |
+| ![Accueil](docs/screenshots/desktop-fr-home.png) | ![Question](docs/screenshots/desktop-fr-question.png) | ![Article](docs/screenshots/desktop-fr-article.png) | ![Résultats d'un duel](docs/screenshots/desktop-fr-duel-results.png) |
+
+| Overlay OBS | Console de jeu | Live téléphone |
+| --- | --- | --- |
+| ![Overlay](docs/screenshots/desktop-fr-tiktok-overlay-question.png) | ![Console](docs/screenshots/desktop-fr-tiktok-control.png) | ![Live téléphone](docs/screenshots/mobile-fr-tiktok-live-question.png) |
+
+| Arabe (RTL) | Mobile |
 | --- | --- |
-| 0 | Assainissement, lockfile, secrets, CI minimale. |
-| 1 | TypeScript strict, lint, tests, build serveur/client. |
-| 2 | Extraction, validation et import des questions. |
-| 3 | Moteur pur, scoring, state machine, tests. |
-| 4 | SQLite, sessions, identité, persistance. |
-| 5 | HTTP, Socket.io, rooms, orchestration. |
-| 6 | Client joueur, vues, accessibilité, sons. |
-| 7 | Matchmaking public et small rooms. |
-| 8 | TikTok, overlay, control. |
-| 9 | Durcissement sécurité, charge, a11y. |
-| 10 | Extension du contenu SUBJECT. |
-| 11 | Release et live test. |
+| ![Accueil en arabe](docs/screenshots/desktop-ar-home.png) | ![Question sur téléphone](docs/screenshots/mobile-fr-question.png) |
 
-Détail et estimation dans [docs/IMPLEMENTATION-PLAN.md](docs/IMPLEMENTATION-PLAN.md).
+Les captures sont prises sur l'application construite (`pnpm docs:screenshots`). Le navigateur sans tête n'a souvent aucune voix : la console peut alors afficher « Ce navigateur ne propose aucune voix de synthèse vocale ».
 
-## Contribuer
+---
 
-- Lire les documents de référence avant toute modification.
-- Ne jamais implémenter une règle dans le client.
-- Ne jamais ajouter une dépendance sans vérifier qu'elle existe déjà ou justifier son ajout.
-- Ajouter ou mettre à jour un test pour chaque comportement.
-- Ne jamais commiter de secret.
-- Ne jamais utiliser de CDN pour les polices, le JS ou le CSS ; les images éditoriales suivent l'allowlist CSP.
-- Ne jamais utiliser `dangerouslySetInnerHTML`.
-- Ne jamais écrire de HTML dans les articles.
-- Ne jamais introduire de décision produit implicite : mettre à jour `DECISIONS.md` et `ADR.md`.
+## Qualité
 
-## Licence et crédits
+TypeScript strict, 521 tests Vitest, 64 tests Playwright (bureau, Pixel 7, iPhone 14, TikTok simulé, live téléphone, voix), build et démarrage vérifiés sans le paquet TikTok (`pnpm check:no-tiktok`), test de charge, `pnpm audit --prod`, CI complète. Les deux modes (avec et sans TikTok) sont vérifiés à chaque commit.
 
-- Code : licence à définir avant publication.
-- Questions et articles : contenu original, à relire et créditer.
-- Images : Wikimedia Commons, crédit et licence affichés par question.
-- Polices : Merriweather et Inter, SIL Open Font License.
-- Sons : fichiers originaux ou CC0, crédités dans `client/assets/sounds/CREDITS.md`.
+Limites assumées en v1 : une seule instance, rooms principalement en mémoire (les rooms web de moins de 10 minutes peuvent être restaurées après un redémarrage, D-117 ; pas les rooms TikTok), rate limiting en mémoire, connecteur TikTok non officiel.
+
+---
+
+## Licences et crédits
+
+- **Code** : [MIT](LICENSE), © 2026 Ishaq74 et les contributeurs d'Encycla.
+- **Questions et articles** : Wikipédia (fr, en, ar) sous **CC BY-SA 4.0**, libellés Wikidata sous CC0 ; permalien de révision par question et par langue ([CREDITS.md](CREDITS.md)).
+- **Images** : Wikimedia Commons, licence propre à chaque fichier (CC0, domaine public, CC BY, CC BY-SA), crédit affiché sous chaque image et listé dans `CREDITS.md`.
+- **Marque Encycla** : logo et icônes originaux générés par `pnpm brand`.
+- **Polices** : Merriweather, Inter, Noto Sans Arabic, Noto Naskh Arabic (SIL Open Font License).
+- **Connecteur TikTok** (optionnel) : `tiktok-live-connector`, **AGPL-3.0-only**, absent de l'image par défaut.
+- **Sons** : synthétisés en WebAudio, aucun fichier audio.
+
+Détail : [docs/LICENSES.md](docs/LICENSES.md). Journal : [CHANGELOG.md](CHANGELOG.md).

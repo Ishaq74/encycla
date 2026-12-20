@@ -83,7 +83,7 @@ export function validatePseudo(value: unknown): string {
   return normalized;
 }
 
-function avatarFor(playerId: string): string {
+export function avatarFor(playerId: string): string {
   const total = [...playerId].reduce((sum, character) => sum + character.codePointAt(0)!, 0);
   return AVATARS[total % AVATARS.length] as string;
 }
@@ -136,6 +136,17 @@ export class SessionService {
     }
 
     return { playerId, pseudo, token, expiresAt };
+  }
+
+  /** Player id of a valid, unexpired session token; no side effect (rate-limit keys, D-118). */
+  peek(token: string | null): string | null {
+    if (!token || !isSessionToken(token)) return null;
+    try {
+      const session = this.options.persistence.sessions.findByTokenHash(hashToken(token));
+      return session && session.expiresAt > this.now() ? session.playerId : null;
+    } catch {
+      return null;
+    }
   }
 
   authenticate(token: string | null): AuthenticatedSession {

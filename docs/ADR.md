@@ -333,7 +333,7 @@ Les questions sont codées en dur dans `services/geminiService.ts`. Le README v1
 8. **Épuisement** : si le pool éligible est vide, le serveur recycle la plus ancienne question utilisée et loggue un avertissement. Ce cas ne doit pas arriver avec le pool CLASSIC validé, mais il ne doit jamais bloquer une partie.
 9. **Contenu** :
    - CLASSIC exige au moins 200 questions approuvées uniques.
-   - SUBJECT exige au moins 20 questions approuvées dans la catégorie. Tant que ce seuil n'est pas atteint, la catégorie est désactivée côté API/UI.
+   - SUBJECT exige au moins 100 questions approuvées dans la catégorie (relevé de 20 à 100 par D-83). Tant que ce seuil n'est pas atteint, la catégorie est désactivée côté API/UI.
    - Le pool actuel ne satisfait pas SUBJECT pour la plupart des catégories. C'est une dette de contenu explicite, pas un bug d'implémentation.
 10. Le champ `base64Image` est renommé `image.url`. Les images restent des URLs HTTPS ; aucune image n'est envoyée en base64 dans le protocole.
 11. Les articles sont du **texte brut** (sauts de ligne autorisés, HTML interdit). Le rendu ne doit jamais utiliser `dangerouslySetInnerHTML`.
@@ -674,7 +674,7 @@ Le prototype expose la clé Gemini dans le bundle client, rend `articleBody` via
 3. Les réponses correctes ne quittent jamais le serveur avant `REVEAL`.
 4. `articleBody` est du texte brut rendu par React. Interdiction de `dangerouslySetInnerHTML`.
 5. CSP stricte, `helmet`, CORS restreint à `PUBLIC_ORIGIN` en production, corps HTTP limité à 16 Ko.
-6. Rate limiting : 100 requêtes HTTP/min/IP, 10 événements socket/s par socket, 10 créations de session/min/IP, 10 tentatives de join/min/IP. Bucket mémoire en v1.
+6. Rate limiting : 100 requêtes HTTP/min/IP, 10 événements socket/s par socket, 10 créations de session/min/IP, 10 tentatives de join/min/IP. Bucket mémoire en v1. (Valeurs remplacées par D-118 : limites par route et par session, `server/security/limits.ts`.)
 7. Les codes de room ne sont pas une authentification. Les rooms privées restent accessibles par code, avec rate limit sur les tentatives.
 8. Les tokens de session et les tokens overlay/control sont hachés au repos et jamais loggués.
 9. Les pseudos sont normalisés, limités à 24 graphèmes, sans caractères de contrôle ni chevrons ; React échappe le rendu.
@@ -769,3 +769,32 @@ Le détail est dans [TESTING.md](TESTING.md), [DEPLOYMENT.md](DEPLOYMENT.md) et 
 - Ajouter Redis et un load balancer en v1 : complexité prématurée.
 - Playwright sur Firefox/WebKit dès la v1 : Chromium suffit pour les parcours critiques ; le cross-browser est nocturne.
 - Génération de questions en direct : qualité et sécurité insuffisantes.
+
+
+---
+
+## ADR-021 — Adaptateur hébergé TikTok LIVE
+
+### Contexte
+
+Le connecteur initial reposait sur `tiktok-live-connector`, un client non officiel sous AGPL-3.0-only qui nécessite un cookie de session TikTok. Le parcours iPhone ne doit pas demander de mot de passe ou cookie TikTok, ni distribuer par défaut ce paquet optionnel.
+
+### Décision
+
+1. Le fournisseur par défaut est TikRelay via l'API hébergée HTTPS et son WebSocket WSS.
+2. `TIKRELAY_API_KEY` est un secret serveur uniquement ; il n'est jamais envoyé au client, à l'overlay ou dans une URL.
+3. Les URLs de socket renvoyées par le fournisseur sont validées strictement (`wss://ws.tikrelay.com`, chemin de room attendu et token).
+4. Les événements marqués `sample` (clés de test) sont rejetés avant le moteur de jeu ; ils ne deviennent jamais joueurs ou scores.
+5. Le connecteur historique cookie/AGPL reste disponible uniquement via `TIKTOK_ADAPTER=live`, de façon explicite. Le mode `fake` reste destiné aux tests et démonstrations.
+6. La disponibilité TikRelay et TikTok n'est pas garantie par Encycla : une clé réelle et un test avec un vrai LIVE sont requis avant toute diffusion publique.
+
+### Conséquences
+
+- L'adaptateur hébergé par défaut ne demande aucun cookie TikTok et ne distribue pas de code tiers AGPL.
+- Une clé de test TikRelay ne peut pas valider le vote réel, car les messages de sample sont volontairement ignorés.
+- Les rooms TikTok ne sont pas restaurées après redémarrage ; les jetons d'overlay et de contrôle sont éphémères. Les salons web récents restent restaurables par SQLite.
+
+### Alternatives rejetées
+
+- Exiger un cookie `sessionid` TikTok en parcours standard : trop sensible et non nécessaire avec l'API hébergée.
+- Inclure le paquet AGPL dans l'image par défaut : risque de confusion de licence et dépendance non officielle.

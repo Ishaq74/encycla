@@ -1,3 +1,4 @@
+import { DEFAULT_LANGUAGE, type Language } from '../../shared/languages';
 import type {
   Difficulty,
   GameMode,
@@ -13,6 +14,7 @@ import {
   timerMsForDifficulty,
 } from './scoring';
 import type { GameState, PlayerState, QuestionRuntime } from './types';
+import { publicQuestionId } from './types';
 
 export const COUNTDOWN_MS = 3000;
 export const REVEAL_MS = 2500;
@@ -29,6 +31,8 @@ export interface CreateRoomOptions {
   mode: GameMode;
   difficulty: Difficulty | null;
   category: string | null;
+  /** Language of the questions; French when omitted. */
+  language?: Language;
   isPublic: boolean;
   isTikTok: boolean;
   isSolo: boolean;
@@ -101,6 +105,7 @@ export function createGameState(options: CreateRoomOptions): GameState {
     mode: options.mode,
     difficulty: options.difficulty,
     category: options.category,
+    language: options.language ?? DEFAULT_LANGUAGE,
     isPublic: options.isPublic,
     isTikTok,
     isSolo: options.isSolo,
@@ -236,13 +241,18 @@ export function phaseShowsReveal(phase: RoomPhase): boolean {
   );
 }
 
+/** What players see during QUESTION: nothing that names the answer (no subject, no bank id). */
 function publicQuestion(question: QuestionRuntime) {
   return {
-    id: question.question.id,
-    subject: question.question.subject,
+    id: publicQuestionId(question),
     questionText: question.question.questionText,
     options: [...question.options],
-    image: question.question.image ?? null,
+    ...(question.optionForms ? { optionForms: [...question.optionForms] } : {}),
+    // Only the picture and its generic alternative text: credit, licence and file page name the
+    // file (and often the answer), so they wait for the reveal.
+    image: question.question.image
+      ? { url: question.question.image.url, alt: question.question.image.alt }
+      : null,
   };
 }
 
@@ -255,6 +265,7 @@ export function toPublicState(state: GameState, serverNow: number): PublicRoomSt
     score: player.score,
     lives: player.lives,
     streak: player.streak,
+    bestStreak: player.bestStreak,
     correctCount: player.correctCount,
     wrongCount: player.wrongCount,
     timeoutCount: player.timeoutCount,
@@ -283,6 +294,7 @@ export function toPublicState(state: GameState, serverNow: number): PublicRoomSt
     mode: state.mode,
     difficulty: state.difficulty,
     category: state.category,
+    language: state.language,
     isPublic: state.isPublic,
     isTikTok: state.isTikTok,
     isSolo: state.isSolo,

@@ -118,6 +118,9 @@ CREATE TABLE matches (
                     CHECK (difficulty IS NULL OR difficulty IN ('Novice', 'Adventurer', 'Wizard')),
   source            TEXT NOT NULL
                     CHECK (source IN ('web', 'tiktok')),
+  -- migration 004 : langue des questions de la room (D-88, D-95)
+  language          TEXT NOT NULL DEFAULT 'fr'
+                    CHECK (language IN ('fr', 'en', 'ar')),
   player_count      INTEGER NOT NULL CHECK (player_count BETWEEN 0 AND 100),
   total_questions   INTEGER NOT NULL CHECK (total_questions > 0),
   status            TEXT NOT NULL
@@ -211,6 +214,8 @@ CREATE TABLE questions_pending (
 CREATE INDEX questions_pending_status
   ON questions_pending(status, created_at);
 ```
+
+La table `questions_pending` faisait partie du schéma initial (migration 001) ; la migration 006 la supprime (D-126).
 
 ### 3.4 Choix de types
 
@@ -361,7 +366,7 @@ WHERE match_id IN (SELECT id FROM matches WHERE status = 'abandoned')
 
 - Matchs et scores : conservés indéfiniment (volumétrie faible).
 - Sessions expirées : purgées quotidiennement.
-- `questions_pending` : conservées jusqu'à revue.
+- `questions_pending` : table historique, **supprimée** par la migration 006 (D-126) ; le pipeline de revue Gemini n'a jamais été branché.
 - Rooms : mémoire seulement.
 - Aucune purge automatique des joueurs.
 
@@ -401,7 +406,8 @@ WHERE match_id IN (SELECT id FROM matches WHERE status = 'abandoned')
 - `id` : slug stable `lowercase-with-dashes`, unique, jamais réutilisé.
 - `category` : valeur exacte de l'enum `Category`.
 - `subject` : 1-80 caractères.
-- `questionText` : 1-300 caractères, anglais, une seule question.
+- `questionText` : 1-300 caractères, en français (langue de base), une seule question.
+- `translations` (optionnel mais présent pour toute la banque Wikipédia) : voir §6.2 bis.
 - `options` : exactement 4 chaînes non vides, distinctes après normalisation.
 - `correctIndex` : entier 0-3.
 - `explanation` : 1-500 caractères.
@@ -409,9 +415,27 @@ WHERE match_id IN (SELECT id FROM matches WHERE status = 'abandoned')
 - `articleBody` : 200-5 000 caractères, texte brut, paragraphes séparés par `\n\n`.
 - `image.url` : HTTPS, domaine autorisé (`upload.wikimedia.org`, `commons.wikimedia.org`) pour la v1.
 - `image.alt` : obligatoire, 5-200 caractères.
-- `image.credit`, `image.license`, `image.sourceUrl` : obligatoires si l'image est présente.
+- `image.credit`, `image.license`, `image.sourceUrl` : obligatoires si l'image est présente ; `image.author` (texte brut) et `source` (`url` permalien `oldid`, `revisionId`, `language`, `license`, `retrievedAt`) sont renseignés par le générateur Wikipédia et exigés par la validation (colonnes `image_author`, `source_*` ajoutées par la migration 002).
 - Aucun HTML, aucun script, aucun `data:` URI.
 - La bonne réponse ne doit pas être déductible de la formulation (pas d'indice « all of the above »).
+- Distracteurs (D-120) : jamais deux sujets du même genre sauf faute d'autre candidat, jamais deux images qui se ressemblent (empreinte perceptuelle, `data/sources/image-hashes.json`) ; les paires écartées sont listées dans `data/sources/report.json` (`pictures.nearDuplicates`).
+
+#### 6.2 bis Traductions (`translations`)
+
+La question française est la base : `id`, `category`, image, `correctIndex` et l'ordre des options sont communs aux trois langues. `translations.en` et `translations.ar` contiennent les champs ci-dessous ; une question sans traduction dans une langue porte `unavailable.<langue>` (raison) et n'est jamais proposée dans cette langue (D-108) :
+
+| Champ | Contenu |
+| --- | --- |
+| `subject`, `questionText`, `options[4]`, `explanation` | mêmes éléments que la base, dans la langue (options dans le même ordre, la bonne au même index) |
+| `articleTitle`, `articleBody` | article de la langue, sinon celui d'une autre Wikipédia (arabe : anglais d'abord ; puis langue d'origine, de, es, it, pt, nl, français en dernier), dans sa langue |
+| `imageAlt`, `imageCredit` | texte alternatif et crédit de l'image dans la langue (la photo, l'auteur et la licence sont ceux de la base) |
+| `source` | permalien `oldid` de l'article d'où vient le texte ; `source.language` est la langue de cet article |
+| `provenance.label` | origine du libellé de la réponse : `wikipedia` (titre de l'article de la langue, via le sitelink Wikidata), `wikidata` (libellé ou nom Wikidata de la langue), `scientific-name` (P225, êtres vivants) ou `native-name` (nom d'origine : P1705, libellé dans la langue d'origine, P1559, P1448) |
+| `provenance.options[4]` | idem pour chaque option, dans l'ordre |
+| `provenance.optionLanguages[4]` | langue de chaque option : la langue de la room, `la` pour un nom scientifique, la langue d'origine pour un nom natif (jamais celle de la room) |
+| `provenance.article` | `wikipedia` (article de la langue) ou `other-language` (article d'une autre Wikipédia, `source.language` ≠ langue) |
+
+Règles : rien n'est inventé ni traduit automatiquement ; jamais de français dans une room anglaise ou arabe hors nom d'origine réellement français (D-108) ; chaque repli est marqué et compté (`pnpm run data:validate`, `data/sources/report.json › translations`). Le serveur applique `localizeQuestion(question, language)` au tirage ; un client ne reçoit que la langue de sa room.
 
 ### 6.3 Validation
 
@@ -429,10 +453,10 @@ WHERE match_id IN (SELECT id FROM matches WHERE status = 'abandoned')
 10. Comptage par catégorie.
 11. Seuils :
     - CLASSIC : au moins 200 questions approuvées ;
-    - SUBJECT : au moins 20 questions par catégorie ;
+    - SUBJECT : au moins 100 questions par catégorie (`MIN_QUESTIONS_PER_CATEGORY`) ;
     - CONTEST : au moins 10 questions.
 
-Le script échoue avec un code non nul et un rapport lisible. Les articles legacy plus courts que 200 caractères et les catégories sous 20 questions produisent des avertissements non bloquants ; `--strict-editorial` rend les articles courts bloquants.
+Le script échoue avec un code non nul et un rapport lisible. Chaque question doit avoir un `source` (révision d'article Wikipédia) et une image Commons sous licence acceptée avec son auteur ; sinon la validation échoue. Les articles de moins de 200 caractères et les catégories sous 100 questions produisent des avertissements non bloquants ; `--strict-editorial` rend les articles courts bloquants.
 
 ### 6.4 Hash de contenu
 
@@ -458,31 +482,11 @@ contentHash = sha256(
 5. Commit.
 6. Logge le nombre de questions importées et le compte par catégorie.
 
-L'import ne touche jamais `questions_pending`, `players`, `matches` ou `scores`.
+L'import ne touche jamais `players`, `matches` ou `scores`.
 
-### 6.6 Extraction depuis le prototype
+### 6.6 Prototype et pipeline Gemini (retirés, D-126)
 
-Le prototype contient la banque dans `services/geminiService.ts`. L'extraction one-shot doit :
-
-1. Parser les objets de question du fichier source.
-2. Normaliser `base64Image` en `image.url` (ce sont déjà des URLs Wikimedia).
-3. Dédupliquer par sujet normalisé, puis vérifier l'unicité du `contentHash`.
-4. Générer des `id` slugs stables à partir de la catégorie, du sujet et d'un suffixe.
-5. Produire `data/questions.extracted.json`.
-6. Passer `validate-questions`.
-7. Faire une revue humaine de la catégorie, des options et de la bonne réponse.
-8. Copier dans `data/questions.json` uniquement après validation.
-
-État connu : 244 questions uniques, 12 à 16 par catégorie, 155/257 bonnes réponses en position B. Le mélange runtime corrige le biais de position, mais la revue éditoriale reste obligatoire.
-
-### 6.7 Pipeline Gemini hors ligne
-
-- Aucun appel Gemini au runtime.
-- `pnpm run content:generate` peut générer des candidats dans `questions_pending`.
-- Chaque candidat est validé par le même schéma.
-- Un humain approuve ou rejette.
-- Seules les questions approuvées sont ajoutées à `data/questions.json`.
-- Les prompts et le modèle sont enregistrés avec le candidat pour l'audit.
+La banque courante est uniquement produite par `pnpm data:wikipedia` (D-80 à D-83). L'extracteur du prototype (`scripts/extract-legacy-questions.ts`, `data/questions.extracted.json`), le script `content:generate` et la table `questions_pending` ont été retirés : ils n'étaient plus utilisés.
 
 ## 7. Leaderboard
 

@@ -28,24 +28,33 @@ afterEach(() => {
 });
 
 describe('migrations', () => {
-  it('loads the initial migration from the default directory', () => {
+  it('loads the migrations from the default directory', () => {
     const migrations = loadMigrations(DEFAULT_MIGRATIONS_DIR);
-    expect(migrations).toHaveLength(1);
+    expect(migrations).toHaveLength(6);
     expect(migrations[0]).toMatchObject({ version: 1, name: 'init' });
     expect(migrations[0]?.sql).toContain('CREATE TABLE players');
+    expect(migrations[1]).toMatchObject({ version: 2, name: 'question_sources' });
+    expect(migrations[1]?.sql).toContain('source_revision');
+    expect(migrations[2]).toMatchObject({ version: 3, name: 'question_translations' });
+    expect(migrations[2]?.sql).toContain('translations_json');
+    expect(migrations[3]).toMatchObject({ version: 4, name: 'match_language' });
+    expect(migrations[3]?.sql).toContain('language');
+    expect(migrations[4]).toMatchObject({ version: 5, name: 'active_rooms' });
+    expect(migrations[5]).toMatchObject({ version: 6, name: 'drop_questions_pending' });
+    expect(migrations[5]?.sql).toContain('questions_pending');
   });
 
   it('applies migrations once and records the schema version', () => {
     const db = memoryDatabase();
 
-    expect(migrate(db, { now: 1_234 })).toBe(1);
+    expect(migrate(db, { now: 1_234 })).toBe(6);
     expect(migrate(db, { now: 1_234 })).toBe(0);
     expect(getMigrationStatus(db)).toEqual({
-      current: 1,
-      latest: 1,
-      applied: [1],
+      current: 6,
+      latest: 6,
+      applied: [1, 2, 3, 4, 5, 6],
     });
-    expect(db.pragma('user_version', { simple: true })).toBe(1);
+    expect(db.pragma('user_version', { simple: true })).toBe(6);
 
     const tables = db
       .prepare("SELECT name FROM sqlite_master WHERE type = 'table'")
@@ -58,10 +67,19 @@ describe('migrations', () => {
         'matches',
         'scores',
         'questions',
-        'questions_pending',
         'schema_migrations',
+        'active_rooms',
       ]),
     );
+  });
+
+  it('drops the unused questions_pending table left by the initial schema (D-126)', () => {
+    const db = memoryDatabase();
+    migrate(db);
+    const tables = db
+      .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'questions_pending'")
+      .all();
+    expect(tables).toEqual([]);
   });
 
   it('rejects a database created by a newer schema version', () => {

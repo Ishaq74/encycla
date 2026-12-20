@@ -1,9 +1,19 @@
 import 'dotenv/config';
-import { loadQuestionBank, type QuestionBankValidation } from '../shared/question-bank';
+import {
+  emptyTranslationStats,
+  loadQuestionBank,
+  type QuestionBankValidation,
+} from '../shared/question-bank';
 import { CATEGORY_VALUES } from '../shared/schemas';
-import { createApp } from './app';
-import { loadConfig } from './config';
+import { VERSION, loadConfig, validateConfig } from './config';
+import { isConnectorInstalled } from './tiktok/liveAdapter';
+import { tiktokOptions, tiktokSetup } from './tiktok/setup';
 import { initializePersistence } from './persistence/db';
+import { startBackupScheduler } from './persistence/backup';
+import { createGameServer } from './server';
+import { loadImageTokenSecret } from './images/secret';
+import { dirname } from 'node:path';
+import { createLogger, parseLogLevel } from './util/logger';
 
 const SESSION_PURGE_INTERVAL_MS = 24 * 60 * 60 * 1000;
 
@@ -26,6 +36,7 @@ async function loadBank(path: string): Promise<QuestionBankValidation> {
         counts: emptyCounts(),
         total: 0,
         shortArticles: 0,
+        translations: emptyTranslationStats(),
       },
     };
   }
@@ -33,6 +44,28 @@ async function loadBank(path: string): Promise<QuestionBankValidation> {
 
 async function main(): Promise<void> {
   const config = loadConfig();
+  const problems = validateConfig(config);
+  if (problems.length > 0) {
+    throw new Error(`Invalid configuration:\n- ${problems.join('\n- ')}`);
+  }
+  const logger = createLogger(parseLogLevel(config.logLevel));
+  if (config.tiktokEnabled && config.tiktokAdapter === 'fake') {
+    logger.log('warn', 'tiktok.simulated', {
+      message:
+        'TIKTOK_ADAPTER=fake: TikTok rooms use a simulated chat (demo / tests), not a real live.',
+    });
+  }
+  if (config.tiktokEnabled && config.tiktokAdapter === 'live' && !(await isConnectorInstalled())) {
+    const message =
+      'TIKTOK_ENABLED=true but the optional package tiktok-live-connector is not installed ' +
+      '(build the Docker image with WITH_TIKTOK=true, or `pnpm install` with optional dependencies).';
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error(`Invalid configuration:\n- ${message}`);
+    }
+    logger.log('warn', 'tiktok.connector_missing', {
+      message: `${message} TikTok rooms stay in manual mode.`,
+    });
+  }
   const bank = await loadBank('data/questions.json');
   const questions = bank.bank?.questions ?? [];
   const initialized = initializePersistence({
@@ -41,38 +74,105 @@ async function main(): Promise<void> {
   });
 
   if (initialized.degradedReason) {
-    console.warn(`Persistence disabled: ${initialized.degradedReason}`);
+    logger.log('warn', 'db.disabled', { reason: initialized.degradedReason });
   }
   if (initialized.questionsError) {
-    console.error(`Question import failed: ${initialized.questionsError}`);
+    logger.log('error', 'questions.import_failed', { reason: initialized.questionsError });
   }
   if (initialized.abandonedMatches > 0) {
-    console.info(`Abandoned ${initialized.abandonedMatches} in-progress match(es) at startup.`);
+    logger.log('info', 'matches.abandoned', { count: initialized.abandonedMatches });
   }
 
-  const app = createApp({
+  const imageSecret = loadImageTokenSecret(
+    config.imageTokenSecret,
+    config.databasePath === ':memory:' ? null : dirname(config.databasePath),
+  );
+  if (imageSecret.source === 'generated') {
+    logger.log('info', 'images.key_generated', {
+      path: imageSecret.path,
+      message: 'Keep this file with the database.',
+    });
+  } else if (imageSecret.source === 'ephemeral') {
+    logger.log('warn', 'images.key_ephemeral', {
+      message: 'Image links will not survive a restart.',
+    });
+  }
+
+  const game = createGameServer({
+    imageTokenSecret: imageSecret.secret,
+    restoreRooms: true,
     persistence: initialized.persistence,
+    questionList: questions,
     questions: bank.success ? 'ok' : 'degraded',
     questionsUsable: questions.length > 0 && initialized.questionsError === null,
+    adminToken: config.adminToken,
+    staticDir: config.staticDir,
+    publicOrigin: config.publicOrigin,
+    trustProxy: config.trustProxy,
+    rateLimit: config.rateLimit,
+    imageCacheDir: config.imageCacheDir,
+    imageCacheMaxBytes: config.imageCacheMaxBytes,
+    logger,
+    allowedOrigin: config.publicOrigin,
+    ...tiktokOptions(tiktokSetup(config)),
   });
-  const server = app.listen(config.port, () => {
-    console.info(`Encycla server listening on http://localhost:${config.port}`);
+  game.httpServer.listen(config.port, '0.0.0.0', () => {
+    logger.log('info', 'server.listening', {
+      url: `http://localhost:${config.port}`,
+      version: VERSION,
+      questions: questions.length,
+      tiktok: config.tiktokEnabled ? config.tiktokAdapter : 'off',
+    });
   });
   const purgeTimer = setInterval(() => {
     initialized.persistence.sessions.deleteExpired(Date.now());
   }, SESSION_PURGE_INTERVAL_MS);
   purgeTimer.unref();
 
-  function shutdown(signal: string): void {
-    console.info(`${signal} received, shutting down.`);
-    clearInterval(purgeTimer);
-    server.close((error) => {
-      initialized.persistence.close();
-      if (error) {
-        console.error(error);
-        process.exitCode = 1;
-      }
+  // Online backups of the live database (D-119), rotated in BACKUP_DIR.
+  const backups =
+    initialized.database &&
+    config.databasePath !== ':memory:' &&
+    config.backupDir &&
+    config.backupIntervalMs > 0
+      ? startBackupScheduler({
+          db: initialized.database,
+          dir: config.backupDir,
+          keep: config.backupKeep,
+          intervalMs: config.backupIntervalMs,
+          onResult: (result) =>
+            logger.log('info', 'db.backup_written', {
+              path: result.path,
+              bytes: result.bytes,
+              rotated: result.rotated.length,
+            }),
+          onError: (error) =>
+            logger.log('error', 'db.backup_failed', {
+              message: error instanceof Error ? error.message : String(error),
+            }),
+        })
+      : null;
+  if (backups) {
+    logger.log('info', 'db.backups_scheduled', {
+      everyHours: config.backupIntervalMs / 3_600_000,
+      dir: config.backupDir,
+      keep: config.backupKeep,
     });
+  }
+
+  function shutdown(signal: string): void {
+    logger.log('info', 'server.shutdown', { signal });
+    clearInterval(purgeTimer);
+    backups?.stop();
+    void game
+      .close({ preserveRooms: true })
+      .catch((error: unknown) => {
+        logger.log('error', 'server.shutdown_failed', {
+          message: error instanceof Error ? error.message : String(error),
+        });
+        process.exitCode = 1;
+      })
+      .finally(() => initialized.persistence.close());
   }
 
   process.once('SIGINT', () => shutdown('SIGINT'));
@@ -80,6 +180,9 @@ async function main(): Promise<void> {
 }
 
 main().catch((error: unknown) => {
-  console.error(error instanceof Error ? error.message : String(error));
+  const message = error instanceof Error ? error.message : String(error);
+  process.stderr.write(
+    `${JSON.stringify({ t: new Date().toISOString(), level: 'error', event: 'server.start_failed', message })}\n`,
+  );
   process.exitCode = 1;
 });

@@ -1,0 +1,33 @@
+services:
+  - type: web
+    name: encycla
+    runtime: docker
+    plan: 0.5c-512mb
+    region: frankfurt
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    numInstances: 1
+    autoDeployTrigger: checksPass
+    healthCheckPath: /readyz
+    disk:
+      name: encycla-data
+      mountPath: /app/data
+      sizeGB: 3
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_PATH
+        value: /app/data/db/encycla.db
+      - key: IMAGE_CACHE_DIR
+        value: /app/data/image-cache
+      - key: IMAGE_CACHE_MAX_MB
+        value: '512'
+      - key: TRUST_PROXY
+        value: 'true'
+      - key: TIKTOK_ENABLED
+        value: 'false'
+      - key: TIKTOK_ADAPTER
+        value: tikrelay
+      - key: ADMIN_TOKEN
+        generateValue: true

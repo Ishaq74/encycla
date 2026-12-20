@@ -1,3 +1,5 @@
+import { DEFAULT_LANGUAGE } from '../../shared/languages';
+import type { LabelForm } from '../../shared/types';
 import type { GameEvent } from './events';
 import { selectQuestion } from './questions';
 import {
@@ -47,6 +49,7 @@ import type {
   QuestionRuntime,
   ReduceResult,
 } from './types';
+import { publicQuestionId } from './types';
 
 interface InternalResult {
   state: GameState;
@@ -168,6 +171,7 @@ function buildMatchRecord(state: GameState, matchId: string, startedAt: number):
     source: state.isTikTok ? 'tiktok' : 'web',
     category: state.category,
     difficulty: state.difficulty,
+    language: state.language,
     startedAt,
     playerCount: state.joinedPlayerCount,
     settings: { ...state.settings },
@@ -212,6 +216,7 @@ function startQuestion(state: GameState, now: number, deps: EngineDeps): Interna
         state.category,
         state.usedQuestionIds,
         deps.random,
+        state.language,
       );
 
   if (!selection) {
@@ -237,12 +242,14 @@ function startQuestion(state: GameState, now: number, deps: EngineDeps): Interna
   }
 
   const timerMs = questionTimerMs(state);
+  // The QUESTION phase token doubles as the opaque round id shown to clients.
+  const roundId = deps.idFactory();
   let next: GameState = {
-    ...enterPhase(state, 'QUESTION', now, timerMs, deps.idFactory()),
+    ...enterPhase(state, 'QUESTION', now, timerMs, roundId),
     level: state.level,
     questionIndex: state.questionsResolvedThisLevel,
     players,
-    question: selection.runtime,
+    question: { ...selection.runtime, roundId },
     preloadedQuestion: null,
     usedQuestionIds,
     questionParticipantIds: sortedPlayers(state)
@@ -284,15 +291,31 @@ function startQuestion(state: GameState, now: number, deps: EngineDeps): Interna
 
 function revealFor(question: QuestionRuntime) {
   return {
-    questionId: question.question.id,
+    questionId: publicQuestionId(question),
     subject: question.question.subject,
+    ...(question.optionForms?.[question.correctIndex]
+      ? { subjectForm: question.optionForms[question.correctIndex] as LabelForm }
+      : {}),
     questionText: question.question.questionText,
     options: [...question.options],
+    ...(question.optionForms ? { optionForms: [...question.optionForms] } : {}),
     correctIndex: question.correctIndex,
     explanation: question.question.explanation,
     articleTitle: question.question.articleTitle,
     articleBody: question.question.articleBody,
-    image: question.question.image ?? null,
+    textLanguage: question.textLanguage ?? DEFAULT_LANGUAGE,
+    ...(question.question.source ? { articleUrl: question.question.source.url } : {}),
+    image: question.question.image
+      ? {
+          url: question.question.image.url,
+          alt: question.question.image.alt,
+          ...(question.question.image.credit ? { credit: question.question.image.credit } : {}),
+          ...(question.question.image.license ? { license: question.question.image.license } : {}),
+          ...(question.question.image.sourceUrl
+            ? { sourceUrl: question.question.image.sourceUrl }
+            : {}),
+        }
+      : null,
   };
 }
 
@@ -316,7 +339,7 @@ function resolveQuestion(state: GameState, now: number): InternalResult {
       continue;
     }
 
-    const answer = player.answer?.questionId === runtime.question.id ? player.answer : null;
+    const answer = player.answer?.questionId === publicQuestionId(runtime) ? player.answer : null;
     const correct = answer !== null && answer.choiceIndex === runtime.correctIndex;
     const timedOut = answer === null;
     const responseTimeMs =
@@ -962,6 +985,7 @@ function handleGameStart(
     state.category,
     state.usedQuestionIds,
     deps.random,
+    state.language,
   );
   if (!preloaded) {
     return reject(state, 'NO_QUESTIONS_AVAILABLE', 'No question is available for this room.');
@@ -993,7 +1017,7 @@ function handleAnswer(
   if (player.status === 'DISCONNECTED') {
     return reject(state, 'PLAYER_NOT_CONNECTED', 'The player is disconnected.');
   }
-  if (!state.question || state.question.question.id !== questionId) {
+  if (!state.question || publicQuestionId(state.question) !== questionId) {
     return reject(state, 'QUESTION_MISMATCH', 'The question does not match the current one.');
   }
   if (!Number.isInteger(choiceIndex) || choiceIndex < 0 || choiceIndex > 3) {
@@ -1020,7 +1044,10 @@ function handleAnswer(
   ];
 
   const connected = connectedActivePlayers(next);
+  // TikTok viewers join by answering, so "everyone seated has answered" is meaningless there:
+  // the question always runs to its timer (or an operator skip). See docs/DECISIONS.md D-79.
   const allAnswered =
+    !state.isTikTok &&
     connected.length > 0 &&
     connected.every((candidate) => candidate.answer?.questionId === questionId);
 
@@ -1066,7 +1093,7 @@ function handleManualAnswer(
     return reject(state, 'ANSWER_TOO_LATE', 'The question timer has expired.');
   }
 
-  const questionId = state.question.question.id;
+  const questionId = publicQuestionId(state.question);
   const next = withPlayer(state, {
     ...player,
     answer: { questionId, choiceIndex: event.choiceIndex, receivedAt: now },
@@ -1081,7 +1108,10 @@ function handleManualAnswer(
   ];
 
   const connected = connectedActivePlayers(next);
+  // TikTok viewers join by answering, so "everyone seated has answered" is meaningless there:
+  // the question always runs to its timer (or an operator skip). See docs/DECISIONS.md D-79.
   const allAnswered =
+    !state.isTikTok &&
     connected.length > 0 &&
     connected.every((candidate) => candidate.answer?.questionId === questionId);
 

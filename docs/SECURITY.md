@@ -17,7 +17,7 @@
 4. L'équité des parties (pas de triche, pas de blocage).
 5. Les données personnelles minimales des joueurs.
 6. La disponibilité du serveur et des rooms TikTok.
-7. Les clés Gemini, TikTok et les secrets d'exploitation.
+7. Les clés TikTok et les secrets d'exploitation.
 
 ### 1.2 Frontières de confiance
 
@@ -31,7 +31,6 @@
 | Processus Node | Fiable |
 | SQLite local | Fiable, accès filesystem restreint |
 | `data/questions.json` | Fiable après validation et revue |
-| Gemini | Non fiable, hors ligne uniquement |
 
 ### 1.3 Attaquants considérés
 
@@ -182,11 +181,17 @@ Un payload invalide renvoie `VALIDATION_ERROR` sans détail interne.
 
 ### 5.4 Images
 
-- HTTPS uniquement.
-- Allowlist : `upload.wikimedia.org`, `commons.wikimedia.org`.
+Les images passent par le proxy same-origin `/img` (DECISIONS D-107) : le navigateur ne contacte jamais Wikimedia pendant une partie.
+
+- Banque : HTTPS uniquement, fichiers de `upload.wikimedia.org/wikipedia/commons/` (`sourceUrl` sur `commons.wikimedia.org`), `alt` obligatoire et générique (« Photographie d'un animal à identifier »).
 - Pas de `data:`, `blob:`, `javascript:`, `file:`.
-- `alt` obligatoire.
-- Les images sont servies directement par le navigateur ; le serveur ne les proxyfie pas en v1.
+- Snapshot `QUESTION` : `image = { url: "/img/<jeton>", alt, widths? }` uniquement. Le jeton (128 bits aléatoires, base64url) est propre à la manche, vit 2 h en mémoire et meurt au redémarrage. Crédit, licence, auteur, `sourceUrl` et nom de fichier n'arrivent qu'avec `REVEAL` ; `question.id` est un identifiant de manche opaque et `subject` n'est pas envoyé.
+- Anti-SSRF / pas de proxy ouvert : le client ne fournit jamais d'URL, seulement un jeton connu ; le serveur ne récupère que les URL de la banque qui passent une regex stricte (`https://upload.wikimedia.org/wikipedia/commons/[thumb/]x/xy/…`, refusée si le parseur d'URL la réécrirait (segments `.`/`..`), sans `%2f`, `%5c`, `\`, requête ni fragment), `redirect: 'error'`, délai 10 s, 10 Mo au plus.
+- Largeurs autorisées : 330, 500, 960 (`?w=`, sinon 400) ; une vignette n'est jamais agrandie.
+- Contenu : JPEG ou PNG reconnu par ses octets magiques, sinon 502. EXIF, XMP, IPTC, commentaires JPEG et chunks `tEXt`/`zTXt`/`iTXt`/`eXIf`/`tIME` retirés ; bourrage nul déterministe par jeton et largeur (0-16 Ko après la fin d'image) pour que taille et hash ne correspondent pas au fichier public.
+- En-têtes de réponse : `Content-Type` sniffé, `Cache-Control: private, max-age=<durée restante du jeton>`, `ETag` dérivé du jeton (HMAC, `304` sur `If-None-Match`), `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` ; aucun en-tête amont recopié (pas de `Content-Disposition`, `Last-Modified`, métadonnées Swift). Jeton inconnu ou expiré : `404` `no-store`.
+- Rate limiting : 1 200 requêtes/min/IP sur `/img` (§8).
+- Risque résiduel assumé : reconnaissance visuelle de l'image (recherche inversée).
 - En cas d'image indisponible : placeholder local.
 
 ### 5.5 Articles
@@ -199,7 +204,7 @@ Un payload invalide renvoie `VALIDATION_ERROR` sans détail interne.
 
 ### 5.6 Réponses
 
-- `questionId` : slug connu de la room courante.
+- `questionId` : identifiant opaque de la manche courante (D-107), jamais le slug de la banque.
 - `choiceIndex` : entier strict 0-3.
 - `phaseToken` : 32 hex.
 - Le temps de réponse n'est jamais fourni par le client.
@@ -216,7 +221,7 @@ Content-Security-Policy:
   default-src 'self';
   script-src 'self';
   style-src 'self';
-  img-src 'self' https://upload.wikimedia.org https://commons.wikimedia.org;
+  img-src 'self';
   font-src 'self';
   connect-src 'self' wss://DOMAIN;
   media-src 'self';
@@ -259,7 +264,7 @@ Cross-Origin-Resource-Policy: same-origin
 
 - React échappe les textes.
 - Aucun `dangerouslySetInnerHTML`, aucun `innerHTML`, aucun `eval`.
-- Les URLs d'images sont validées par allowlist.
+- Les URLs d'images sont validées par allowlist côté serveur ; le client ne reçoit que `/img/<jeton>`.
 - Les pseudos et articles sont des textes.
 - CSP sans `unsafe-inline`.
 - Les erreurs serveur ne sont jamais injectées comme HTML.
@@ -277,6 +282,7 @@ Cross-Origin-Resource-Policy: same-origin
 - Les assets sont hashés par Vite.
 - `index.html` est `no-cache`.
 - Aucune donnée de room dans le cache HTTP.
+- Images `/img` : `Cache-Control: private` (jamais `public`, aucun cache partagé ne conserve le lien jeton → image).
 
 ## 7. Sécurité Socket.io
 
@@ -297,13 +303,20 @@ Cross-Origin-Resource-Policy: same-origin
 
 | Portée | Limite | Stockage |
 | --- | --- | --- |
-| HTTP par IP | 100/min | mémoire |
-| Sessions par IP | 10/min | mémoire |
+| `/api` avec session valide | 120/min par session | mémoire |
+| `/api` sans session (ou jeton forgé) | 120/min par IP | mémoire |
+| `/api` plafond, toutes sessions d'une IP | 1 200/min par IP | mémoire |
+| `GET /api/health`, `/healthz`, `/readyz` | aucune limite (sondes) | — |
+| `GET /metrics` (admin) | 30/min par IP | mémoire |
+| Création de session `POST /api/sessions` | 30/min par IP | mémoire |
+| Admin et streamer (`/api/admin/*`, `POST /api/tiktok/rooms`) | 30/min par IP | mémoire |
+| Images `/img` | 1 200/min par IP | mémoire |
+| Fichiers statiques (JS, CSS, polices) | aucune limite | — |
 | Rooms par session | 10/min | mémoire |
-| Join par IP | 10/min | mémoire |
 | File par session | 20/min | mémoire |
-| Connexions socket par IP | 20/min, 5 simultanées | mémoire |
-| Événements socket | 10/s, burst 20 | par socket |
+| `ROOM_JOIN` | 10/min par joueur et 60/min par IP | mémoire |
+| Connexions socket (handshakes) | 120/min par IP | mémoire |
+| Événements socket | 10/s, burst 20 | par connexion |
 | Réponses | 1/question/joueur | état de room |
 | Continues | 1/phase/joueur | état de room |
 | Votes small room | 1/proposition/joueur | état de room |
@@ -311,10 +324,11 @@ Cross-Origin-Resource-Policy: same-origin
 | File publique | 500 joueurs | mémoire |
 | Viewers TikTok | 100/room | état de room |
 
-- En dépassement : `RATE_LIMITED`.
-- Un abus répété : déconnexion et blocage temporaire de l'IP (5 min).
+- En dépassement : `RATE_LIMITED` (HTTP 429 avec `Retry-After: 60`, ack ou `connect_error` côté socket ; le client retente seul un handshake refusé après 5 à 10 s).
+- Toutes les valeurs sont dans `server/security/limits.ts` (D-118).
+- **IP partagées** (école, bureau, NAT d'opérateur mobile) : un joueur connecté est compté sur **sa session** (jeton Bearer vérifié en base, pas un cookie : l'app n'en pose aucun), le plafond par IP est dix fois plus haut. Un jeton forgé n'est pas une session et retombe dans le budget anonyme par IP.
+- L'IP est celle du client selon `TRUST_PROXY`, aussi pour Socket.io (même règle de sauts qu'Express sur `X-Forwarded-For`). Sans `TRUST_PROXY` derrière un proxy, tout le monde partage l'IP du proxy.
 - Les compteurs sont remis à zéro au redémarrage (une instance).
-- Les routes admin ont une limite séparée : 30/min.
 
 ## 9. Gestion des secrets
 
@@ -326,10 +340,10 @@ Cross-Origin-Resource-Policy: same-origin
 | `NODE_ENV` | serveur | oui |
 | `DATABASE_PATH` | serveur | non (`data/encycla.db`) |
 | `ADMIN_TOKEN` | serveur | oui en production |
-| `TIKTOK_USERNAME` | serveur | si TikTok |
-| `TIKTOK_SESSION_COOKIE` | serveur | si TikTok |
+| `TIKTOK_USERNAME` | serveur | facultatif (live par défaut) |
+| `TIKRELAY_API_KEY` | serveur uniquement | si TikTok avec `TIKTOK_ADAPTER=tikrelay` |
+| `TIKTOK_SESSION_COOKIE` | serveur | uniquement avec l'adaptateur historique `live` |
 | `TIKTOK_ENABLED` | serveur | non |
-| `GEMINI_API_KEY` | scripts offline | non |
 | `PUBLIC_ORIGIN` | serveur | oui en production |
 | `LOG_LEVEL` | serveur | non |
 
@@ -339,33 +353,22 @@ Cross-Origin-Resource-Policy: same-origin
 - `.env.example` ne contient que des placeholders.
 - Aucune variable secrète n'est préfixée `VITE_`.
 - `vite.config.ts` ne définit aucune clé.
-- Le bundle client est scanné en CI pour `AIza`, `sess_`, `ADMIN_TOKEN`, `GEMINI`.
 - Les logs redacted : `Authorization`, `token`, `cookie`, `password`, `secret`, `key`.
 - Les tokens ne sont jamais dans les URLs HTTP (fragment pour overlay/control).
-- Les clés sont chargées au démarrage et validées ; le serveur refuse de démarrer si une clé obligatoire manque en production.
+- Les clés sont chargées au démarrage et validées ; le serveur refuse de démarrer si une clé obligatoire manque lorsque TikTok est activé en production.
 - Rotation documentée dans [DEPLOYMENT.md](DEPLOYMENT.md).
 
-### 9.3 Gemini
+### 9.3 TikTok
 
-- Utilisé uniquement par les scripts de contenu, jamais au runtime.
-- La clé n'est jamais présente dans le conteneur de jeu.
-- Les réponses Gemini sont non fiables : validation, revue humaine, aucune exécution.
-- Les prompts ne contiennent aucune donnée personnelle.
-
-### 9.4 TikTok
-
-- Le cookie de session TikTok est un secret critique.
-- Jamais loggué, jamais exposé à l'overlay.
-- Le connecteur tourne dans le même processus en v1, avec accès restreint.
-- En cas de fuite : déconnexion de la session TikTok, rotation du cookie, redémarrage.
+- `TIKRELAY_API_KEY` est un secret critique, chargé uniquement côté serveur et jamais exposé au navigateur, à l'overlay ou aux logs.
+- L'adaptateur hébergé ne demande aucun cookie ou mot de passe TikTok. En cas de fuite de clé, la révoquer dans le tableau de bord TikRelay et la remplacer dans les secrets de l'hébergeur.
+- `TIKTOK_SESSION_COOKIE` ne concerne que l'adaptateur historique optionnel `live` : c'est aussi un secret critique, jamais loggué ni exposé ; en cas de fuite, déconnecter la session TikTok et faire tourner le cookie.
 
 ## 10. Sécurité du contenu
 
 - Les questions et articles sont revus par un humain.
 - Aucun HTML, aucun Markdown non échappé.
 - Les images sont créditées et sous licence vérifiée.
-- Pas de contenu généré par Gemini sans revue.
-- Les candidats sont stockés avec leur modèle et prompt.
 - Un contenu signalé peut être retiré de `questions.json` puis réimporté.
 - Aucune donnée personnelle dans les questions.
 
@@ -440,6 +443,7 @@ Cross-Origin-Resource-Policy: same-origin
 - Versions Node 22 LTS et pnpm verrouillées.
 - `pnpm audit --prod` en CI.
 - Dependabot ou `pnpm audit` hebdomadaire.
+- Décembre 2026 : GHSA-v775-f652-7rv6 (`engine.io` < 6.6.12, déni de service sur une erreur d'upgrade) et GHSA-37g9-w4hg-h9qr (`ws` 8.x < 8.23.0, déni de service par réponses pong illimitées), signalées via `socket.io@4.8.4` (dernière version publiée, qui demande encore `engine.io@~6.6.0`). Correctif dans `package.json` (`pnpm.overrides`) : `engine.io@6.6.13` et `socket.io-adapter@2.5.9` (déjà dans les plages de socket.io) ; `ws@8.23.1`, car `engine.io-client@6.6.8` exige encore `ws@~8.21.0`. À part : `cross-spawn@7.1.2` (dev, eslint ; GHSA-ghv9-86vm-4v8m). Pas d'exception d'audit.
 - Aucune dépendance CDN dans `index.html`.
 - Pas de police distante, pas de script tiers.
 - Docker : image de base `node:22-alpine` épinglée par digest en production.
