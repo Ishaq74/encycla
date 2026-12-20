@@ -30,7 +30,7 @@ On the home screen, **Solo CLASSIC** or **Solo SUBJECT**. You play alone. The ma
 
 ### Play online (matchmaking)
 
-**Play online** puts you in a queue. Players are grouped by mode, category, difficulty and question language. **CONTEST** (duel) starts at 2 players; **CLASSIC** and **SUBJECT** aim for 4 players and offer a “small room” vote (2 to 3 players) after 2 minutes of waiting.
+**Play online** puts you in a queue. Players are grouped by mode, category and difficulty. For **CONTEST**, language is not a matching criterion: French, English and Arabic players can duel together, each seeing the same match in their own language. **CONTEST** starts at 2 players; **CLASSIC** and **SUBJECT** remain grouped by language, aim for 4 players and offer a “small room” vote (2 to 3 players) after 2 minutes.
 
 ![Looking for players](../screenshots/desktop-fr-matchmaking.png)
 
