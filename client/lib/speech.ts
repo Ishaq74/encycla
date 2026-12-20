@@ -182,7 +182,7 @@ export function articleIntro(body: string): string {
 }
 
 /**
- * What to say when the room moves from `previous` to `next`, in the room language: the question
+ * What to say when the room moves from `previous` to `next`, in the recipient's content language: the question
  * and its four answers, the correct answer, optionally the article intro, the level and the end.
  */
 export function narrationFor(
