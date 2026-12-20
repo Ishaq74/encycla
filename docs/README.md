@@ -13,6 +13,7 @@ Les **guides** (français par défaut, anglais en regard) expliquent chaque faç
 | [Live TikTok depuis un téléphone](fr/tiktok-telephone.md) | Page `/?mode=mobile-live`, pas à pas, commandes, limites. |
 | [Console streamer](fr/console-streamer.md) | Référence de `/?mode=admin`, overlay, console de jeu, API admin. |
 | [Auto-hébergement](fr/hebergement.md) | Docker, Compose, Caddy, sondes, métriques, sauvegardes, mises à jour. |
+| [Déploiement Render](fr/render.md) | Blueprint canonique, disque persistant, secrets, santé, sauvegardes et recette de production. |
 | [Configuration](fr/configuration.md) | Table des variables d’environnement. |
 | [Guide du développeur](fr/developpeur.md) | Installation, architecture, scripts, tests, CI. |
 | [Pipeline éditorial](fr/contenu.md) | Wikipédia / Wikidata / Commons, ajouter une catégorie, licences. |
