@@ -130,6 +130,7 @@ export const fr = {
   // ---- play setup
   'setup.solo': 'Jouer en solo',
   'setup.queue': 'Jouer en ligne',
+  'setup.duel': 'Trouver un duel',
   'setup.private': 'Créer un salon privé',
   'setup.mode': 'Mode',
   'setup.duelFormat': 'Format du duel',
@@ -144,6 +145,7 @@ export const fr = {
   'setup.questionLanguage': 'Langue des questions',
   'setup.startSolo': 'Commencer',
   'setup.startQueue': 'Trouver une partie',
+  'setup.startDuel': 'Lancer le duel',
   'setup.startPrivate': 'Créer le salon',
 
   // ---- lobby
