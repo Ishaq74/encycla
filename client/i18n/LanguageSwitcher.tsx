@@ -50,7 +50,12 @@ function CircleFlag({ code }: { code: 'fr' | 'en' | 'ar' }) {
 export function LanguageSwitcher() {
   const { t, language, setLanguage } = useTranslation();
   return (
-    <div className="language-switcher" data-testid="language-switcher" role="group" aria-label={t('lang.switcherAria')}>
+    <div
+      className="language-switcher"
+      data-testid="language-switcher"
+      role="group"
+      aria-label={t('lang.switcherAria')}
+    >
       {LANGUAGES.map((code) => (
         <button
           key={code}
