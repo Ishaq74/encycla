@@ -88,15 +88,18 @@ async function playToResults(page: Page, language: Language, touch: boolean): Pr
     name: translate('results.finalRanking', {}, language),
   });
   const options = page.getByRole('button', { name: OPTION });
-  const proceed = page.getByRole('button', { name: translate('common.continue', {}, language) });
+  const article = page.getByRole('article');
+  const proceed = page.locator('.expedition-continue-pulse');
   for (let round = 0; round < 80; round += 1) {
     if (await ranking.isVisible()) return;
     if ((await options.count()) === 4 && (await options.first().isEnabled())) {
       await press(page, options.first(), touch);
-    } else if ((await proceed.isVisible()) && (await proceed.isEnabled())) {
+    } else if (await article.isVisible()) {
+      await expect(proceed).toBeVisible({ timeout: 7_000 });
       await press(page, proceed, touch);
+    } else {
+      await page.waitForTimeout(200);
     }
-    await page.waitForTimeout(400);
   }
   await expect(ranking).toBeVisible();
 }
