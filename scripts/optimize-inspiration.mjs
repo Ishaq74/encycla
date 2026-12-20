@@ -6,7 +6,9 @@ import process from 'node:process';
 const encoder = spawnSync('cwebp', ['-version'], { stdio: 'ignore' }).status === 0;
 
 if (!encoder) {
-  throw new Error('cwebp is required to optimize Encycla inspiration images (install webp or libwebp-tools).');
+  throw new Error(
+    'cwebp is required to optimize Encycla inspiration images (install webp or libwebp-tools).',
+  );
 }
 
 const sources = [
@@ -31,7 +33,21 @@ for (const source of sources) {
   mkdirSync(dirname(output), { recursive: true });
   const result = spawnSync(
     'cwebp',
-    ['-quiet', '-q', '78', '-m', '6', '-resize', '1280', '0', '-metadata', 'none', source, '-o', output],
+    [
+      '-quiet',
+      '-q',
+      '78',
+      '-m',
+      '6',
+      '-resize',
+      '1280',
+      '0',
+      '-metadata',
+      'none',
+      source,
+      '-o',
+      output,
+    ],
     { encoding: 'utf8' },
   );
   if (result.status !== 0 || !existsSync(output)) {
