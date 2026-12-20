@@ -72,7 +72,7 @@ export function ResultsView() {
   }
 
   return (
-    <main className="anim-fade mx-auto w-full max-w-shell space-y-6 p-4 lg:p-8">
+    <main className="expedition-view expedition-view-results anim-fade mx-auto w-full max-w-shell space-y-6 p-4 lg:p-8">
       <Panel className="space-y-2 text-center">
         <div aria-live="polite">
           <ViewTitle>{title}</ViewTitle>
