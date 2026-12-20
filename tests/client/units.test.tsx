@@ -141,8 +141,11 @@ describe('Modal', () => {
     const opener = screen.getByText('open');
     opener.focus();
     fireEvent.click(opener);
+    const dialog = screen.getByRole('dialog');
     const first = screen.getByText('first');
     const last = screen.getByText('last');
+    expect(document.activeElement).toBe(dialog);
+    fireEvent.keyDown(document, { key: 'Tab' });
     expect(document.activeElement).toBe(first);
     fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
     expect(document.activeElement).toBe(last);
