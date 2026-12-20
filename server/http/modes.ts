@@ -100,11 +100,8 @@ export function resolveSelection(
     if (!rules.allowContest) {
       throw new AppError('VALIDATION_ERROR', 'CONTEST is not available here.');
     }
-    if ((category === null) !== (difficulty === null)) {
-      throw new AppError(
-        'VALIDATION_ERROR',
-        'A subject duel requires both a category and difficulty.',
-      );
+    if (category === null && difficulty !== null) {
+      throw new AppError('VALIDATION_ERROR', 'A classic duel does not accept a difficulty.');
     }
     if (category !== null) {
       const count = categoryCounts(questions, language).get(category) ?? 0;
