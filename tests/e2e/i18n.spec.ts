@@ -35,7 +35,7 @@ async function html(page: Page): Promise<{ lang: string; dir: string }> {
 async function startSolo(page: Page, language: Language, questionLanguage?: Language) {
   await page.getByLabel(translate('home.pseudo', {}, language)).fill('Alice');
   await page.getByRole('button', { name: translate('home.soloClassic', {}, language) }).click();
-  if (questionLanguage) await page.locator('#question-language').selectOption(questionLanguage);
+  if (questionLanguage) await page.getByTestId(`question-language-${questionLanguage}`).click();
   await page.getByRole('button', { name: translate('setup.startSolo', {}, language) }).click();
   await expect(page.locator('#question-title')).toBeVisible({ timeout: 15_000 });
 }
@@ -46,7 +46,7 @@ test('French is the default language and the choice survives a reload', async ({
   await expect(page.getByRole('button', { name: /solo classique/i })).toBeVisible();
   expect(await seriousViolations(page)).toEqual([]);
 
-  await page.getByTestId('language-switcher').selectOption('en');
+  await page.getByTestId('language-en').click();
   expect(await html(page)).toEqual({ lang: 'en', dir: 'ltr' });
   await expect(page.getByRole('button', { name: /solo classic$/i })).toBeVisible();
   expect(page.url()).toContain('lang=en');
@@ -71,7 +71,7 @@ test('Arabic switches the whole page to RTL, mirrors the layout and passes axe',
   const ltrSwitcher = await switcher.boundingBox();
   expect(ltrBrand!.x).toBeLessThan(ltrSwitcher!.x);
 
-  await switcher.selectOption('ar');
+  await page.getByTestId('language-ar').click();
   expect(await html(page)).toEqual({ lang: 'ar', dir: 'rtl' });
   await expect(page.getByLabel(translate('home.pseudo', {}, 'ar'))).toBeVisible();
   expect(await page.title()).toBe(translate('app.documentTitle', {}, 'ar'));
@@ -90,7 +90,7 @@ test('no horizontal scrolling on a phone in French, English and Arabic', async (
   await page.setViewportSize({ width: 360, height: 740 });
   for (const language of ['fr', 'en', 'ar'] as const) {
     await page.goto(`/?lang=${language}`);
-    await expect(page.getByTestId('language-switcher')).toBeVisible();
+    await expect(page.getByTestId(`language-${language}`)).toBeVisible();
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
