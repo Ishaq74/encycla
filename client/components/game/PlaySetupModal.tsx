@@ -9,7 +9,6 @@ import { Modal } from '../ui/Modal';
 export type PlayIntent = 'solo' | 'queue' | 'private';
 
 const DIFFICULTIES: Difficulty[] = ['Novice', 'Adventurer', 'Wizard'];
-const CATEGORY_SYMBOLS: Record<string, string> = { Fauna: '🦋', Flora: '🌿', Flags: '🚩', Birds: '🪶', Trees: '🌳', Insects: '🪲', Mushrooms: '🍄', Architecture: '🏛️', Inventions: '⚙️', 'Arts & Literature': '🎨', Geography: '🌍', 'Space & Astronomy': '🌌', History: '⌛', Mythology: '⚡', Gastronomy: '🍽️', Music: '🎼', Sports: '🏅', Science: '⚗️', 'Dogs & Cats': '🐾', 'Arab & Islamic Monuments': '🕌', 'World Dishes': '🥘', Cities: '🌆', Painters: '🖼️' };
 
 export interface PlaySetupModalProps {
   open: boolean;
@@ -120,7 +119,6 @@ export function PlaySetupModal({
                     <button key={entry.value} type="button" disabled={!enabled}
                       aria-pressed={selected} onClick={() => setCategory(entry.value)}
                       className={`expedition-category-tile ${selected ? 'is-selected' : ''}`}>
-                      <span className="expedition-category-symbol" aria-hidden="true">{CATEGORY_SYMBOLS[entry.value] ?? '✧'}</span>
                       <strong>{labelFor('category', entry.value)}</strong>
                       <span className="expedition-category-state">{enabled ? t('home.questionsCount', { count: entry.questionCount }) : t('common.comingSoon')}{selected ? ' · ✓' : ''}</span>
                     </button>
