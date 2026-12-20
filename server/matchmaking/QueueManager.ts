@@ -169,21 +169,25 @@ export class QueueManager {
     languages: Record<string, Language> = {},
   ): void {
     const now = this.now();
-    const key = queueKey(selection);
+    const keys = new Set<string>();
     for (const id of playerIds) {
       const identity = this.options.identityOf(id);
       if (!identity || this.entries.has(id) || !this.options.isConnected(id)) {
         continue;
       }
+      const language = languages[id] ?? identity.language ?? selection.language ?? DEFAULT_LANGUAGE;
+      const playerSelection = { ...selection, language };
+      const key = queueKey(playerSelection);
       this.entries.set(id, {
-        identity: { ...identity, language: languages[id] ?? identity.language ?? selection.language ?? DEFAULT_LANGUAGE },
+        identity: { ...identity, language },
         key,
-        selection: { ...selection, language: languages[id] ?? selection.language },
+        selection: playerSelection,
         queuedAt: now,
         waitingSince: now,
       });
+      keys.add(key);
     }
-    this.afterChange(key);
+    for (const key of keys) this.afterChange(key);
   }
 
   vote(playerId: string, proposalId: string, accept: boolean): void {
