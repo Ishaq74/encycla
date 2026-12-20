@@ -3,16 +3,10 @@ import { dirname, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import process from 'node:process';
 
-const candidates = ['magick', 'convert'];
-const encoder = candidates.find((command) => {
-  const result = spawnSync(command, ['-version'], { stdio: 'ignore' });
-  return result.status === 0;
-});
+const encoder = spawnSync('cwebp', ['-version'], { stdio: 'ignore' }).status === 0;
 
 if (!encoder) {
-  throw new Error(
-    'ImageMagick is required to optimize Encycla inspiration images (install imagemagick).',
-  );
+  throw new Error('cwebp is required to optimize Encycla inspiration images (install webp or libwebp-tools).');
 }
 
 const sources = [
@@ -36,18 +30,8 @@ for (const source of sources) {
 
   mkdirSync(dirname(output), { recursive: true });
   const result = spawnSync(
-    encoder,
-    [
-      source,
-      '-resize',
-      '1280x1280>',
-      '-strip',
-      '-quality',
-      '78',
-      '-define',
-      'webp:method=6',
-      output,
-    ],
+    'cwebp',
+    ['-quiet', '-q', '78', '-m', '6', '-resize', '1280', '0', '-metadata', 'none', source, '-o', output],
     { encoding: 'utf8' },
   );
   if (result.status !== 0 || !existsSync(output)) {
