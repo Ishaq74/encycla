@@ -8,6 +8,7 @@ import {
 } from '../../shared/protocol';
 import type { PublicRoomState } from '../../shared/types';
 import { useGameStore, type QueueView } from '../store/gameStore';
+import { useLanguageStore } from '../i18n';
 import { useSessionStore } from '../store/sessionStore';
 import { ApiClientError, api, type Selection } from './api';
 import { playCue } from './audio';
@@ -189,11 +190,17 @@ export const gameActions = {
   },
   async createRoom(selection: Selection, maxPlayers?: number): Promise<string> {
     const { roomCode } = await api.createRoom(token(), selection, maxPlayers);
-    await emitAck('ROOM_JOIN', { code: roomCode });
+    await emitAck('ROOM_JOIN', {
+      code: roomCode,
+      language: selection.language ?? useLanguageStore.getState().language,
+    });
     return roomCode;
   },
   async joinRoom(code: string): Promise<void> {
-    await emitAck('ROOM_JOIN', { code: code.trim().toUpperCase() });
+    await emitAck('ROOM_JOIN', {
+      code: code.trim().toUpperCase(),
+      language: useLanguageStore.getState().language,
+    });
   },
   async joinQueue(selection: Selection): Promise<void> {
     const queued = await api.joinQueue(token(), selection);
