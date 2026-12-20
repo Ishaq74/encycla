@@ -127,7 +127,11 @@ export function RevealView() {
             })}
           </div>
           {timedOutPlayers.length > 0 ? (
-            <div className="expedition-timeout-players" role="list" aria-label={t('verdict.timeout')}>
+            <div
+              className="expedition-timeout-players"
+              role="list"
+              aria-label={t('verdict.timeout')}
+            >
               <span className="text-sm text-ink-2">⏱</span>
               {timedOutPlayers.map((player) => (
                 <span
