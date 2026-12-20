@@ -70,7 +70,7 @@ describe('room language', () => {
     expect(response.body.error.code).toBe('VALIDATION_ERROR');
   });
 
-  it('matches different languages together and localizes each player's duel independently', async () => {
+  it("matches different languages together and localizes each player's duel independently", async () => {
     harness = await startHarness();
     const h = harness;
     const alice = await h.newPlayer('Alice');
