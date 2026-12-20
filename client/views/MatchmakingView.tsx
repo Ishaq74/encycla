@@ -39,7 +39,7 @@ export function MatchmakingView() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-xl space-y-4 p-4 text-center lg:p-8">
+    <main className="expedition-view expedition-view-matchmaking mx-auto w-full max-w-xl space-y-4 p-4 text-center lg:p-8">
       <Panel className="space-y-3">
         <ViewTitle>{t('queue.searching')}</ViewTitle>
         <p className="text-lg text-ink-2" role="status">
