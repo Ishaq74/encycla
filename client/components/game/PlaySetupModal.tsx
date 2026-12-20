@@ -6,7 +6,7 @@ import { labelFor, useTranslation, type MessageKey } from '../../i18n';
 import type { Selection } from '../../lib/api';
 import { Modal } from '../ui/Modal';
 
-export type PlayIntent = 'solo' | 'queue' | 'private';
+export type PlayIntent = 'solo' | 'queue' | 'private' | 'duel';
 
 const DIFFICULTIES: Difficulty[] = ['Novice', 'Adventurer', 'Wizard'];
 
@@ -26,12 +26,14 @@ const TITLES: Record<PlayIntent, MessageKey> = {
   solo: 'setup.solo',
   queue: 'setup.queue',
   private: 'setup.private',
+  duel: 'setup.duel',
 };
 
 const CONFIRM_LABELS: Record<PlayIntent, MessageKey> = {
   solo: 'setup.startSolo',
   queue: 'setup.startQueue',
   private: 'setup.startPrivate',
+  duel: 'setup.startDuel',
 };
 
 export function PlaySetupModal({
@@ -46,7 +48,11 @@ export function PlaySetupModal({
 }: PlaySetupModalProps) {
   const { t, language: interfaceLanguage } = useTranslation();
   const modes: GameMode[] =
-    intent === 'solo' ? ['CLASSIC', 'SUBJECT'] : ['CLASSIC', 'SUBJECT', 'CONTEST'];
+    intent === 'solo' || intent === 'queue'
+      ? ['CLASSIC', 'SUBJECT']
+      : intent === 'duel'
+        ? ['CONTEST']
+        : ['CLASSIC', 'SUBJECT', 'CONTEST'];
   const [mode, setMode] = useState<GameMode>(initialMode);
   const [contestStyle, setContestStyle] = useState<'CLASSIC' | 'SUBJECT'>('CLASSIC');
   const [category, setCategory] = useState<string>('');
