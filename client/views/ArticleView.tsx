@@ -175,13 +175,7 @@ export function ArticleView() {
               disabled={!canContinue || waiting}
               onClick={() => phaseToken && void send(phaseToken)}
             >
-              {waiting
-                ? t('common.waitingOthers')
-                : continueArmed
-                  ? t('common.continue')
-                  : t('article.continueSoon', {
-                      seconds: Math.max(0, 5 - Math.floor(elapsedMs / 1000)),
-                    })}
+              {waiting ? t('common.waitingOthers') : t('common.continue')}
             </Button>
             <span className="text-sm text-ink-2">
               {t('article.connected', { count: connectedPlayers })}
