@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 @import './tokens.css';
 @import './animations.css';
 
@@ -113,7 +114,6 @@
 }
 
 /* Encycla Atlas — nocturnal editorial visual system */
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 @layer base {
   body { background: radial-gradient(ellipse at 50% -18%, rgb(38 51 77 / .52), transparent 58%), var(--bg); font-family: 'Plus Jakarta Sans', Inter, sans-serif; }
   h1,h2,h3 { font-family: Cinzel, Merriweather, Georgia, serif; letter-spacing: .015em; }

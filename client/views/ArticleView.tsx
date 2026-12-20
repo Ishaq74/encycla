@@ -115,11 +115,13 @@ export function ArticleView() {
         </div>
       </div>
       {error ? <Banner variant="error">{error}</Banner> : null}
-      <div className="expedition-advance" role="status" aria-live="off">
-        <span className="expedition-advance-mark">✧</span>
-        <span>{t('article.autoContinue', { seconds: nextInSeconds === null ? 0 : nextInSeconds })}</span>
-        {nextInSeconds !== null && nextInSeconds <= 3 ? <b className="expedition-advance-count">{nextInSeconds}</b> : null}
-      </div>
+      {nextInSeconds !== null && nextInSeconds <= 3 ? (
+        <div className="expedition-advance" role="status" aria-live="off">
+          <span className="expedition-advance-mark">✧</span>
+          <span>{t('article.autoContinue', { seconds: nextInSeconds })}</span>
+          <b className="expedition-advance-count">{nextInSeconds}</b>
+        </div>
+      ) : null}
       <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
         {room.isTikTok ? (
           <p className="text-ink-2" role="status">
