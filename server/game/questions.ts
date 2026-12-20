@@ -128,9 +128,15 @@ export function selectQuestion(
   category: string | null,
   usedQuestionIds: readonly string[],
   random: () => number,
-  language: Language = DEFAULT_LANGUAGE,
+  language: Language | readonly Language[] = DEFAULT_LANGUAGE,
 ): QuestionSelection | null {
-  const playable = offeredIn(questions, language);
+  const requestedLanguages: readonly Language[] =
+    typeof language === 'string' ? [language] : language;
+  const displayLanguage = typeof language === 'string' ? language : DEFAULT_LANGUAGE;
+  const playable =
+    typeof language === 'string'
+      ? offeredIn(questions, language)
+      : questions.filter((question) => requestedLanguages.every((entry) => isOfferedIn(question, entry)));
   const wanted = normalizeCategory(category);
   const eligible =
     wanted === null ? playable : playable.filter((question) => question.category === wanted);
@@ -144,7 +150,7 @@ export function selectQuestion(
 
   if (unused.length > 0) {
     const question = unused[randomIndex(unused.length, random)] as QuestionRecord;
-    return { runtime: withTextLanguage(question, language, random), recycled: false };
+    return { runtime: withTextLanguage(question, displayLanguage, random), recycled: false };
   }
 
   const oldestUsedId = usedQuestionIds.find((id) =>
