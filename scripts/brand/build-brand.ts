@@ -198,12 +198,13 @@ async function main(): Promise<void> {
 
   // Single wordmark: Encycla. No secondary name or tagline in the logo.
   const word = textPath(serif.font, 'Encycla', 40, 0, 40);
+  const tag = { d: '', width: 0 };
   const wordWidth = word.width;
 
   console.log('Brand assets:');
   await write('public/favicon.svg', markSvg(null));
   await write('public/brand/encycla-mark.svg', markSvg(null));
-  const logo = (text: string, accent: string) => {
+  const logo = (text: string) => {
     const width = Math.ceil(64 + 16 + wordWidth + 2);
     return (
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} 64" role="img" aria-label="Encycla">` +
@@ -211,8 +212,8 @@ async function main(): Promise<void> {
       `<g transform="translate(80 0)"><path d="${word.d}" fill="${text}"/></g></svg>\n`
     );
   };
-  const onDark = logo(COLORS.ink, COLORS.sky);
-  const onLight = logo(COLORS.inkDark, '#1d4ed8');
+  const onDark = logo(COLORS.ink);
+  const onLight = logo(COLORS.inkDark);
   await write('public/brand/encycla-logo.svg', onDark);
   await write('public/brand/encycla-logo-on-light.svg', onLight);
   await write('public/brand/encycla-logo.png', png(onDark, 1200));
