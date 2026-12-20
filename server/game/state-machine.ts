@@ -296,7 +296,6 @@ export function toPublicState(
     pseudo: player.pseudo,
     displayName: player.displayName,
     avatar: player.avatar,
-    language: player.language ?? state.language,
     score: player.score,
     lives: player.lives,
     streak: player.streak,
