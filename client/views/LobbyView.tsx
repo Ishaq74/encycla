@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { LeaveButton } from '../components/game/LeaveControls';
 import { Panel, ViewTitle } from '../components/game/Shell';
 import { Banner } from '../components/ui/Banner';
 import { Button } from '../components/ui/Button';
@@ -127,9 +126,6 @@ export function LobbyView() {
             ) : null}
           </>
         )}
-        <span className="ms-auto">
-          <LeaveButton />
-        </span>
       </Panel>
     </main>
   );
