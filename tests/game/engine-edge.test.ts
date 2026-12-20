@@ -897,6 +897,54 @@ describe('timeouts, abandonment and room cleanup', () => {
 });
 
 describe('additional reachable branches', () => {
+  it('cancels a public countdown when one matched player disconnects', () => {
+    const h = harness();
+    let state = startPublic(h);
+    state = {
+      ...state,
+      players: {
+        ...state.players,
+        p2: {
+          ...(state.players.p2 as NonNullable<GameState['players'][string]>),
+          status: 'DISCONNECTED',
+        },
+      },
+    };
+    h.advance(3000);
+    const result = tick(state, h.now(), h.deps);
+    expect(result.state.phase).toBe('CLOSED');
+    expect(result.state.closedReason).toBe('MATCH_CANCELLED');
+  });
+
+  it('projects translated option language forms in questions and reveals', () => {
+    const base = TEST_QUESTIONS[0] as (typeof TEST_QUESTIONS)[number];
+    const english = base.translations!.en!;
+    const question = {
+      ...base,
+      translations: {
+        ...base.translations,
+        en: {
+          ...english,
+          provenance: {
+            ...english.provenance!,
+            optionLanguages: ['ar', 'en', 'en', 'en'],
+          },
+        },
+      },
+    };
+    const h = harness([question]);
+    let state = startContest(h);
+    state = toQuestion(h, state);
+    const questionView = toPublicState(state, h.now(), 'en').question!;
+    expect(questionView.optionForms).toHaveLength(4);
+    expect(questionView.optionForms?.some(Boolean)).toBe(true);
+
+    state = toArticle(h, state);
+    const revealView = toPublicState(state, h.now(), 'en').reveal!;
+    expect(revealView.optionForms).toHaveLength(4);
+    expect(revealView.subjectForm).toBeTruthy();
+  });
+
   it('covers TikTok connector pending, active disconnect and countdown leave', () => {
     const h = harness();
     let state = startTikTok(h);
