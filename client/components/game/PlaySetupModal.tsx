@@ -48,6 +48,7 @@ export function PlaySetupModal({
   const modes: GameMode[] =
     intent === 'solo' ? ['CLASSIC', 'SUBJECT'] : ['CLASSIC', 'SUBJECT', 'CONTEST'];
   const [mode, setMode] = useState<GameMode>(initialMode);
+  const [contestStyle, setContestStyle] = useState<'CLASSIC' | 'SUBJECT'>('CLASSIC');
   const [category, setCategory] = useState<string>('');
   const [difficulty, setDifficulty] = useState<Difficulty>('Novice');
   const [maxPlayers, setMaxPlayers] = useState(8);
@@ -61,13 +62,13 @@ export function PlaySetupModal({
     entry.languages?.[questionLanguage]?.subjectEnabled ?? entry.subjectEnabled;
   const category_ok = categories.some((entry) => entry.value === category && enabledIn(entry));
   const anySubject = categories.some(enabledIn);
-  const canConfirm = effectiveMode !== 'SUBJECT' || category_ok;
+  const needsCategory = effectiveMode === 'SUBJECT' || (effectiveMode === 'CONTEST' && contestStyle === 'SUBJECT');
+  const canConfirm = !needsCategory || category_ok;
 
   function submit(): void {
-    const selection: Selection =
-      effectiveMode === 'SUBJECT'
-        ? { mode: 'SUBJECT', category, difficulty, language: questionLanguage }
-        : { mode: effectiveMode, category: null, difficulty: null, language: questionLanguage };
+    const selection: Selection = needsCategory
+      ? { mode: effectiveMode, category, difficulty, language: questionLanguage }
+      : { mode: effectiveMode, category: null, difficulty: null, language: questionLanguage };
     onConfirm(
       selection,
       intent === 'private' && effectiveMode !== 'CONTEST' ? maxPlayers : undefined,
@@ -108,7 +109,22 @@ export function PlaySetupModal({
           </div>
         </div>
 
-        {effectiveMode === 'SUBJECT' ? (
+        {effectiveMode === 'CONTEST' ? (
+          <fieldset className="expedition-duel-format">
+            <legend className="expedition-setup-heading mb-2">{t('setup.duelFormat')}</legend>
+            <div className="grid grid-cols-2 gap-2">
+              {(['CLASSIC', 'SUBJECT'] as const).map((value) => (
+                <button key={value} type="button" aria-pressed={contestStyle === value}
+                  className={contestStyle === value ? 'is-selected' : ''}
+                  onClick={() => setContestStyle(value)}>
+                  {t(value === 'CLASSIC' ? 'setup.duelClassic' : 'setup.duelSubject')}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        ) : null}
+
+        {needsCategory ? (
           <div className="expedition-category-section space-y-3">
             <div>
               <p className="expedition-setup-heading mb-3">{t('setup.category')}</p>
