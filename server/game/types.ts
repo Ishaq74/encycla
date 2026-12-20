@@ -149,7 +149,7 @@ export interface MatchRecord {
   source: 'web' | 'tiktok';
   category: string | null;
   difficulty: Difficulty | null;
-  /** Language of the questions (room language). */
+  /** Default content language; CONTEST projects questions in each player's language. */
   language: Language;
   startedAt: number;
   playerCount: number;
