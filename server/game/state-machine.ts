@@ -11,7 +11,6 @@ import {
   DIFFICULTY_TIMERS,
   MAX_LIVES,
   difficultyForClassicLevel,
-  timerMsForDifficulty,
 } from './scoring';
 import type { GameState, PlayerState, QuestionRuntime } from './types';
 import { publicQuestionId } from './types';
