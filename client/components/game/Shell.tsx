@@ -27,7 +27,7 @@ export function AppHeader() {
         ? t('connection.offline')
         : t('connection.reconnecting');
   return (
-    <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-line px-4 py-3">
+    <header className="encycla-app-header flex items-center justify-between gap-3 border-b border-line px-4 py-3">
       <button
         type="button"
         onClick={() => setScreen('home')}
@@ -38,7 +38,7 @@ export function AppHeader() {
       >
         <Logo height={36} tagline={false} />
       </button>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <div className="encycla-header-actions flex items-center gap-2 sm:gap-3">
         <LanguageSwitcher />
         <button
           type="button"
