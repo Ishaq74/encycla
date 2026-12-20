@@ -157,6 +157,7 @@ export const ar: Record<MessageKey, Message> = {
   'setup.questionLanguage': 'لغة الأسئلة',
   'setup.startSolo': 'ابدأ',
   'setup.startQueue': 'ابحث عن مباراة',
+  'setup.startDuel': 'ابدأ المبارزة',
   'setup.startPrivate': 'إنشاء الغرفة',
 
   // ---- lobby
