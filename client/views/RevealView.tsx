@@ -121,7 +121,7 @@ export function RevealView() {
                             title={player.displayName}
                           >
                             <span className="expedition-answer-avatar">
-                              <Avatar emoji={player.avatar} size={36} />
+                              <Avatar emoji={player.avatar} size={32} />
                               {isFastest ? (
                                 <span
                                   className="expedition-answer-fastest"
