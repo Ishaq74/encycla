@@ -2,7 +2,7 @@ import type { LabelForm } from '../../../shared/types';
 import { directionOf } from '../../i18n';
 
 /**
- * A name that is not in the room language (D-108): isolated with `<bdi>` so it never reorders
+ * A name that is not in this player's content language (D-108): isolated with `<bdi>` so it never reorders
  * the surrounding right-to-left or left-to-right text, tagged with its language, and in italics,
  * left-to-right, when it is a scientific (Latin) name.
  */
