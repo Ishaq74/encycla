@@ -288,7 +288,7 @@ describe('HomeView', () => {
     mount();
     fireEvent.click(screen.getByText(translate('home.createPrivate')));
     let dialog = screen.getByRole('dialog');
-    fireEvent.click(within(dialog).getByRole('button', { name: '8', exact: true }));
+    fireEvent.click(within(dialog).getByRole('button', { name: /^8$/ }));
     await act(async () =>
       fireEvent.click(within(dialog).getByText(translate('setup.startPrivate'))),
     );
