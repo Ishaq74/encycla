@@ -28,7 +28,7 @@ export interface CreateRoomOptions {
   mode: GameMode;
   difficulty: Difficulty | null;
   category: string | null;
-  /** Language of the questions; French when omitted. */
+  /** Default content language; CONTEST projects each player's selected language. */
   language?: Language;
   isPublic: boolean;
   isTikTok: boolean;
