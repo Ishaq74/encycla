@@ -18,7 +18,7 @@ import { publicQuestionId } from './types';
 
 export const COUNTDOWN_MS = 3000;
 export const REVEAL_MS = 2500;
-export const ARTICLE_MS = 30_000;
+export const ARTICLE_MS = 30_000; // Keep article reading time; the Continue prompt unlocks after 5 seconds.
 export const TIKTOK_ARTICLE_MS = 8000;
 export const LEVEL_COMPLETE_MS = 15_000;
 export const MATCH_OVER_TTL_MS = 10 * 60_000;
@@ -87,9 +87,7 @@ export function createGameState(options: CreateRoomOptions): GameState {
     options.timerMs ??
     (isTikTok
       ? 15_000
-      : options.mode === 'CONTEST'
-        ? DIFFICULTY_TIMERS.Adventurer
-        : timerMsForDifficulty(options.difficulty ?? 'Novice'));
+      : 15_000);
   const players: Record<string, PlayerState> = {};
 
   if (options.host) {
@@ -196,13 +194,7 @@ export function difficultyForState(state: GameState): Difficulty {
 }
 
 export function questionTimerMs(state: GameState): number {
-  if (state.isTikTok) {
-    return state.settings.timerMs;
-  }
-  if (state.mode === 'CONTEST') {
-    return DIFFICULTY_TIMERS.Adventurer;
-  }
-  return timerMsForDifficulty(difficultyForState(state));
+  return state.settings.timerMs;
 }
 
 export function phaseDurationMs(state: GameState, phase: RoomPhase): number | null {
