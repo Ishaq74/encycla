@@ -58,7 +58,7 @@ export function PlaySetupModal({
   const [category, setCategory] = useState<string>('');
   const [difficulty, setDifficulty] = useState<Difficulty>('Novice');
   const [maxPlayers, setMaxPlayers] = useState(8);
-  // Questions are shown in the language of the room; it starts as the interface language.
+  // This player's question language; in a duel every participant can choose a different one.
   const [questionLanguage, setQuestionLanguage] = useState<Language>(interfaceLanguage);
 
   const effectiveMode = modes.includes(mode) ? mode : 'CLASSIC';
