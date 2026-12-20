@@ -144,8 +144,16 @@ export class Gateway implements RoomEmitter {
     this.playerSockets.get(playerId)?.leave(roomChannel(roomCode));
   }
 
-  roomState(roomCode: string, state: PublicRoomState): void {
-    this.nsp.to(roomChannel(roomCode)).emit('ROOM_STATE', state);
+  roomState(
+    roomCode: string,
+    state: PublicRoomState,
+    personalized?: Record<string, PublicRoomState>,
+  ): void {
+    const playerSocketIds = [...this.playerSockets.values()].map((socket) => socket.id);
+    this.nsp.to(roomChannel(roomCode)).except(playerSocketIds).emit('ROOM_STATE', state);
+    for (const [playerId, playerState] of Object.entries(personalized ?? {})) {
+      this.playerSockets.get(playerId)?.emit('ROOM_STATE', playerState);
+    }
   }
 
   playerLocked(roomCode: string, playerId: string, questionId: string): void {
@@ -251,7 +259,7 @@ export class Gateway implements RoomEmitter {
       roomCode,
     });
     if (roomCode) {
-      this.sendState(socket, roomCode);
+      this.sendState(socket, roomCode, player.id);
     }
 
     socket.on('disconnect', () => {
@@ -272,8 +280,8 @@ export class Gateway implements RoomEmitter {
     this.sendState(socket, code);
   }
 
-  private sendState(socket: GameSocket, roomCode: string): void {
-    const state = this.options.manager.getPublicState(roomCode);
+  private sendState(socket: GameSocket, roomCode: string, playerId?: string): void {
+    const state = this.options.manager.getPublicState(roomCode, playerId);
     if (state) {
       socket.emit('ROOM_STATE', state);
     }
@@ -301,8 +309,9 @@ export class Gateway implements RoomEmitter {
         id: player.id,
         pseudo: player.pseudo,
         avatar: player.avatar,
+        language: payload.language,
       });
-      this.sendState(socket, code);
+      this.sendState(socket, code, player.id);
       return { roomCode: code };
     });
 
