@@ -47,7 +47,7 @@ test('the web manifest, icon and social meta are served', async ({ page, request
   expect(manifest.ok()).toBe(true);
   expect(manifest.headers()['content-type']).toContain('manifest+json');
   const body = (await manifest.json()) as { name: string; icons: { src: string }[] };
-  expect(body.name).toBe('Encycla MindMaze');
+  expect(body.name).toBe('Encycla');
   const icon = await request.get(body.icons[0]?.src ?? '');
   expect(icon.headers()['content-type']).toContain('image/svg+xml');
   for (const entry of body.icons) expect((await request.get(entry.src)).ok(), entry.src).toBe(true);
@@ -57,7 +57,7 @@ test('the web manifest, icon and social meta are served', async ({ page, request
   await page.goto('/');
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
     'content',
-    'Encycla MindMaze',
+    'Encycla',
   );
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
     'content',
