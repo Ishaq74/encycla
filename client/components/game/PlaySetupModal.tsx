@@ -77,7 +77,7 @@ export function PlaySetupModal({
       ? {
           mode: effectiveMode,
           category,
-          difficulty: effectiveMode === 'SUBJECT' ? difficulty : 'Novice',
+          difficulty: effectiveMode === 'SUBJECT' ? difficulty : null,
           language: questionLanguage,
         }
       : { mode: effectiveMode, category: null, difficulty: null, language: questionLanguage };
