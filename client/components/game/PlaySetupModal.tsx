@@ -95,21 +95,17 @@ export function PlaySetupModal({
         </fieldset>
 
         <div>
-          <label htmlFor="question-language" className="expedition-setup-heading block">{t('setup.questionLanguage')}</label>
-          <select
-            id="question-language"
-            value={questionLanguage}
-            onChange={(event) => {
-              if (isLanguage(event.target.value)) setQuestionLanguage(event.target.value);
-            }}
-            className="expedition-select min-h-[48px] w-full rounded-xl border border-line-strong bg-bg px-4 text-ink"
-          >
+          <p className="expedition-setup-heading mb-2">{t('setup.questionLanguage')}</p>
+          <div className="expedition-language-pills" role="group" aria-label={t('setup.questionLanguage')}>
             {LANGUAGES.map((code) => (
-              <option key={code} value={code} lang={code}>
+              <button key={code} type="button" lang={code} aria-pressed={questionLanguage === code}
+                className={questionLanguage === code ? 'is-selected' : ''}
+                onClick={() => { if (isLanguage(code)) setQuestionLanguage(code); }}>
+                <span aria-hidden="true">{code === 'fr' ? '🇫🇷' : code === 'en' ? '🇬🇧' : '🇸🇦'}</span>
                 {LANGUAGE_NAMES[code]}
-              </option>
+              </button>
             ))}
-          </select>
+          </div>
         </div>
 
         {effectiveMode === 'SUBJECT' ? (
