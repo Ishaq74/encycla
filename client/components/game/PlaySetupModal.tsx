@@ -67,7 +67,12 @@ export function PlaySetupModal({
 
   function submit(): void {
     const selection: Selection = needsCategory
-      ? { mode: effectiveMode, category, difficulty, language: questionLanguage }
+      ? {
+          mode: effectiveMode,
+          category,
+          difficulty: effectiveMode === 'SUBJECT' ? difficulty : 'Novice',
+          language: questionLanguage,
+        }
       : { mode: effectiveMode, category: null, difficulty: null, language: questionLanguage };
     onConfirm(
       selection,
@@ -146,6 +151,7 @@ export function PlaySetupModal({
                 <p className="mt-2 text-sm text-ink-2">{t('setup.noSubject')}</p>
               ) : null}
             </div>
+            {effectiveMode === 'SUBJECT' ? (
             <fieldset className="expedition-difficulty-picker">
               <legend className="expedition-setup-heading mb-3">{t('setup.difficulty')}</legend>
               <div className="grid grid-cols-3 gap-2">
@@ -154,6 +160,7 @@ export function PlaySetupModal({
                 ))}
               </div>
             </fieldset>
+            ) : null}
           </div>
         ) : null}
 
