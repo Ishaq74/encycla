@@ -144,6 +144,7 @@ export const ar: Record<MessageKey, Message> = {
   // ---- play setup
   'setup.solo': 'اللعب منفردًا',
   'setup.queue': 'اللعب عبر الإنترنت',
+  'setup.duel': 'ابحث عن مبارزة',
   'setup.private': 'إنشاء غرفة خاصة',
   'setup.mode': 'النمط',
   'setup.duelFormat': 'نمط المبارزة',
