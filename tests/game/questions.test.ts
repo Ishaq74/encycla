@@ -142,7 +142,7 @@ describe('question language', () => {
     expect(selected?.runtime.textLanguage).toBe('fr');
 
     const { translations, ...base } = question;
-    const frenchOnly = { ...base, translations: { ar: translations?.ar } };
+    const frenchOnly = { ...base, translations: { ar: translations!.ar! } };
     expect(selectQuestion([frenchOnly], null, [], sequence([0.5]), ['fr', 'en'])).toBeNull();
   });
 
