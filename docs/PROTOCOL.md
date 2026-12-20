@@ -138,7 +138,6 @@ interface PublicPlayer {
   pseudo: string;
   displayName: string;
   avatar: string;
-  language?: Language;
   score: number;
   lives: number;
   streak: number;
