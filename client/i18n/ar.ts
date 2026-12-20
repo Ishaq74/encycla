@@ -235,6 +235,7 @@ export const ar: Record<MessageKey, Message> = {
   'article.title': 'المقال',
   'article.remaining': 'متبقٍّ {seconds} ث',
   'article.autoContinue': 'متابعة تلقائية خلال {seconds} ث',
+  'article.continueSoon': 'المتابعة خلال {seconds} ث',
   'article.connected': {
     zero: 'لا متصلين',
     one: 'متصل واحد',
