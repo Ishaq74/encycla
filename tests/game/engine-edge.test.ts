@@ -927,6 +927,7 @@ describe('additional reachable branches', () => {
           ...english,
           provenance: {
             ...english.provenance!,
+            options: ['native-name', 'wikipedia', 'wikipedia', 'wikipedia'],
             optionLanguages: ['ar', 'en', 'en', 'en'],
           },
         },
