@@ -231,8 +231,8 @@ describe('gameActions', () => {
     expect(JSON.parse(fetchMock.mock.calls[1]?.[1].body)).toMatchObject({ maxPlayers: 2 });
     await realtime.gameActions.joinRoom(' abcdef ');
     expect(socket.emitted.map((entry) => entry.payload)).toEqual([
-      { code: 'QWERTY' },
-      { code: 'ABCDEF' },
+      { code: 'QWERTY', language: 'en' },
+      { code: 'ABCDEF', language: 'en' },
     ]);
   });
 
