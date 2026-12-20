@@ -100,7 +100,12 @@ export const fr = {
 
   // ---- home
   'home.intro':
-    'Identifiez le sujet, répondez avant la fin du chrono, puis découvrez l’histoire derrière l’image. Jouez en solo, défiez vos amis dans un salon privé ou lancez-vous dans une partie en ligne.',
+    'Chaque image cache une histoire. À vous de la révéler avant que le temps ne s’écoule. Jouez en solo, défiez vos amis dans un salon privé ou lancez-vous dans une partie en ligne.',
+  'home.identityTitle': 'Votre explorateur',
+  'home.pseudoPlaceholder': 'Votre pseudo',
+  'home.chooseAvatar': 'Choisir votre avatar',
+  'home.duel': 'Duel',
+  'home.playOnlineDesc': 'Partie à 3 joueurs minimum',
   'home.howTitle': 'Comment jouer',
   'home.how1': 'Choisissez la bonne réponse avant que le chrono n’atteigne zéro.',
   'home.how2': 'Les réponses rapides et les séries rapportent des points bonus.',
