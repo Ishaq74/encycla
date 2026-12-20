@@ -52,6 +52,7 @@ export const en: Record<MessageKey, Message> = {
   'common.loading': 'Loading…',
   'common.unknown': 'Unknown',
   'common.all': 'All',
+  'common.fastest': 'Fastest',
   'common.score': 'Score',
   'common.lives': 'Lives',
   'common.streak': 'Streak',
