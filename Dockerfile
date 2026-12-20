@@ -2,7 +2,7 @@
 # Pin the base image by digest in production (see docs/DEPLOYMENT.md 7.1).
 FROM node:22-alpine AS deps
 WORKDIR /app
-RUN apk add --no-cache python3 make g++ && corepack enable
+RUN apk add --no-cache python3 make g++ imagemagick && corepack enable
 COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 
