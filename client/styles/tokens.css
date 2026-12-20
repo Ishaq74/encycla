@@ -31,5 +31,10 @@
   --ease: cubic-bezier(0.2, 0, 0, 1);
 }
 @media (prefers-contrast: more) {
-  :root { --border: #94a3b8; --border-rgb: 148 163 184; --border-strong: #f3ece0; --border-strong-rgb: 243 236 224; }
+  :root {
+    --border: #94a3b8;
+    --border-rgb: 148 163 184;
+    --border-strong: #f3ece0;
+    --border-strong-rgb: 243 236 224;
+  }
 }

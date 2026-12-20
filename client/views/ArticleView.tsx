@@ -25,9 +25,10 @@ export function ArticleView() {
   const articleRef = useRef<HTMLElement>(null);
 
   const phaseToken = room?.phaseToken ?? null;
-  const elapsedMs = room?.phaseStartedAt === null || room?.phaseStartedAt === undefined || remaining === null
-    ? 0
-    : Math.max(0, room.settings.autoAdvanceMs === null ? 30_000 - remaining : 8_000 - remaining);
+  const elapsedMs =
+    room?.phaseStartedAt === null || room?.phaseStartedAt === undefined || remaining === null
+      ? 0
+      : Math.max(0, room.settings.autoAdvanceMs === null ? 30_000 - remaining : 8_000 - remaining);
   useEffect(() => {
     articleRef.current?.focus({ preventScroll: true });
   }, [phaseToken]);
@@ -48,7 +49,13 @@ export function ArticleView() {
   }, [phaseToken, elapsedMs]);
 
   const canContinue = Boolean(
-    room && me && me.status === 'CONNECTED' && !room.isTikTok && !paused && phaseToken && continueArmed,
+    room &&
+    me &&
+    me.status === 'CONNECTED' &&
+    !room.isTikTok &&
+    !paused &&
+    phaseToken &&
+    continueArmed,
   );
 
   useEffect(() => {
@@ -157,7 +164,13 @@ export function ArticleView() {
               disabled={!canContinue || waiting}
               onClick={() => phaseToken && void send(phaseToken)}
             >
-              {waiting ? t('common.waitingOthers') : continueArmed ? t('common.continue') : t('article.continueSoon', { seconds: Math.max(0, 5 - Math.floor(elapsedMs / 1000)) })}
+              {waiting
+                ? t('common.waitingOthers')
+                : continueArmed
+                  ? t('common.continue')
+                  : t('article.continueSoon', {
+                      seconds: Math.max(0, 5 - Math.floor(elapsedMs / 1000)),
+                    })}
             </Button>
             <span className="text-sm text-ink-2">
               {t('article.connected', { count: connectedPlayers })}

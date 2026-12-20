@@ -133,14 +133,21 @@ export function QuestionView() {
               total: room.players.filter((p) => p.status === 'CONNECTED').length,
             })}
           </p>
-          <div className="expedition-live-responders" aria-label={t('question.answered', {
-            answered,
-            total: room.players.filter((p) => p.status === 'CONNECTED').length,
-          })}>
+          <div
+            className="expedition-live-responders"
+            aria-label={t('question.answered', {
+              answered,
+              total: room.players.filter((p) => p.status === 'CONNECTED').length,
+            })}
+          >
             {room.players
               .filter((player) => player.hasAnsweredQuestionId === question.id)
               .map((player) => (
-                <span className="expedition-live-responder" key={player.id} title={player.displayName}>
+                <span
+                  className="expedition-live-responder"
+                  key={player.id}
+                  title={player.displayName}
+                >
                   <Avatar emoji={player.avatar} size={24} />
                   <span aria-hidden="true">✓</span>
                 </span>

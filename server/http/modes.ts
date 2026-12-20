@@ -101,7 +101,10 @@ export function resolveSelection(
       throw new AppError('VALIDATION_ERROR', 'CONTEST is not available here.');
     }
     if ((category === null) !== (difficulty === null)) {
-      throw new AppError('VALIDATION_ERROR', 'A subject duel requires both a category and difficulty.');
+      throw new AppError(
+        'VALIDATION_ERROR',
+        'A subject duel requires both a category and difficulty.',
+      );
     }
     if (category !== null) {
       const count = categoryCounts(questions, language).get(category) ?? 0;

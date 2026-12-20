@@ -55,10 +55,7 @@ test('the web manifest, icon and social meta are served', async ({ page, request
   expect(preview.headers()['content-type']).toContain('image/png');
   expect((await request.get('/robots.txt')).ok()).toBe(true);
   await page.goto('/');
-  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
-    'content',
-    'Encycla',
-  );
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'Encycla');
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
     'content',
     /\/og\/encycla-fr\.png$/,

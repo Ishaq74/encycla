@@ -118,8 +118,14 @@ for (const language of LANGUAGES) {
       );
       await press(page, page.getByText(translate('mode.SUBJECT.desc', {}, language)), touch);
       const category = page.locator('#category');
-      await expect(category.getByRole('button', { name: /Chiens et chats|Dogs & Cats|الكلاب والقطط/ })).toBeEnabled();
-      await press(page, category.getByRole('button', { name: /Chiens et chats|Dogs & Cats|الكلاب والقطط/ }), touch);
+      await expect(
+        category.getByRole('button', { name: /Chiens et chats|Dogs & Cats|الكلاب والقطط/ }),
+      ).toBeEnabled();
+      await press(
+        page,
+        category.getByRole('button', { name: /Chiens et chats|Dogs & Cats|الكلاب والقطط/ }),
+        touch,
+      );
       const scan = await new AxeBuilder({ page }).analyze();
       expect(
         scan.violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? '')),
@@ -237,8 +243,14 @@ for (const language of LANGUAGES) {
         await openHome(page, language);
         await nickname(page, language, `Duel${language}${index}`, touch);
         await press(page, page.getByRole('button', { name: t('home.duel') }), touch);
-        await press(page, page.getByRole('button').filter({ hasText: t('setup.duelSubject') }), touch);
-        const subjectCategory = page.locator('#category').getByRole('button', { name: /Chiens et chats|Dogs & Cats|الكلاب والقطط/ });
+        await press(
+          page,
+          page.getByRole('button').filter({ hasText: t('setup.duelSubject') }),
+          touch,
+        );
+        const subjectCategory = page
+          .locator('#category')
+          .getByRole('button', { name: /Chiens et chats|Dogs & Cats|الكلاب والقطط/ });
         await press(page, subjectCategory, touch);
         await press(page, page.getByRole('button', { name: t('setup.startQueue') }), touch);
         if (index === 0) {

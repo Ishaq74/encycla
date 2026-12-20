@@ -64,13 +64,43 @@ export function LeaderboardView() {
         <div>
           <span className="expedition-setup-heading block">{t('leaderboard.mode')}</span>
           <div className="expedition-filter-pills" role="group" aria-label={t('leaderboard.mode')}>
-            {MODES.map((value) => <button key={value} type="button" aria-pressed={mode === value} className={mode === value ? 'is-selected' : ''} onClick={() => setMode(value)}>{value === 'ALL' ? t('leaderboard.all') : labelFor('mode', value)}</button>)}
+            {MODES.map((value) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={mode === value}
+                className={mode === value ? 'is-selected' : ''}
+                onClick={() => setMode(value)}
+              >
+                {value === 'ALL' ? t('leaderboard.all') : labelFor('mode', value)}
+              </button>
+            ))}
           </div>
         </div>
         <div>
           <span className="expedition-setup-heading block">{t('leaderboard.source')}</span>
-          <div className="expedition-filter-pills" role="group" aria-label={t('leaderboard.source')}>
-            {(['all','web','tiktok'] as Source[]).map((value) => <button key={value} type="button" aria-pressed={source === value} className={source === value ? 'is-selected' : ''} onClick={() => setSource(value)}>{t(value === 'all' ? 'leaderboard.all' : value === 'web' ? 'leaderboard.web' : 'leaderboard.tiktok')}</button>)}
+          <div
+            className="expedition-filter-pills"
+            role="group"
+            aria-label={t('leaderboard.source')}
+          >
+            {(['all', 'web', 'tiktok'] as Source[]).map((value) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={source === value}
+                className={source === value ? 'is-selected' : ''}
+                onClick={() => setSource(value)}
+              >
+                {t(
+                  value === 'all'
+                    ? 'leaderboard.all'
+                    : value === 'web'
+                      ? 'leaderboard.web'
+                      : 'leaderboard.tiktok',
+                )}
+              </button>
+            ))}
           </div>
         </div>
       </Panel>

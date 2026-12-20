@@ -208,7 +208,11 @@ export class QueueManager {
       }
       const target = targetFor(first.selection.mode);
       const oldestWait = Math.min(...queue.map((entry) => entry.waitingSince));
-      if (queue.length >= target && queue.length < target && now - oldestWait >= SMALL_ROOM_AFTER_MS) {
+      if (
+        queue.length >= target &&
+        queue.length < target &&
+        now - oldestWait >= SMALL_ROOM_AFTER_MS
+      ) {
         this.openProposal(key, queue);
       }
     }

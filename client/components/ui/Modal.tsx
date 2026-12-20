@@ -54,7 +54,12 @@ export function Modal({ title, open, onClose, children, dismissible = true }: Mo
 
   if (!open) return null;
   return (
-    <div className="anim-fade expedition-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4" onMouseDown={(event) => { if (event.target === event.currentTarget && dismissible) onClose(); }}>
+    <div
+      className="anim-fade expedition-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget && dismissible) onClose();
+      }}
+    >
       <div
         ref={dialogRef}
         role="dialog"

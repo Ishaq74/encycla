@@ -39,7 +39,20 @@ export interface AuthenticatedSession {
   session: SessionRecord;
 }
 
-export const PLAYER_AVATARS = ['🦁', '🦊', '🐼', '🦉', '🐙', '🦄', '🐸', '🐝', '🦋', '🐢', '🦜', '🐬'] as const;
+export const PLAYER_AVATARS = [
+  '🦁',
+  '🦊',
+  '🐼',
+  '🦉',
+  '🐙',
+  '🦄',
+  '🐸',
+  '🐝',
+  '🦋',
+  '🐢',
+  '🦜',
+  '🐬',
+] as const;
 
 const graphemeSegmenter =
   typeof Intl.Segmenter === 'function'
@@ -197,7 +210,10 @@ export class SessionService {
   }
 
   updateAvatar(playerId: string, avatarInput: unknown): PlayerRecord {
-    if (typeof avatarInput !== 'string' || !PLAYER_AVATARS.includes(avatarInput as (typeof PLAYER_AVATARS)[number])) {
+    if (
+      typeof avatarInput !== 'string' ||
+      !PLAYER_AVATARS.includes(avatarInput as (typeof PLAYER_AVATARS)[number])
+    ) {
       throw new SessionError('VALIDATION_ERROR', 'Avatar is not available.');
     }
     this.options.persistence.players.updateAvatar(playerId, avatarInput, this.now());

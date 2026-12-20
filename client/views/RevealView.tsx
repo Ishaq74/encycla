@@ -86,13 +86,33 @@ export function RevealView() {
                     disabled
                   />
                   {markers.length > 0 ? (
-                    <div className="expedition-answer-markers" aria-label={markers.map(({ player }) => player.displayName).join(', ')}>
+                    <div
+                      className="expedition-answer-markers"
+                      aria-label={markers.map(({ player }) => player.displayName).join(', ')}
+                    >
                       {markers.map(({ player, result }) => (
-                        <span className={`expedition-answer-player ${result.correct ? 'is-correct' : 'is-wrong'}`} key={player.id} title={`${player.displayName}: ${result.correct ? t('verdict.correct') : t('verdict.incorrect')}`}>
+                        <span
+                          className={`expedition-answer-player ${result.correct ? 'is-correct' : 'is-wrong'}`}
+                          key={player.id}
+                          title={`${player.displayName}: ${result.correct ? t('verdict.correct') : t('verdict.incorrect')}`}
+                        >
                           <Avatar emoji={player.avatar} size={32} />
-                          <span className="expedition-answer-verdict" aria-hidden="true">{result.correct ? '✓' : '✕'}</span>
-                          {result.correct && player.streak > 1 ? <span className="expedition-answer-flame" aria-label={t('reveal.streak', { count: player.streak })}>🔥{player.streak}</span> : null}
-                          {result.pointsAwarded > 0 ? <span className="expedition-answer-points">+{result.pointsAwarded}</span> : null}
+                          <span className="expedition-answer-verdict" aria-hidden="true">
+                            {result.correct ? '✓' : '✕'}
+                          </span>
+                          {result.correct && player.streak > 1 ? (
+                            <span
+                              className="expedition-answer-flame"
+                              aria-label={t('reveal.streak', { count: player.streak })}
+                            >
+                              🔥{player.streak}
+                            </span>
+                          ) : null}
+                          {result.pointsAwarded > 0 ? (
+                            <span className="expedition-answer-points">
+                              +{result.pointsAwarded}
+                            </span>
+                          ) : null}
                         </span>
                       ))}
                     </div>
@@ -105,7 +125,11 @@ export function RevealView() {
             <div className="expedition-timeout-players" aria-label={t('verdict.timeout')}>
               <span className="text-sm text-ink-2">⏱</span>
               {timedOutPlayers.map((player) => (
-                <span className="expedition-timeout-player" key={player.id} title={player.displayName}>
+                <span
+                  className="expedition-timeout-player"
+                  key={player.id}
+                  title={player.displayName}
+                >
                   <Avatar emoji={player.avatar} size={24} />
                   <span>{player.displayName}</span>
                 </span>

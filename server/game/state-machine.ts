@@ -7,10 +7,7 @@ import type {
   RoomPhase,
 } from '../../shared/types';
 import type { PlayerIdentity } from './events';
-import {
-  MAX_LIVES,
-  difficultyForClassicLevel,
-} from './scoring';
+import { MAX_LIVES, difficultyForClassicLevel } from './scoring';
 import type { GameState, PlayerState, QuestionRuntime } from './types';
 import { publicQuestionId } from './types';
 

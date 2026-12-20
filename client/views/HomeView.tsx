@@ -121,34 +121,87 @@ export function HomeView() {
         <div className="expedition-hero-art" aria-hidden="true">
           <div className="expedition-orbit orbit-one" />
           <div className="expedition-orbit orbit-two" />
-          <div className="expedition-compass"><span>N</span><i>✦</i><span>S</span></div>
+          <div className="expedition-compass">
+            <span>N</span>
+            <i>✦</i>
+            <span>S</span>
+          </div>
           <div className="expedition-horizon" />
         </div>
         <div className="expedition-hero-copy">
-          <p className="expedition-eyebrow"><span className="expedition-live-dot" /> {t('app.tagline')}</p>
+          <p className="expedition-eyebrow">
+            <span className="expedition-live-dot" /> {t('app.tagline')}
+          </p>
 
-          <h1 className="expedition-title"><span lang="en" dir="ltr">{t('app.title')}</span></h1>
+          <h1 className="expedition-title">
+            <span lang="en" dir="ltr">
+              {t('app.title')}
+            </span>
+          </h1>
           <p className="expedition-intro">{t('home.intro')}</p>
           <div className="expedition-hero-actions">
-            <Button size="lg" className="expedition-primary" disabled={sessionPreparing || failed || !classicAvailable}
-              onClick={() => { setError(null); setPending({ intent: 'solo', mode: 'CLASSIC' }); }}>
-              {sessionPreparing ? t('common.preparing') : t('home.soloClassic')} <span aria-hidden="true">↗</span>
+            <Button
+              size="lg"
+              className="expedition-primary"
+              disabled={sessionPreparing || failed || !classicAvailable}
+              onClick={() => {
+                setError(null);
+                setPending({ intent: 'solo', mode: 'CLASSIC' });
+              }}
+            >
+              {sessionPreparing ? t('common.preparing') : t('home.soloClassic')}{' '}
+              <span aria-hidden="true">↗</span>
             </Button>
-            <button type="button" className="expedition-text-link" onClick={() => { setError(null); setPending({ intent: 'solo', mode: 'SUBJECT' }); }}>
+            <button
+              type="button"
+              className="expedition-text-link"
+              onClick={() => {
+                setError(null);
+                setPending({ intent: 'solo', mode: 'SUBJECT' });
+              }}
+            >
               {t('home.soloSubject')} <span aria-hidden="true">→</span>
             </button>
           </div>
           <div className="expedition-meta">
             <span>✦ {t('common.lives')} · 3</span>
-            {config ? <span>{config.categories.reduce((sum, entry) => sum + entry.questionCount, 0)} {t('home.questionsCount', { count: config.categories.reduce((sum, entry) => sum + entry.questionCount, 0) }).replace(/^\d+\s*/, '')}</span> : null}
+            {config ? (
+              <span>
+                {config.categories.reduce((sum, entry) => sum + entry.questionCount, 0)}{' '}
+                {t('home.questionsCount', {
+                  count: config.categories.reduce((sum, entry) => sum + entry.questionCount, 0),
+                }).replace(/^\d+\s*/, '')}
+              </span>
+            ) : null}
           </div>
         </div>
-        <div className="expedition-hero-seal" aria-hidden="true"><span>ENCYCLA</span><b>✧</b><small>EXPLORER · EST. MMXXIV</small></div>
+        <div className="expedition-hero-seal" aria-hidden="true">
+          <span>ENCYCLA</span>
+          <b>✧</b>
+          <small>EXPLORER · EST. MMXXIV</small>
+        </div>
       </section>
 
-      {failed ? <Banner variant="error" action={<Button size="sm" variant="secondary" onClick={reload}>{t('common.retry')}</Button>}>{t('home.serverUnreachable', { detail: errorMessage('INTERNAL_ERROR') })}</Banner> : null}
-      {!loading && !failed && !classicAvailable ? <Banner variant="warning">{t('home.noQuestions')}</Banner> : null}
-      {error && !pending && !joinOpen ? <p role="alert" className="mt-4 text-sm text-danger">{error}</p> : null}
+      {failed ? (
+        <Banner
+          variant="error"
+          action={
+            <Button size="sm" variant="secondary" onClick={reload}>
+              {t('common.retry')}
+            </Button>
+          }
+        >
+          {t('home.serverUnreachable', { detail: errorMessage('INTERNAL_ERROR') })}
+        </Banner>
+      ) : null}
+      {!loading && !failed && !classicAvailable ? (
+        <Banner variant="warning">{t('home.noQuestions')}</Banner>
+      ) : null}
+      {error && !pending && !joinOpen ? (
+        <p role="alert" className="mt-4 text-sm text-danger">
+          {error}
+        </p>
+      ) : null}
 
       <section className="expedition-player-card expedition-identity-card">
         <div className="expedition-identity-heading">
@@ -156,81 +209,213 @@ export function HomeView() {
             <p className="expedition-eyebrow">{t('home.pseudo')}</p>
             <h2>{t('home.identityTitle')}</h2>
           </div>
-          <span className="expedition-identity-preview" aria-hidden="true">{avatar}</span>
+          <span className="expedition-identity-preview" aria-hidden="true">
+            {avatar}
+          </span>
         </div>
-        <label className="sr-only" htmlFor="pseudo">{t('home.pseudo')}</label>
-        <input id="pseudo" ref={pseudoRef} value={pseudo} maxLength={24} dir="auto" autoComplete="nickname"
+        <label className="sr-only" htmlFor="pseudo">
+          {t('home.pseudo')}
+        </label>
+        <input
+          id="pseudo"
+          ref={pseudoRef}
+          value={pseudo}
+          maxLength={24}
+          dir="auto"
+          autoComplete="nickname"
           placeholder={t('home.pseudoPlaceholder')}
-          onChange={(event) => { setPseudo(event.target.value); if (pseudoError) setPseudoError(null); }}
-          aria-invalid={pseudoError ? true : undefined} aria-describedby={pseudoError ? 'pseudo-error' : undefined}
-          className="expedition-name-input" />
-        {pseudoError ? <p id="pseudo-error" role="alert" className="mt-1 text-sm text-danger">{pseudoError}</p> : null}
+          onChange={(event) => {
+            setPseudo(event.target.value);
+            if (pseudoError) setPseudoError(null);
+          }}
+          aria-invalid={pseudoError ? true : undefined}
+          aria-describedby={pseudoError ? 'pseudo-error' : undefined}
+          className="expedition-name-input"
+        />
+        {pseudoError ? (
+          <p id="pseudo-error" role="alert" className="mt-1 text-sm text-danger">
+            {pseudoError}
+          </p>
+        ) : null}
         <div className="expedition-avatar-picker" role="group" aria-label={t('home.chooseAvatar')}>
           {PLAYER_AVATARS.map((choice) => (
-            <button key={choice} type="button" aria-label={choice} aria-pressed={avatar === choice}
+            <button
+              key={choice}
+              type="button"
+              aria-label={choice}
+              aria-pressed={avatar === choice}
               className={avatar === choice ? 'is-selected' : ''}
-              onClick={() => { setAvatar(choice); setAvatarStored(choice); }}>
+              onClick={() => {
+                setAvatar(choice);
+                setAvatarStored(choice);
+              }}
+            >
               {choice}
             </button>
           ))}
         </div>
         <div className="expedition-utility-actions">
-          <button type="button" onClick={() => { setError(null); setJoinOpen(true); }}>⌁ {t('home.joinWithCode')}</button>
-          <button type="button" onClick={() => setScreen('leaderboard')}>♜ {t('home.leaderboard')}</button>
+          <button
+            type="button"
+            onClick={() => {
+              setError(null);
+              setJoinOpen(true);
+            }}
+          >
+            ⌁ {t('home.joinWithCode')}
+          </button>
+          <button type="button" onClick={() => setScreen('leaderboard')}>
+            ♜ {t('home.leaderboard')}
+          </button>
         </div>
-        <details data-testid="voice-details"><summary>{t('voice.settings')}</summary><VoiceSettingsPanel language={language} /></details>
+        <details data-testid="voice-details">
+          <summary>{t('voice.settings')}</summary>
+          <VoiceSettingsPanel language={language} />
+        </details>
         <VoiceSuggestion />
       </section>
 
       <section className="expedition-paths" aria-label="Modes de jeu">
         <div className="expedition-section-heading">
-          <div><p className="expedition-eyebrow">CHOISISSEZ VOTRE PARCOURS</p><h2>{t('home.howTitle')}</h2></div>
-
+          <div>
+            <p className="expedition-eyebrow">CHOISISSEZ VOTRE PARCOURS</p>
+            <h2>{t('home.howTitle')}</h2>
+          </div>
         </div>
         <div className="expedition-mode-grid">
-          <button type="button" className="expedition-mode-card mode-subject" disabled={sessionPreparing || failed}
-            onClick={() => { setError(null); setPending({ intent: 'solo', mode: 'SUBJECT' }); }}>
+          <button
+            type="button"
+            className="expedition-mode-card mode-subject"
+            disabled={sessionPreparing || failed}
+            onClick={() => {
+              setError(null);
+              setPending({ intent: 'solo', mode: 'SUBJECT' });
+            }}
+          >
             <span className="mode-symbol">⌖</span>
-            <strong>{t('home.soloSubject')}</strong><span>{t('mode.SUBJECT.desc')}</span><i aria-hidden="true">↗</i>
+            <strong>{t('home.soloSubject')}</strong>
+            <span>{t('mode.SUBJECT.desc')}</span>
+            <i aria-hidden="true">↗</i>
           </button>
-          <button type="button" className="expedition-mode-card mode-duel" disabled={sessionPreparing || failed}
-            onClick={() => { setError(null); setPending({ intent: 'queue', mode: 'CONTEST' }); }}>
+          <button
+            type="button"
+            className="expedition-mode-card mode-duel"
+            disabled={sessionPreparing || failed}
+            onClick={() => {
+              setError(null);
+              setPending({ intent: 'queue', mode: 'CONTEST' });
+            }}
+          >
             <span className="mode-symbol">⚔</span>
-            <strong>{t('home.duel')}</strong><span>{t('mode.CONTEST.desc')}</span><i aria-hidden="true">↗</i>
+            <strong>{t('home.duel')}</strong>
+            <span>{t('mode.CONTEST.desc')}</span>
+            <i aria-hidden="true">↗</i>
           </button>
-          <button type="button" className="expedition-mode-card mode-online" disabled={sessionPreparing || failed}
-            onClick={() => { setError(null); setPending({ intent: 'queue', mode: 'CLASSIC' }); }}>
+          <button
+            type="button"
+            className="expedition-mode-card mode-online"
+            disabled={sessionPreparing || failed}
+            onClick={() => {
+              setError(null);
+              setPending({ intent: 'queue', mode: 'CLASSIC' });
+            }}
+          >
             <span className="mode-symbol">♧</span>
-            <strong>{t('home.playOnline')}</strong><span>{t('home.playOnlineDesc')}</span><i aria-hidden="true">↗</i>
+            <strong>{t('home.playOnline')}</strong>
+            <span>{t('home.playOnlineDesc')}</span>
+            <i aria-hidden="true">↗</i>
           </button>
-          <button type="button" className="expedition-mode-card mode-private" disabled={sessionPreparing || failed}
-            onClick={() => { setError(null); setPending({ intent: 'private', mode: 'CLASSIC' }); }}>
+          <button
+            type="button"
+            className="expedition-mode-card mode-private"
+            disabled={sessionPreparing || failed}
+            onClick={() => {
+              setError(null);
+              setPending({ intent: 'private', mode: 'CLASSIC' });
+            }}
+          >
             <span className="mode-symbol">⌘</span>
-            <strong>{t('home.createPrivate')}</strong><span>{t('home.joinWithCode')}</span><i aria-hidden="true">↗</i>
+            <strong>{t('home.createPrivate')}</strong>
+            <span>{t('home.joinWithCode')}</span>
+            <i aria-hidden="true">↗</i>
           </button>
         </div>
       </section>
 
-
-
-      {pending ? <PlaySetupModal key={`${pending.intent}-${pending.mode}`} open intent={pending.intent} initialMode={pending.mode}
-        config={config} busy={busy} error={error} onClose={() => { setPending(null); setError(null); }}
-        onConfirm={(selection, maxPlayers) => void confirmSetup(selection, maxPlayers)} /> : null}
+      {pending ? (
+        <PlaySetupModal
+          key={`${pending.intent}-${pending.mode}`}
+          open
+          intent={pending.intent}
+          initialMode={pending.mode}
+          config={config}
+          busy={busy}
+          error={error}
+          onClose={() => {
+            setPending(null);
+            setError(null);
+          }}
+          onConfirm={(selection, maxPlayers) => void confirmSetup(selection, maxPlayers)}
+        />
+      ) : null}
 
       <Modal title={t('home.joinWithCode')} open={joinOpen} onClose={() => setJoinOpen(false)}>
-        <form className="expedition-join-form space-y-3" onSubmit={(event) => { event.preventDefault(); if (code.length === 6 && !busy) void confirmJoin(); }}>
-          <label htmlFor="join-pseudo" className="label block">{t('home.pseudo')}</label>
-          <input id="join-pseudo" value={pseudo} maxLength={24} autoComplete="nickname"
-            onChange={(event) => { setPseudo(event.target.value); if (pseudoError) setPseudoError(null); }}
-            aria-invalid={pseudoError ? true : undefined} className="expedition-name-input" />
-          {pseudoError ? <p role="alert" className="text-sm text-danger">{pseudoError}</p> : null}
-          <label htmlFor="room-code" className="label block">{t('home.roomCode')}</label>
-          <input id="room-code" value={code} maxLength={6} autoComplete="off" autoCapitalize="characters" spellCheck={false}
-            onChange={(event) => setCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))} dir="ltr"
-            className="expedition-name-input text-center font-mono text-2xl tracking-[0.2em]" />
-          {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
-          <div className="flex justify-end gap-2"><Button variant="ghost" onClick={() => setJoinOpen(false)}>{t('common.cancel')}</Button>
-            <Button type="submit" loading={busy} disabled={code.length !== 6}>{t('home.join')}</Button></div>
+        <form
+          className="expedition-join-form space-y-3"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (code.length === 6 && !busy) void confirmJoin();
+          }}
+        >
+          <label htmlFor="join-pseudo" className="label block">
+            {t('home.pseudo')}
+          </label>
+          <input
+            id="join-pseudo"
+            value={pseudo}
+            maxLength={24}
+            autoComplete="nickname"
+            onChange={(event) => {
+              setPseudo(event.target.value);
+              if (pseudoError) setPseudoError(null);
+            }}
+            aria-invalid={pseudoError ? true : undefined}
+            className="expedition-name-input"
+          />
+          {pseudoError ? (
+            <p role="alert" className="text-sm text-danger">
+              {pseudoError}
+            </p>
+          ) : null}
+          <label htmlFor="room-code" className="label block">
+            {t('home.roomCode')}
+          </label>
+          <input
+            id="room-code"
+            value={code}
+            maxLength={6}
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            onChange={(event) =>
+              setCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))
+            }
+            dir="ltr"
+            className="expedition-name-input text-center font-mono text-2xl tracking-[0.2em]"
+          />
+          {error ? (
+            <p role="alert" className="text-sm text-danger">
+              {error}
+            </p>
+          ) : null}
+          <div className="flex justify-end gap-2">
+            <Button variant="ghost" onClick={() => setJoinOpen(false)}>
+              {t('common.cancel')}
+            </Button>
+            <Button type="submit" loading={busy} disabled={code.length !== 6}>
+              {t('home.join')}
+            </Button>
+          </div>
         </form>
       </Modal>
     </main>

@@ -39,16 +39,16 @@ Review the plan and disk cost in Render before confirming. A persistent disk req
 
 Add these entries in Render's **Environment** section:
 
-| Variable | Production value |
-| --- | --- |
-| `NODE_ENV` | `production` |
-| `DATABASE_PATH` | `/app/data/db/encycla.db` |
-| `IMAGE_CACHE_DIR` | `/app/data/image-cache` |
-| `IMAGE_CACHE_MAX_MB` | `512` |
-| `TRUST_PROXY` | `true` |
-| `TIKTOK_ENABLED` | `false` |
-| `TIKTOK_ADAPTER` | `tikrelay` |
-| `ADMIN_TOKEN` | Generate a long, random secret directly in Render; never disclose it |
+| Variable             | Production value                                                     |
+| -------------------- | -------------------------------------------------------------------- |
+| `NODE_ENV`           | `production`                                                         |
+| `DATABASE_PATH`      | `/app/data/db/encycla.db`                                            |
+| `IMAGE_CACHE_DIR`    | `/app/data/image-cache`                                              |
+| `IMAGE_CACHE_MAX_MB` | `512`                                                                |
+| `TRUST_PROXY`        | `true`                                                               |
+| `TIKTOK_ENABLED`     | `false`                                                              |
+| `TIKTOK_ADAPTER`     | `tikrelay`                                                           |
+| `ADMIN_TOKEN`        | Generate a long, random secret directly in Render; never disclose it |
 
 Render supplies `PORT` and `RENDER_EXTERNAL_URL`; the application uses the latter as its public-origin fallback. Do not hard-code the temporary `onrender.com` hostname in the repository.
 
@@ -87,18 +87,18 @@ Keep this value private. Do not send it in chat, add it to GitHub, put it in `en
 
 Open **Advanced** in the Web Service creation form. Use the following values; do not add optional configuration that Encycla does not need.
 
-| Render field | Exact value / action | Required? Why |
-| --- | --- | --- |
-| **Secret Files** | **Add no file** | Not needed. All configuration is supplied through Render's **Environment** variables. Do not upload `.env` or `env.render` here. |
-| **Health Check Path** | `/readyz` | **Required.** If the field is prefilled with `/healthz`, replace it with `/readyz`. This is Encycla's readiness endpoint. |
-| **Registry Credential** | `No credential` | No private Docker registry is used; Render builds the image from this GitHub repository. |
-| **Docker Build Context Directory** | `.` | **Required.** Build context is the repository root. |
-| **Dockerfile Path** | `./Dockerfile` | **Required.** The Dockerfile is at the repository root. |
-| **Docker Command** | Leave empty | Do not override the Dockerfile's CMD or ENTRYPOINT; the repository already defines the correct startup command. |
-| **Pre-Deploy Command** | Leave empty | No separate pre-deploy migration or asset-upload command is required. |
-| **Auto-Deploy** | `On Commit` | Enable automatic deployment when a new commit is pushed to the connected `main` branch. |
-| **Build Filters — Included Paths** | Add nothing | Keep the default behavior so relevant repository changes are not accidentally excluded. |
-| **Build Filters — Ignored Paths** | Add nothing | Do not risk suppressing a build when a required application, Docker or configuration file changes. |
+| Render field                       | Exact value / action | Required? Why                                                                                                                    |
+| ---------------------------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| **Secret Files**                   | **Add no file**      | Not needed. All configuration is supplied through Render's **Environment** variables. Do not upload `.env` or `env.render` here. |
+| **Health Check Path**              | `/readyz`            | **Required.** If the field is prefilled with `/healthz`, replace it with `/readyz`. This is Encycla's readiness endpoint.        |
+| **Registry Credential**            | `No credential`      | No private Docker registry is used; Render builds the image from this GitHub repository.                                         |
+| **Docker Build Context Directory** | `.`                  | **Required.** Build context is the repository root.                                                                              |
+| **Dockerfile Path**                | `./Dockerfile`       | **Required.** The Dockerfile is at the repository root.                                                                          |
+| **Docker Command**                 | Leave empty          | Do not override the Dockerfile's CMD or ENTRYPOINT; the repository already defines the correct startup command.                  |
+| **Pre-Deploy Command**             | Leave empty          | No separate pre-deploy migration or asset-upload command is required.                                                            |
+| **Auto-Deploy**                    | `On Commit`          | Enable automatic deployment when a new commit is pushed to the connected `main` branch.                                          |
+| **Build Filters — Included Paths** | Add nothing          | Keep the default behavior so relevant repository changes are not accidentally excluded.                                          |
+| **Build Filters — Ignored Paths**  | Add nothing          | Do not risk suppressing a build when a required application, Docker or configuration file changes.                               |
 
 **Advanced summary:** the important values to enter are **Health Check Path = `/readyz`**, **Docker Build Context = `.`**, and **Dockerfile Path = `./Dockerfile`**. Keep **Registry Credential = No credential**. Leave Secret Files, Docker Command, Pre-Deploy Command and both Build Filters untouched/empty. Set Auto-Deploy to **On Commit**.
 

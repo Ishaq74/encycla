@@ -66,9 +66,10 @@ export function createSessionsRouter(sessions: SessionService): Router {
     try {
       const body = request.body as { pseudo?: unknown; avatar?: unknown } | undefined;
       const playerId = (response.locals.player as PlayerRecord).id;
-      let player = body?.pseudo === undefined
-        ? (response.locals.player as PlayerRecord)
-        : sessions.updatePseudo(playerId, body.pseudo);
+      let player =
+        body?.pseudo === undefined
+          ? (response.locals.player as PlayerRecord)
+          : sessions.updatePseudo(playerId, body.pseudo);
       if (body?.avatar !== undefined) player = sessions.updateAvatar(playerId, body.avatar);
       response.status(200).json(meResponse(player));
     } catch (error) {

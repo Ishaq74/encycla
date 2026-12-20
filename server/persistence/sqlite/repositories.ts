@@ -204,7 +204,9 @@ export class SqlitePlayerRepository implements PlayerRepository {
   }
 
   updateAvatar(id: string, avatar: string, now = Date.now()): void {
-    this.db.prepare('UPDATE players SET avatar = ?, updated_at = ? WHERE id = ?').run(avatar, now, id);
+    this.db
+      .prepare('UPDATE players SET avatar = ?, updated_at = ? WHERE id = ?')
+      .run(avatar, now, id);
   }
 }
 

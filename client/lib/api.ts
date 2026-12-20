@@ -142,7 +142,11 @@ export const api = {
     request<SessionResponse>('/api/sessions', { body: { pseudo } }),
   me: (token: string) => request<MeResponse>('/api/me', { token }),
   updatePseudo: (token: string, pseudo: string, avatar?: string) =>
-    request<MeResponse>('/api/me', { method: 'PATCH', token, body: { pseudo, ...(avatar ? { avatar } : {}) } }),
+    request<MeResponse>('/api/me', {
+      method: 'PATCH',
+      token,
+      body: { pseudo, ...(avatar ? { avatar } : {}) },
+    }),
   createRoom: (token: string, selection: Selection, maxPlayers?: number) =>
     request<{ roomCode: string }>('/api/rooms', {
       token,
