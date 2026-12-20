@@ -1,0 +1,39 @@
+name: Temporary Prettier repair
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.0
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec prettier --write client/i18n/LanguageSwitcher.tsx client/styles/globals.css client/views/ArticleView.tsx client/views/HomeView.tsx
+      - name: Commit formatting
+        run: |
+          if git diff --quiet; then
+            echo "Files are already formatted."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add client/i18n/LanguageSwitcher.tsx client/styles/globals.css client/views/ArticleView.tsx client/views/HomeView.tsx
+          git commit -m "Format recent interface updates"
+          git push origin main
