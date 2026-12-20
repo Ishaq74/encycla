@@ -637,3 +637,170 @@
     min-height: 76px;
   }
 }
+
+
+/* Mobile interaction polish: never focus an input on dialog open and avoid iOS focus zoom. */
+@media (max-width: 760px) {
+  input,
+  textarea,
+  select,
+  .expedition-name-input,
+  .expedition-modal-panel input,
+  .expedition-modal-panel textarea,
+  .expedition-modal-panel select {
+    font-size: 16px !important;
+  }
+
+  .expedition-modal-backdrop {
+    align-items: flex-end;
+    padding: 8px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .expedition-modal-panel {
+    max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 12px);
+    margin-block: auto 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Answer reactions occupy the option surface, not document flow: no reveal layout jumps. */
+.expedition-reveal-option {
+  position: relative;
+  min-width: 0;
+  isolation: isolate;
+}
+
+.expedition-reveal-option > button {
+  min-height: 64px;
+  padding-inline-end: 9.5rem;
+}
+
+.expedition-answer-markers {
+  position: absolute;
+  z-index: 3;
+  inset-inline-end: 8px;
+  top: 50%;
+  display: flex;
+  max-width: 46%;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.expedition-answer-player {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  animation: answer-pop 420ms cubic-bezier(.2, 1.5, .4, 1) both;
+}
+
+.expedition-answer-player .avatar,
+.expedition-answer-player > span:first-child {
+  border-radius: 999px;
+}
+
+.expedition-answer-player.is-correct {
+  filter: drop-shadow(0 0 7px rgb(74 222 128 / 65%));
+}
+
+.expedition-answer-player.is-wrong {
+  filter: grayscale(.25) drop-shadow(0 0 6px rgb(251 113 133 / 55%));
+}
+
+.expedition-answer-verdict {
+  position: absolute;
+  inset-inline-end: -3px;
+  top: -4px;
+  display: grid;
+  width: 15px;
+  height: 15px;
+  place-items: center;
+  border: 1px solid var(--surface);
+  border-radius: 999px;
+  background: #16a34a;
+  color: white;
+  font-size: 10px;
+  font-weight: 900;
+}
+
+.is-wrong .expedition-answer-verdict {
+  background: #e11d48;
+}
+
+.expedition-answer-flame,
+.expedition-answer-points {
+  position: absolute;
+  inset-inline-start: 50%;
+  bottom: -13px;
+  white-space: nowrap;
+  border-radius: 999px;
+  background: #18283e;
+  padding: 1px 5px;
+  color: #ffcf75;
+  font-size: 9px;
+  font-weight: 800;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 28%);
+  transform: translateX(-50%);
+}
+
+.expedition-answer-points {
+  bottom: -25px;
+  color: #86efac;
+}
+
+.expedition-timeout-players {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 0;
+}
+
+.expedition-timeout-player {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid rgb(251 113 133 / 28%);
+  border-radius: 999px;
+  background: rgb(251 113 133 / 8%);
+  padding: 3px 8px 3px 3px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+@keyframes answer-pop {
+  0% { opacity: 0; transform: scale(.55); }
+  70% { transform: scale(1.13); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@media (max-width: 520px) {
+  .expedition-reveal-option > button {
+    padding-inline-end: 7rem;
+  }
+
+  .expedition-answer-markers {
+    max-width: 42%;
+    gap: 3px;
+  }
+
+  .expedition-answer-player .inline-flex {
+    width: 26px;
+    height: 26px;
+    font-size: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .expedition-answer-player {
+    animation: none;
+  }
+}
