@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import process from 'node:process';
 
 const candidates = ['magick', 'convert'];
 const encoder = candidates.find((command) => {
