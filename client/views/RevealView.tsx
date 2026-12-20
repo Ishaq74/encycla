@@ -1,9 +1,9 @@
 import { ViewTitle } from '../components/game/Shell';
+import { Avatar } from '../components/ui/Avatar';
 import { CheckIcon, CrossIcon, FlameIcon, HeartIcon } from '../components/ui/Icons';
 import { ImageFrame } from '../components/ui/ImageFrame';
 import { OptionButton, type OptionState } from '../components/ui/OptionButton';
 import { TextWithTerm } from '../components/ui/Term';
-import { TopList } from '../components/ui/TopList';
 import { contentAttributes, useTranslation } from '../i18n';
 import { useMe } from '../lib/useMe';
 import { useGameStore } from '../store/gameStore';
@@ -15,7 +15,8 @@ export function RevealView() {
   const reveal = room?.reveal ?? null;
   if (!room || !reveal) return null;
 
-  const mine = room.results?.find((result) => result.playerId === playerId) ?? null;
+  const results = room.results ?? [];
+  const mine = results.find((result) => result.playerId === playerId) ?? null;
   const chosenIndex =
     mine?.choiceIndex ??
     (lockedChoice?.questionId === reveal.questionId ? lockedChoice.index : null);
@@ -28,6 +29,19 @@ export function RevealView() {
         ? { text: t('verdict.correct'), tone: 'border-success text-success', icon: 'check' }
         : { text: t('verdict.incorrect'), tone: 'border-danger text-danger', icon: 'cross' };
   }
+
+  const playersByOption = reveal.options.map((_, index) =>
+    results.flatMap((result) => {
+      if (result.choiceIndex !== index) return [];
+      const player = room.players.find((entry) => entry.id === result.playerId);
+      return player ? [{ player, result }] : [];
+    }),
+  );
+  const timedOutPlayers = results.flatMap((result) => {
+    if (!result.timedOut) return [];
+    const player = room.players.find((entry) => entry.id === result.playerId);
+    return player ? [player] : [];
+  });
 
   return (
     <main className="expedition-view expedition-view-reveal mx-auto w-full max-w-shell space-y-4 p-4 lg:p-8">
@@ -60,19 +74,44 @@ export function RevealView() {
               let state: OptionState = 'muted';
               if (index === reveal.correctIndex) state = 'correct';
               else if (chosenIndex === index) state = 'incorrect';
+              const markers = playersByOption[index] ?? [];
               return (
-                <OptionButton
-                  key={index}
-                  index={index}
-                  text={option}
-                  state={state}
-                  language={room.language}
-                  form={reveal.optionForms?.[index]}
-                  disabled
-                />
+                <div className="expedition-reveal-option" key={`${reveal.questionId}-${index}`}>
+                  <OptionButton
+                    index={index}
+                    text={option}
+                    state={state}
+                    language={room.language}
+                    form={reveal.optionForms?.[index]}
+                    disabled
+                  />
+                  {markers.length > 0 ? (
+                    <div className="expedition-answer-markers" aria-label={markers.map(({ player }) => player.displayName).join(', ')}>
+                      {markers.map(({ player, result }) => (
+                        <span className={`expedition-answer-player ${result.correct ? 'is-correct' : 'is-wrong'}`} key={player.id} title={`${player.displayName}: ${result.correct ? t('verdict.correct') : t('verdict.incorrect')}`}>
+                          <Avatar emoji={player.avatar} size={32} />
+                          <span className="expedition-answer-verdict" aria-hidden="true">{result.correct ? '✓' : '✕'}</span>
+                          {result.correct && player.streak > 1 ? <span className="expedition-answer-flame" aria-label={t('reveal.streak', { count: player.streak })}>🔥{player.streak}</span> : null}
+                          {result.pointsAwarded > 0 ? <span className="expedition-answer-points">+{result.pointsAwarded}</span> : null}
+                        </span>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
               );
             })}
           </div>
+          {timedOutPlayers.length > 0 ? (
+            <div className="expedition-timeout-players" aria-label={t('verdict.timeout')}>
+              <span className="text-sm text-ink-2">⏱</span>
+              {timedOutPlayers.map((player) => (
+                <span className="expedition-timeout-player" key={player.id} title={player.displayName}>
+                  <Avatar emoji={player.avatar} size={24} />
+                  <span>{player.displayName}</span>
+                </span>
+              ))}
+            </div>
+          ) : null}
           <p className="text-ink-2" {...contentAttributes(room.language)}>
             <TextWithTerm
               text={reveal.explanation}
@@ -96,7 +135,6 @@ export function RevealView() {
           ) : null}
         </div>
       </div>
-      <TopList players={room.players} youId={playerId} />
     </main>
   );
 }
