@@ -130,13 +130,10 @@ describe('question language', () => {
 
   it('selects from the shared translation set for a mixed-language duel', () => {
     const question = TEST_QUESTIONS[0] as (typeof TEST_QUESTIONS)[number];
-    const selected = selectQuestion(
-      [question],
-      null,
-      [],
-      sequence([0.3, 0.7, 0.1, 0.9]),
-      ['fr', 'en'],
-    );
+    const selected = selectQuestion([question], null, [], sequence([0.3, 0.7, 0.1, 0.9]), [
+      'fr',
+      'en',
+    ]);
     expect(selected?.runtime.question.id).toBe(question.id);
     expect(selected?.runtime.question.translations?.en).toBeDefined();
     expect(selected?.runtime.textLanguage).toBe('fr');

@@ -35,9 +35,7 @@ export function RevealView() {
 
   const fastestCorrectMs = results.reduce<number | null>((fastest, result) => {
     if (!result.correct || result.responseTimeMs === null) return fastest;
-    return fastest === null
-      ? result.responseTimeMs
-      : Math.min(fastest, result.responseTimeMs);
+    return fastest === null ? result.responseTimeMs : Math.min(fastest, result.responseTimeMs);
   }, null);
   const playersByOption = reveal.options.map((_, index) =>
     results

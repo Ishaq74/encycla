@@ -1325,28 +1325,23 @@
 
 /* Source artwork is bundled by Vite from the repository; no runtime third-party image host. */
 .expedition-destination-grid .expedition-category-tile:nth-child(5n + 1) {
-  background-image:
-    url('../../docs/encycla-inspiration/encycla_carte_des_destinations/images/image_1.webp');
+  background-image: url('../../docs/encycla-inspiration/encycla_carte_des_destinations/images/image_1.webp');
 }
 
 .expedition-destination-grid .expedition-category-tile:nth-child(5n + 2) {
-  background-image:
-    url('../../docs/encycla-inspiration/encycla_carte_des_destinations/images/image_2.webp');
+  background-image: url('../../docs/encycla-inspiration/encycla_carte_des_destinations/images/image_2.webp');
 }
 
 .expedition-destination-grid .expedition-category-tile:nth-child(5n + 3) {
-  background-image:
-    url('../../docs/encycla-inspiration/encycla_carte_des_destinations/images/image_3.webp');
+  background-image: url('../../docs/encycla-inspiration/encycla_carte_des_destinations/images/image_3.webp');
 }
 
 .expedition-destination-grid .expedition-category-tile:nth-child(5n + 4) {
-  background-image:
-    url('../../docs/encycla-inspiration/encycla_carte_des_destinations/images/image_4.webp');
+  background-image: url('../../docs/encycla-inspiration/encycla_carte_des_destinations/images/image_4.webp');
 }
 
 .expedition-destination-grid .expedition-category-tile:nth-child(5n) {
-  background-image:
-    url('../../docs/encycla-inspiration/encycla_carte_des_destinations/images/image_5.webp');
+  background-image: url('../../docs/encycla-inspiration/encycla_carte_des_destinations/images/image_5.webp');
 }
 
 .expedition-launch-button {
@@ -2011,7 +2006,6 @@
   }
 }
 
-
 /* Player reactions: readable mini-profiles, with score and streak sharing one stable row. */
 .expedition-answer-markers {
   position: relative;
@@ -2133,8 +2127,14 @@
 }
 
 @keyframes answer-player-enter {
-  from { opacity: 0; transform: translateY(7px) scale(0.92); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from {
+    opacity: 0;
+    transform: translateY(7px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 @media (max-width: 520px) {
@@ -2153,9 +2153,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .expedition-answer-player { animation: none; }
+  .expedition-answer-player {
+    animation: none;
+  }
 }
-
 
 /* Persistent room exit: visible during every phase, including question and reveal. */
 .expedition-room-actions {

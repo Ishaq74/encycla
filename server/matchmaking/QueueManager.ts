@@ -71,14 +71,10 @@ interface Proposal {
 }
 
 export function queueKey(selection: QueueSelection): string {
-  const languageKey =
-    selection.mode === 'CONTEST' ? '' : (selection.language ?? DEFAULT_LANGUAGE);
-  return [
-    selection.mode,
-    selection.difficulty ?? '',
-    selection.category ?? '',
-    languageKey,
-  ].join('|');
+  const languageKey = selection.mode === 'CONTEST' ? '' : (selection.language ?? DEFAULT_LANGUAGE);
+  return [selection.mode, selection.difficulty ?? '', selection.category ?? '', languageKey].join(
+    '|',
+  );
 }
 
 export function targetFor(mode: GameMode): number {

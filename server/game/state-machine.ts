@@ -243,9 +243,7 @@ function publicQuestion(question: QuestionRuntime, language: Language) {
     ...(optionForms ? { optionForms } : {}),
     // Only the picture and its generic alternative text: credit, licence and file page name the
     // file (and often the answer), so they wait for the reveal.
-    image: localized.image
-      ? { url: localized.image.url, alt: localized.image.alt }
-      : null,
+    image: localized.image ? { url: localized.image.url, alt: localized.image.alt } : null,
   };
 }
 
@@ -258,7 +256,7 @@ function publicReveal(question: QuestionRuntime, language: Language) {
   const image = localized.image;
   const sourceLanguage = question.question.translations
     ? textLanguageOf(question.question, language)
-    : question.textLanguage ?? language;
+    : (question.textLanguage ?? language);
   return {
     questionId: publicQuestionId(question),
     subject: localized.subject,
