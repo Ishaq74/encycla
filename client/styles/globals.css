@@ -1940,3 +1940,31 @@
   .language-switcher { gap: 1px; padding: 2px; }
   .language-switcher button { width: 30px; height: 30px; }
 }
+
+
+/* Consistent touch targets and text padding for setup controls. */
+.expedition-duel-format button {
+  padding: 9px 14px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.expedition-difficulty-option {
+  padding: 10px 12px;
+  line-height: 1.3;
+}
+.expedition-setup-actions button {
+  min-width: 112px;
+  padding-inline: 18px;
+}
+.expedition-launch-button {
+  min-width: 168px;
+  padding-inline: 22px;
+}
+.expedition-mode-option {
+  padding: 14px 18px;
+}
+@media (max-width: 520px) {
+  .expedition-setup-actions { gap: 8px; }
+  .expedition-setup-actions button { min-width: 0; }
+  .expedition-launch-button { min-width: 0; padding-inline: 16px; }
+}
