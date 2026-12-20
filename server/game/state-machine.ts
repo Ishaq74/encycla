@@ -2,6 +2,7 @@ import { DEFAULT_LANGUAGE, type Language } from '../../shared/languages';
 import type {
   Difficulty,
   GameMode,
+  LabelForm,
   PublicPlayer,
   PublicRoomState,
   RoomPhase,
@@ -262,7 +263,7 @@ function publicReveal(question: QuestionRuntime, language: Language) {
     questionId: publicQuestionId(question),
     subject: localized.subject,
     ...(optionForms?.[question.correctIndex]
-      ? { subjectForm: optionForms[question.correctIndex] as NonNullable<(typeof optionForms)[number]> }
+      ? { subjectForm: optionForms[question.correctIndex] as LabelForm }
       : {}),
     questionText: localized.questionText,
     options: question.optionOrder.map((index) => localized.options[index] as string),
