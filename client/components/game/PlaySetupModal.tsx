@@ -97,29 +97,31 @@ export function PlaySetupModal({
             if (canConfirm && !busy) submit();
           }}
         >
-          <fieldset className="expedition-mode-picker">
-            <legend className="expedition-setup-heading">{t('setup.mode')}</legend>
-            {modes.map((value) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={effectiveMode === value}
-                onClick={() => setMode(value)}
-                className={`expedition-mode-option ${effectiveMode === value ? 'is-selected' : ''}`}
-              >
-                <span className="expedition-mode-glyph" aria-hidden="true">
-                  {value === 'CLASSIC' ? '✦' : value === 'SUBJECT' ? '⌖' : '♧'}
-                </span>
-                <span>
-                  <strong>{t(`mode.${value}` as MessageKey)}</strong>
-                  <small>{t(`mode.${value}.desc` as MessageKey)}</small>
-                </span>
-                <span className="expedition-option-check" aria-hidden="true">
-                  {effectiveMode === value ? '✓' : '＋'}
-                </span>
-              </button>
-            ))}
-          </fieldset>
+          {intent !== 'duel' ? (
+            <fieldset className="expedition-mode-picker">
+              <legend className="expedition-setup-heading">{t('setup.mode')}</legend>
+              {modes.map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={effectiveMode === value}
+                  onClick={() => setMode(value)}
+                  className={`expedition-mode-option ${effectiveMode === value ? 'is-selected' : ''}`}
+                >
+                  <span className="expedition-mode-glyph" aria-hidden="true">
+                    {value === 'CLASSIC' ? '✦' : value === 'SUBJECT' ? '⌖' : '♧'}
+                  </span>
+                  <span>
+                    <strong>{t(`mode.${value}` as MessageKey)}</strong>
+                    <small>{t(`mode.${value}.desc` as MessageKey)}</small>
+                  </span>
+                  <span className="expedition-option-check" aria-hidden="true">
+                    {effectiveMode === value ? '✓' : '＋'}
+                  </span>
+                </button>
+              ))}
+            </fieldset>
+          ) : null}
 
           <div className="expedition-language-section">
             <p className="expedition-setup-heading mb-2">{t('setup.questionLanguage')}</p>
