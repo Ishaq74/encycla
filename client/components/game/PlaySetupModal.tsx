@@ -135,6 +135,7 @@ export function PlaySetupModal({
                   key={code}
                   type="button"
                   lang={code}
+                  data-testid={`question-language-${code}`}
                   aria-pressed={questionLanguage === code}
                   className={questionLanguage === code ? 'is-selected' : ''}
                   onClick={() => {
