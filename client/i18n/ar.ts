@@ -7,11 +7,11 @@ import type { Message } from './types';
  */
 export const ar: Record<MessageKey, Message> = {
   // ---- application
-  'app.title': 'Encycla MindMaze',
+  'app.title': 'Encycla',
   'app.wordmark': 'Encycla',
   'app.tagline': 'لعبة الموسوعة المصوّرة',
   'app.homeAria': 'الصفحة الرئيسية لـ Encycla',
-  'app.documentTitle': 'Encycla MindMaze — لعبة الموسوعة المصوّرة',
+  'app.documentTitle': 'Encycla — لعبة الموسوعة المصوّرة',
   'lang.label': 'اللغة',
   'lang.switcherAria': 'اختيار لغة الواجهة',
   'audio.on': 'الصوت مفعّل. إيقاف الصوت',
