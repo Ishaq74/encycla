@@ -63,6 +63,7 @@ export interface RoomManagerOptions {
     playerIds: string[],
     roomCode: string,
     selection: { mode: GameMode; category: string | null; difficulty: Difficulty | null },
+    languages: Record<string, Language>,
   ) => void;
 }
 
@@ -649,7 +650,15 @@ export class RoomManager {
           const ids = effect.playerIds;
           const code = effect.roomCode;
           const { mode, category, difficulty } = room.state;
-          queueMicrotask(() => this.onRequeue?.(ids, code, { mode, category, difficulty }));
+          const languages = Object.fromEntries(
+            ids.flatMap((id) => {
+              const player = room.state.players[id];
+              return player ? [[id, player.language ?? room.state.language]] : [];
+            }),
+          );
+          queueMicrotask(() =>
+            this.onRequeue?.(ids, code, { mode, category, difficulty }, languages),
+          );
         }
         break;
       case 'LOG':
