@@ -45,7 +45,9 @@ describe('room language', () => {
     },
   );
 
-  it('reveals the answer in the room language, in the same slot, with the language article', async () => {
+  it(
+    'reveals the answer in the room language, in the same slot, with the language article',
+    async () => {
     harness = await startHarness();
     const { alice, state } = await playQuestion(harness, 'ar');
     const question = state.question!;
@@ -57,7 +59,8 @@ describe('room language', () => {
     expect(reveal.reveal?.articleTitle).toMatch(/^AR /);
     expect(reveal.reveal?.articleBody).toMatch(/^AR /);
     expect(reveal.reveal?.textLanguage).toBe('ar');
-  });
+    },
+  );
 
   it('rejects an unknown language', async () => {
     harness = await startHarness();
@@ -70,7 +73,9 @@ describe('room language', () => {
     expect(response.body.error.code).toBe('VALIDATION_ERROR');
   });
 
-  it("matches different languages together and localizes each player's duel independently", async () => {
+  it(
+    "matches different languages together and localizes each player's duel independently",
+    async () => {
     harness = await startHarness();
     const h = harness;
     const alice = await h.newPlayer('Alice');
@@ -120,5 +125,6 @@ describe('room language', () => {
     expect(bobReveal.reveal?.options[0]).toMatch(/^EN option/);
     expect(aliceReveal.reveal?.articleTitle).not.toMatch(/^EN /);
     expect(bobReveal.reveal?.articleTitle).toMatch(/^EN /);
-  });
+    },
+  );
 });
