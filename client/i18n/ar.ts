@@ -101,7 +101,8 @@ export const ar: Record<MessageKey, Message> = {
   // ---- home
   'home.intro':
     'كل صورة تخفي قصة. اكشفها قبل نفاد الوقت. العب منفردًا، أو تحدَّ أصدقاءك في غرفة خاصة، أو انضم إلى مباراة عبر الإنترنت.',
-  'home.identityTitle': 'شخصية المستكشف',
+  'home.identityTitle': 'الاسم المستعار',
+  'home.onlineRequiresConnection': 'يلزم الاتصال بالخادم للعب الجماعي.',
   'home.pseudoPlaceholder': 'اسمك المستعار',
   'home.chooseAvatar': 'اختر صورتك الرمزية',
   'home.duel': 'مبارزة',
