@@ -7,6 +7,7 @@ import type {
   RoomPhase,
 } from '../../shared/types';
 import type { PlayerIdentity } from './events';
+import { localizeQuestion, optionFormsOf, textLanguageOf } from './questions';
 import { MAX_LIVES, difficultyForClassicLevel } from './scoring';
 import type { GameState, PlayerState, QuestionRuntime } from './types';
 import { publicQuestionId } from './types';
@@ -58,6 +59,7 @@ export function createPlayer(
     pseudo: identity.pseudo,
     displayName: identity.displayName ?? identity.pseudo,
     avatar: identity.avatar ?? '?',
+    language: identity.language ?? DEFAULT_LANGUAGE,
     score: 0,
     lives,
     streak: 0,
@@ -130,6 +132,7 @@ export function createGameState(options: CreateRoomOptions): GameState {
     questionParticipantIds: [],
     continueReady: [],
     lastReveal: null,
+    lastQuestion: null,
     lastResults: null,
     matchId: null,
     matchStartedAt: null,
@@ -225,26 +228,74 @@ export function phaseShowsReveal(phase: RoomPhase): boolean {
 }
 
 /** What players see during QUESTION: nothing that names the answer (no subject, no bank id). */
-function publicQuestion(question: QuestionRuntime) {
+function publicQuestion(question: QuestionRuntime, language: Language) {
+  const localized = localizeQuestion(question.question, language);
+  const forms = optionFormsOf(question.question, language) ?? question.optionForms;
+  const options = question.optionOrder.map((index) => localized.options[index] as string);
+  const optionForms = forms?.length
+    ? question.optionOrder.map((index) => forms[index] ?? null)
+    : undefined;
   return {
     id: publicQuestionId(question),
-    questionText: question.question.questionText,
-    options: [...question.options],
-    ...(question.optionForms ? { optionForms: [...question.optionForms] } : {}),
+    questionText: localized.questionText,
+    options,
+    ...(optionForms ? { optionForms } : {}),
     // Only the picture and its generic alternative text: credit, licence and file page name the
     // file (and often the answer), so they wait for the reveal.
-    image: question.question.image
-      ? { url: question.question.image.url, alt: question.question.image.alt }
+    image: localized.image
+      ? { url: localized.image.url, alt: localized.image.alt }
       : null,
   };
 }
 
-export function toPublicState(state: GameState, serverNow: number): PublicRoomState {
+function publicReveal(question: QuestionRuntime, language: Language) {
+  const localized = localizeQuestion(question.question, language);
+  const forms = optionFormsOf(question.question, language) ?? question.optionForms;
+  const optionForms = forms?.length
+    ? question.optionOrder.map((index) => forms[index] ?? null)
+    : undefined;
+  const image = localized.image;
+  const sourceLanguage = question.question.translations
+    ? textLanguageOf(question.question, language)
+    : question.textLanguage ?? language;
+  return {
+    questionId: publicQuestionId(question),
+    subject: localized.subject,
+    ...(optionForms?.[question.correctIndex]
+      ? { subjectForm: optionForms[question.correctIndex] as NonNullable<(typeof optionForms)[number]> }
+      : {}),
+    questionText: localized.questionText,
+    options: question.optionOrder.map((index) => localized.options[index] as string),
+    ...(optionForms ? { optionForms } : {}),
+    correctIndex: question.correctIndex,
+    explanation: localized.explanation,
+    articleTitle: localized.articleTitle,
+    articleBody: localized.articleBody,
+    textLanguage: sourceLanguage,
+    ...(localized.source ? { articleUrl: localized.source.url } : {}),
+    image: image
+      ? {
+          url: image.url,
+          alt: image.alt,
+          ...(image.credit ? { credit: image.credit } : {}),
+          ...(image.license ? { license: image.license } : {}),
+          ...(image.sourceUrl ? { sourceUrl: image.sourceUrl } : {}),
+        }
+      : null,
+  };
+}
+
+export function toPublicState(
+  state: GameState,
+  serverNow: number,
+  language: Language = state.language,
+): PublicRoomState {
   const players: PublicPlayer[] = sortedPlayers(state).map((player) => ({
     id: player.id,
     pseudo: player.pseudo,
     displayName: player.displayName,
     avatar: player.avatar,
+    language: player.language ?? state.language,
     score: player.score,
     lives: player.lives,
     streak: player.streak,
@@ -277,7 +328,7 @@ export function toPublicState(state: GameState, serverNow: number): PublicRoomSt
     mode: state.mode,
     difficulty: state.difficulty,
     category: state.category,
-    language: state.language,
+    language,
     isPublic: state.isPublic,
     isTikTok: state.isTikTok,
     isSolo: state.isSolo,
@@ -298,8 +349,13 @@ export function toPublicState(state: GameState, serverNow: number): PublicRoomSt
     matchId: state.matchId,
     settings: { ...state.settings },
     players,
-    question: questionVisible && state.question ? publicQuestion(state.question) : null,
-    reveal: revealVisible && state.lastReveal ? { ...state.lastReveal } : null,
+    question: questionVisible && state.question ? publicQuestion(state.question, language) : null,
+    reveal:
+      revealVisible && state.lastQuestion
+        ? publicReveal(state.lastQuestion, language)
+        : revealVisible && state.lastReveal
+          ? { ...state.lastReveal }
+          : null,
     results:
       revealVisible && state.lastResults
         ? state.lastResults.map((result) => ({ ...result }))
