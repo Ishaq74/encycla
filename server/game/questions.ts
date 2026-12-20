@@ -168,5 +168,5 @@ export function selectQuestion(
     return null;
   }
 
-  return { runtime: withTextLanguage(question, language, random), recycled: true };
+  return { runtime: withTextLanguage(question, displayLanguage, random), recycled: true };
 }
