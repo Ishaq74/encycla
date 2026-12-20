@@ -149,6 +149,9 @@ export function PlaySetupModal({
                 </button>
               ))}
             </div>
+            {intent === 'duel' ? (
+              <p className="mt-2 text-sm text-ink-2">{t('setup.duelLanguageHint')}</p>
+            ) : null}
           </div>
 
           {effectiveMode === 'CONTEST' ? (
