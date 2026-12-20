@@ -2,7 +2,7 @@
 
 [Français](../fr/joueur.md) · [Index](../README.en.md)
 
-Encycla MindMaze is a real-time visual quiz: a Wikimedia Commons photo, four answers, then the matching Wikipedia article. This guide covers the **web** game, on desktop and on a phone, **without TikTok**. TikTok Live has its own guides ([from a PC with OBS](tiktok-obs.md), [from a phone](tiktok-phone.md)).
+Encycla is a real-time visual quiz: a Wikimedia Commons photo, four answers, then the matching Wikipedia article. This guide covers the **web** game, on desktop and on a phone, **without TikTok**. TikTok Live has its own guides ([from a PC with OBS](tiktok-obs.md), [from a phone](tiktok-phone.md)).
 
 ## Open the game
 
