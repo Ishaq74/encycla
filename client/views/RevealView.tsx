@@ -103,7 +103,7 @@ export function RevealView() {
                               : player.displayName}
                           </bdi>
                           <span className="expedition-answer-verdict" aria-hidden="true">
-                            {result.correct ? '✓' : '✕'}
+                            {result.correct ? '✅' : '❌'}
                           </span>
                           {result.correct && player.streak > 1 ? (
                             <span
