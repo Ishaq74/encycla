@@ -61,8 +61,8 @@ export interface RevealView {
   articleTitle: string;
   articleBody: string;
   /**
-   * Wikipedia language of `articleTitle` and `articleBody`: the room language, or the language of
-   * the best other real article when the room language has none (shown with a notice, D-108).
+   * Wikipedia language of `articleTitle` and `articleBody`: the receiving player's content language, or the
+   * language of the best other real article when that translation has none (shown with a notice, D-108).
    */
   textLanguage: string;
   /** Permalink of the article revision shown (any language), linked under the article. */
