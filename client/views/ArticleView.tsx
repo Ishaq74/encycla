@@ -65,6 +65,7 @@ export function ArticleView() {
   if (!room || !reveal) return null;
   const waiting = continuedToken !== null && continuedToken === phaseToken;
   const connectedPlayers = room.players.filter((player) => player.status === 'CONNECTED').length;
+  const nextInSeconds = remaining === null ? null : Math.ceil(remaining / 1000);
 
   return (
     <main className="mx-auto w-full max-w-shell space-y-4 p-4 lg:p-8">
@@ -114,6 +115,11 @@ export function ArticleView() {
         </div>
       </div>
       {error ? <Banner variant="error">{error}</Banner> : null}
+      <div className="expedition-advance" role="status" aria-live="off">
+        <span className="expedition-advance-mark">✧</span>
+        <span>{t('article.autoContinue', { seconds: nextInSeconds === null ? 0 : nextInSeconds })}</span>
+        {nextInSeconds !== null && nextInSeconds <= 3 ? <b className="expedition-advance-count">{nextInSeconds}</b> : null}
+      </div>
       <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
         {room.isTikTok ? (
           <p className="text-ink-2" role="status">

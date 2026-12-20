@@ -130,20 +130,21 @@ export function PlaySetupModal({
               <label htmlFor="category" className="label mb-1 block">
                 {t('setup.category')}
               </label>
-              <select
-                id="category"
-                value={category}
-                onChange={(event) => setCategory(event.target.value)}
-                className="min-h-[44px] w-full rounded-md border border-line-strong bg-bg px-3 text-ink"
-              >
-                <option value="">{t('setup.chooseCategory')}</option>
-                {categories.map((entry) => (
-                  <option key={entry.value} value={entry.value} disabled={!enabledIn(entry)}>
-                    {labelFor('category', entry.value)}
-                    {enabledIn(entry) ? '' : ` — ${t('common.comingSoon')}`}
-                  </option>
-                ))}
-              </select>
+              <div id="category" className="expedition-category-grid" role="group" aria-label={t('setup.category')}>
+                {categories.map((entry, index) => {
+                  const enabled = enabledIn(entry);
+                  const selected = category === entry.value;
+                  return (
+                    <button key={entry.value} type="button" disabled={!enabled}
+                      aria-pressed={selected} onClick={() => setCategory(entry.value)}
+                      className={`expedition-category-tile ${selected ? 'is-selected' : ''}`}>
+                      <span className="expedition-category-index">{String(index + 1).padStart(2, '0')}</span>
+                      <strong>{labelFor('category', entry.value)}</strong>
+                      <span>{enabled ? t('setup.chooseCategory') : t('common.comingSoon')}</span>
+                    </button>
+                  );
+                })}
+              </div>
               {!anySubject ? (
                 <p className="mt-2 text-sm text-ink-2">{t('setup.noSubject')}</p>
               ) : null}
