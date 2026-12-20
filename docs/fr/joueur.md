@@ -30,7 +30,7 @@ Sur l’accueil, **Solo CLASSIC** ou **Solo SUJET**. Vous jouez seul. La partie 
 
 ### Jouer en ligne (matchmaking)
 
-**Jouer en ligne** vous place dans une file. Les joueurs sont regroupés par mode, catégorie, difficulté et langue des questions. **CONTEST** (duel) démarre dès 2 joueurs ; **CLASSIC** et **SUBJECT** visent 4 joueurs et proposent un vote « petit salon » (2 à 3 joueurs) après 2 minutes d’attente.
+**Jouer en ligne** vous place dans une file. Les joueurs sont regroupés par mode, catégorie et difficulté. En **CONTEST**, la langue n'est pas un critère : un joueur français peut affronter un joueur anglais ou arabe, chacun voyant le même duel dans sa langue. **CONTEST** démarre dès 2 joueurs ; **CLASSIC** et **SUBJECT** restent regroupés par langue, visent 4 joueurs et proposent un vote « petit salon » (2 à 3 joueurs) après 2 minutes d’attente.
 
 ![Recherche de joueurs](../screenshots/desktop-fr-matchmaking.png)
 
