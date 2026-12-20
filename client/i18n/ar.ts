@@ -158,6 +158,7 @@ export const ar: Record<MessageKey, Message> = {
   'setup.difficulty': 'الصعوبة',
   'setup.maxPlayers': 'الحد الأقصى للاعبين',
   'setup.questionLanguage': 'لغة الأسئلة',
+  'setup.duelLanguageHint': 'يرى كل لاعب الأسئلة والإجابات والمقالات بلغته الخاصة.',
   'setup.startSolo': 'ابدأ',
   'setup.startQueue': 'ابحث عن مباراة',
   'setup.startDuel': 'ابدأ المبارزة',
