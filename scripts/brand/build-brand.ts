@@ -196,10 +196,9 @@ async function main(): Promise<void> {
   );
   const fonts = [serif, sans, sansRegular, arabic, arabicRegular].map(({ sfnt }) => sfnt);
 
-  // Wordmark: "Encycla" in Merriweather ExtraBold, "MINDMAZE" in tracked Inter Bold underneath.
+  // Single wordmark: Encycla. No secondary name or tagline in the logo.
   const word = textPath(serif.font, 'Encycla', 40, 0, 40);
-  const tag = textPath(sans.font, 'MINDMAZE', 11, 1, 58, 4.2);
-  const wordWidth = Math.max(word.width, tag.width);
+  const wordWidth = word.width;
 
   console.log('Brand assets:');
   await write('public/favicon.svg', markSvg(null));
@@ -207,9 +206,9 @@ async function main(): Promise<void> {
   const logo = (text: string, accent: string) => {
     const width = Math.ceil(64 + 16 + wordWidth + 2);
     return (
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} 64" role="img" aria-label="Encycla MindMaze">` +
-      `<title>Encycla MindMaze</title>${DEFS}${markBody()}` +
-      `<g transform="translate(80 0)"><path d="${word.d}" fill="${text}"/><path d="${tag.d}" fill="${accent}"/></g></svg>\n`
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} 64" role="img" aria-label="Encycla">` +
+      `<title>Encycla</title>${DEFS}${markBody()}` +
+      `<g transform="translate(80 0)"><path d="${word.d}" fill="${text}"/></g></svg>\n`
     );
   };
   const onDark = logo(COLORS.ink, COLORS.sky);
