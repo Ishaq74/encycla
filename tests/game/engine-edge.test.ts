@@ -1227,7 +1227,7 @@ describe('additional reachable branches', () => {
 
     let state = startContest(h);
     expect(difficultyForState(state)).toBe('Adventurer');
-    expect(questionTimerMs(state)).toBe(20000);
+    expect(questionTimerMs(state)).toBe(15000);
 
     state = { ...state, mode: 'SUBJECT', difficulty: 'Adventurer' };
     expect(difficultyForState(state)).toBe('Adventurer');
@@ -1235,7 +1235,7 @@ describe('additional reachable branches', () => {
     expect(difficultyForState(state)).toBe('Novice');
 
     const privateState = startPrivate(h);
-    expect(phaseDurationMs(privateState, 'QUESTION')).toBe(25000);
+    expect(phaseDurationMs(privateState, 'QUESTION')).toBe(15000);
     expect(phaseDurationMs(privateState, 'REVEAL')).toBe(2500);
     expect(phaseDurationMs(privateState, 'ARTICLE')).toBe(30000);
     expect(phaseDurationMs(privateState, 'LEVEL_COMPLETE')).toBe(15000);
