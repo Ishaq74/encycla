@@ -75,7 +75,8 @@ export function PlaySetupModal({
   }
 
   return (
-    <Modal title={t(TITLES[intent])} open={open} onClose={onClose}><div className="expedition-setup expedition-setup-atlas">
+    <Modal title={t(TITLES[intent])} open={open} onClose={onClose}>
+      <div className="expedition-setup expedition-setup-atlas">
       <form
         className="space-y-4"
         onSubmit={(event) => {
@@ -93,7 +94,7 @@ export function PlaySetupModal({
           ))}
         </fieldset>
 
-        <div>
+        <div className="expedition-language-section">
           <p className="expedition-setup-heading mb-2">{t('setup.questionLanguage')}</p>
           <div className="expedition-language-pills" role="group" aria-label={t('setup.questionLanguage')}>
             {LANGUAGES.map((code) => (
@@ -108,7 +109,7 @@ export function PlaySetupModal({
         </div>
 
         {effectiveMode === 'SUBJECT' ? (
-          <div className="space-y-3">
+          <div className="expedition-category-section space-y-3">
             <div>
               <p className="expedition-setup-heading mb-3">{t('setup.category')}</p>
               <div id="category" className="expedition-category-grid expedition-destination-grid" role="group" aria-label={t('setup.category')}>
@@ -141,7 +142,7 @@ export function PlaySetupModal({
         ) : null}
 
         {intent === 'private' && effectiveMode !== 'CONTEST' ? (
-          <div>
+          <div className="expedition-player-section">
             <p className="expedition-setup-heading mb-2">{t('setup.maxPlayers')}</p>
             <div className="expedition-player-count" role="group" aria-label={t('setup.maxPlayers')}>
               {[2,3,4,5,6,7,8].map((count) => (
@@ -163,7 +164,8 @@ export function PlaySetupModal({
           <button type="button" className="expedition-back-link" onClick={onClose}>{t('common.cancel')}</button>
           <button type="submit" className="expedition-launch-button" disabled={!canConfirm || busy}>{busy ? t('common.preparing') : t(CONFIRM_LABELS[intent])}<span aria-hidden="true"> ↗</span></button>
         </div>
-      </form></div>
+      </form>
+      </div>
     </Modal>
   );
 }
