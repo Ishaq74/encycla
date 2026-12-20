@@ -75,7 +75,7 @@ export function queueKey(selection: QueueSelection): string {
 }
 
 export function targetFor(mode: GameMode): number {
-  return mode === 'CONTEST' ? 2 : 4;
+  return mode === 'CONTEST' ? 2 : 3;
 }
 
 export class QueueManager {
@@ -208,7 +208,7 @@ export class QueueManager {
       }
       const target = targetFor(first.selection.mode);
       const oldestWait = Math.min(...queue.map((entry) => entry.waitingSince));
-      if (queue.length >= 2 && queue.length < target && now - oldestWait >= SMALL_ROOM_AFTER_MS) {
+      if (queue.length >= target && queue.length < target && now - oldestWait >= SMALL_ROOM_AFTER_MS) {
         this.openProposal(key, queue);
       }
     }
