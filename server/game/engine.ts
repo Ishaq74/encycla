@@ -1521,9 +1521,7 @@ export function tick(state: GameState, now: number, deps: EngineDeps): ReduceRes
     );
   }
 
-  return changed
-    ? finalize(state, { state: working, effects, changed }, false)
-    : { state, effects };
+  return finalize(state, { state: working, effects, changed }, false);
 }
 
 export { createGameState, toPublicState };
