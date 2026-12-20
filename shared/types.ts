@@ -29,7 +29,7 @@ export interface ImageView {
 }
 
 /**
- * How a label is written when it is not a name in the room language (D-108): a scientific name
+ * How a label is written when it is not a name in the receiving player's content language (D-108): a scientific name
  * (`lang: "la"`, italic, left-to-right) or the item's original name in `lang`.
  */
 export interface LabelForm {
