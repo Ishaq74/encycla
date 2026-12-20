@@ -12,6 +12,8 @@ data/cache
 .git
 .github
 docs
-!docs/encycla-inspiration
+!docs/
+docs/*
+!docs/encycla-inspiration/
 !docs/encycla-inspiration/**
 tests
