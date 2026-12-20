@@ -57,7 +57,7 @@ describe('gameStore', () => {
 
   it('clears the queue when a room snapshot arrives', () => {
     const store = useGameStore.getState();
-    store.setQueue({ position: 1, targetPlayers: 4, queuedAt: 0, proposal: null });
+    store.setQueue({ position: 1, targetPlayers: 3, queuedAt: 0, proposal: null });
     store.applyRoomState(snapshot(1));
     expect(useGameStore.getState().queue).toBeNull();
   });
