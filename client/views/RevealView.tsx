@@ -7,7 +7,6 @@ import { TextWithTerm } from '../components/ui/Term';
 import { contentAttributes, useTranslation } from '../i18n';
 import { useMe } from '../lib/useMe';
 import { useGameStore } from '../store/gameStore';
-import { formatResponseTime } from '../lib/format';
 
 export function RevealView() {
   const { t } = useTranslation();
@@ -112,7 +111,7 @@ export function RevealView() {
                           <span
                             className={`expedition-answer-player ${result.correct ? 'is-correct' : 'is-wrong'}`}
                             key={player.id}
-                            title={`${player.displayName} · ${result.responseTimeMs === null ? t('verdict.timeout') : formatResponseTime(result.responseTimeMs)}`}
+                            title={player.displayName}
                           >
                             <span className="expedition-answer-avatar">
                               <Avatar emoji={player.avatar} size={36} />
