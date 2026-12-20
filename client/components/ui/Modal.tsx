@@ -21,8 +21,7 @@ export function Modal({ title, open, onClose, children, dismissible = true }: Mo
     if (!open) return undefined;
     returnFocus.current = document.activeElement as HTMLElement | null;
     const dialog = dialogRef.current;
-    const first = dialog?.querySelector<HTMLElement>(FOCUSABLE);
-    (first ?? dialog)?.focus();
+    dialog?.focus({ preventScroll: true });
 
     function onKeyDown(event: KeyboardEvent): void {
       if (event.key === 'Escape' && dismissible) {
