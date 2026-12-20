@@ -76,7 +76,7 @@ export function PlaySetupModal({
   }
 
   return (
-    <Modal title={t(TITLES[intent])} open={open} onClose={onClose}>
+    <Modal title={t(TITLES[intent])} open={open} onClose={onClose}><div className="expedition-setup">
       <form
         className="space-y-4"
         onSubmit={(event) => {
@@ -89,7 +89,7 @@ export function PlaySetupModal({
           {modes.map((value) => (
             <label
               key={value}
-              className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-md border border-line px-3 py-2 has-[:checked]:border-accent"
+              className="expedition-choice flex min-h-[44px] cursor-pointer items-center gap-3 rounded-md border border-line px-3 py-2 has-[:checked]:border-accent"
             >
               <input
                 type="radio"
@@ -114,7 +114,7 @@ export function PlaySetupModal({
             onChange={(event) => {
               if (isLanguage(event.target.value)) setQuestionLanguage(event.target.value);
             }}
-            className="min-h-[44px] w-full rounded-md border border-line-strong bg-bg px-3 text-ink"
+            className="expedition-select min-h-[44px] w-full rounded-md border border-line-strong bg-bg px-3 text-ink"
           >
             {LANGUAGES.map((code) => (
               <option key={code} value={code} lang={code}>
@@ -154,7 +154,7 @@ export function PlaySetupModal({
                 {DIFFICULTIES.map((value) => (
                   <label
                     key={value}
-                    className="flex min-h-[44px] cursor-pointer items-center gap-2 rounded-md border border-line px-3 has-[:checked]:border-accent"
+                    className="expedition-choice flex min-h-[44px] cursor-pointer items-center gap-2 rounded-md border border-line px-3 has-[:checked]:border-accent"
                   >
                     <input
                       type="radio"
@@ -205,7 +205,7 @@ export function PlaySetupModal({
             {t(CONFIRM_LABELS[intent])}
           </Button>
         </div>
-      </form>
+      </form></div>
     </Modal>
   );
 }
