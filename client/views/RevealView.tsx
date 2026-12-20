@@ -56,7 +56,9 @@ export function RevealView() {
   });
 
   return (
-    <main className="expedition-view expedition-view-reveal mx-auto w-full max-w-shell space-y-4 p-4 lg:p-8">
+    <main
+      className="expedition-view expedition-view-reveal mx-auto w-full max-w-shell space-y-4 p-4 lg:p-8"
+    >
       <div className="grid gap-4 lg:grid-cols-[55fr_45fr]">
         <ImageFrame
           image={reveal.image}
@@ -66,7 +68,9 @@ export function RevealView() {
         <div className="space-y-4">
           {verdict ? (
             <div
-              className={`flex items-center gap-2 rounded-md border-2 px-4 py-2 text-xl font-bold ${verdict.tone}`}
+              className={
+                `flex items-center gap-2 rounded-md border-2 px-4 py-2 text-xl font-bold ${verdict.tone}`
+              }
               role="status"
             >
               {verdict.icon === 'check' ? <CheckIcon /> : <CrossIcon />}
@@ -109,7 +113,9 @@ export function RevealView() {
                           result.responseTimeMs === fastestCorrectMs;
                         return (
                           <span
-                            className={`expedition-answer-player ${result.correct ? 'is-correct' : 'is-wrong'}`}
+                            className={
+                              `expedition-answer-player ${result.correct ? 'is-correct' : 'is-wrong'}`
+                            }
                             key={player.id}
                             title={player.displayName}
                           >
@@ -129,7 +135,9 @@ export function RevealView() {
                             </bdi>
                             <span className="expedition-answer-meta">
                               {result.pointsAwarded > 0 ? (
-                                <span className="expedition-answer-points">+{result.pointsAwarded}</span>
+                                <span className="expedition-answer-points">
+                                  +{result.pointsAwarded}
+                                </span>
                               ) : null}
                               {result.correct && player.streak > 1 ? (
                                 <span
