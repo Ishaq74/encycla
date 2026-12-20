@@ -6,6 +6,8 @@ Ce guide décrit le déploiement du dépôt canonique **Ishaq74/encycla**, exclu
 
 ## Architecture prévue
 
+Le conteneur démarre via `scripts/docker-entrypoint.sh` : Render monte le disque après la création de l'image, ce qui masque les permissions préparées dans le Dockerfile. Le point d'entrée crée donc les répertoires persistants, leur attribue l'utilisateur applicatif `encycla`, puis abandonne les privilèges root avant de lancer Node.js. Ne pas supprimer ce mécanisme sans le remplacer par une stratégie équivalente.
+
 - Service Web Render en **Docker**, région **Frankfurt**.
 - Une seule instance : les salons et le rate limiting sont en mémoire.
 - Plan de calcul déclaré : `0.5c-512mb` (0,5 CPU / 512 Mo RAM).
