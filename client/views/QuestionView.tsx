@@ -114,7 +114,7 @@ export function QuestionView() {
       : total;
 
   return (
-    <main className="mx-auto w-full max-w-shell p-4 lg:p-8">
+    <main className="expedition-view expedition-view-question mx-auto w-full max-w-shell p-4 lg:p-8">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-line bg-surface px-4 py-3">
         <div>
           <p className="label">
