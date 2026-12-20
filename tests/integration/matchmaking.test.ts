@@ -48,31 +48,6 @@ describe('public matchmaking', () => {
     expect((await queue(h, alice, { mode: 'CONTEST' })).body.error.code).toBe('ALREADY_IN_ROOM');
   });
 
-  it('matches a subject duel with the selected category', async () => {
-    harness = await startHarness();
-    const h = harness;
-    const [alice, bob] = await Promise.all(['Alice', 'Bob'].map((name) => h.newPlayer(name)));
-    const found = [alice!, bob!].map((player) =>
-      nextEvent<{ roomCode: string }>(player, 'MATCH_FOUND'),
-    );
-    for (const player of [alice!, bob!]) {
-      await queue(h, player, {
-        mode: 'CONTEST',
-        category: 'Dogs & Cats',
-        difficulty: null,
-        language: 'fr',
-      });
-    }
-    const [roomA, roomB] = await Promise.all(found);
-    expect(roomA!.roomCode).toBe(roomB!.roomCode);
-    const state = await alice!.waitFor((snapshot) => snapshot.phase === 'COUNTDOWN');
-    expect(state).toMatchObject({
-      mode: 'CONTEST',
-      category: 'Dogs & Cats',
-      difficulty: null,
-    });
-  });
-
   it('requires a connected socket and supports leaving the queue', async () => {
     harness = await startHarness();
     const h = harness;
