@@ -50,7 +50,7 @@ export interface QuestionView {
 export interface RevealView {
   questionId: string;
   subject: string;
-  /** Form of `subject` when it is not a name in the room language. */
+  /** Form of `subject` when it is not a name in the receiving player's content language. */
   subjectForm?: LabelForm;
   questionText: string;
   options: string[];
